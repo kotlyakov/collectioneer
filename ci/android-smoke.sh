@@ -33,3 +33,11 @@ adb shell input tap 65 40
 wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
 sleep 3
 adb exec-out screencap -p > build/android-physics.png
+adb logcat -d > build/android-logcat.txt
+if grep -E 'ShaderGLES3: Program linking failed|FATAL EXCEPTION' build/android-logcat.txt; then
+  exit 1
+fi
+if cmp -s build/android-warehouse.png build/android-physics.png; then
+  echo 'Warehouse and physics screenshots are identical' >&2
+  exit 1
+fi
