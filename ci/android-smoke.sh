@@ -23,7 +23,9 @@ adb shell wm density 160
 adb shell input keyevent 82
 adb install "$apk"
 adb logcat -c
-adb shell am start -W -n "$package/com.godot.game.GodotApp"
+launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$package" | tr -d "\r" | tail -n 1)
+[[ "$launcher" == "$package/"* ]]
+adb shell am start -W -n "$launcher"
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 adb shell input tap 65 40
 wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
