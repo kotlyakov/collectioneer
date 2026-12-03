@@ -48,9 +48,25 @@ func _run() -> void:
 		return
 	light.queue_free()
 	heavy.queue_free()
-	for frame in range(75):
+	for frame in range(240):
 		await physics_frame
+	var hidden := 0
+	for item: RigidBody3D in lab.items:
+		var center := item.global_position
+		var ray := PhysicsRayQueryParameters3D.create(center + Vector3.UP * 5.0, center)
+		var hit := lab.get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.get("collider") is RigidBody3D and hit.collider != item:
+			hidden += 1
+	if not require(hidden >= 150, "Expected at least 150 bodies occluded from above, observed %d" % hidden):
+		return
+	print("PASS: %d bodies occluded from above after the heap settles" % hidden)
 	var parcel := lab.items.back() as RigidBody3D
+	parcel.position = Vector3(-5.35, 0.16, 0.0)
+	parcel.rotation = Vector3.ZERO
+	parcel.linear_velocity = Vector3.ZERO
+	parcel.angular_velocity = Vector3.ZERO
+	for frame in range(45):
+		await physics_frame
 	var load_body := RigidBody3D.new()
 	load_body.mass = 4.0
 	load_body.position = parcel.position + Vector3.UP * 0.30

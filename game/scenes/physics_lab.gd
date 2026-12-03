@@ -25,6 +25,10 @@ func _ready() -> void:
 	floor_body.position.y = -0.1
 	_attach_geometry(floor_body, FLOOR_SIZE, Color(0.24, 0.31, 0.35))
 	add_child(floor_body)
+	_add_floor_edge(Vector3(0, 0.5, 4.48), Vector3(12, 1, 0.04))
+	_add_floor_edge(Vector3(0, 0.5, -4.48), Vector3(12, 1, 0.04))
+	_add_floor_edge(Vector3(5.98, 0.5, 0), Vector3(0.04, 1, 9))
+	_add_floor_edge(Vector3(-5.98, 0.5, 0), Vector3(0.04, 1, 9))
 	var sunlight := DirectionalLight3D.new()
 	sunlight.rotation_degrees = Vector3(-54, -32, 0)
 	add_child(sunlight)
@@ -58,25 +62,50 @@ func _spawn_items() -> void:
 		shapes.append(pair[1])
 	var random := RandomNumberGenerator.new()
 	random.seed = 71192
+	var positions := _heap_positions(random)
 	for index in ITEM_COUNT:
 		var kind := index % ITEM_SIZES.size()
 		var body := RigidBody3D.new()
 		body.name = "Item%d" % index
 		body.mass = ITEM_MASSES[kind]
-		body.position = Vector3(
-			(float(index % 20) - 9.5) * 0.45,
-			0.27 + float(index / 400) * 0.15,
-			(float((index / 20) % 20) - 9.5) * 0.41
-		)
-		body.rotation.y = random.randf_range(-0.2, 0.2)
+		body.position = positions[index]
+		body.rotation.y = random.randf_range(-0.42, 0.42)
 		if index == ITEM_COUNT - 1:
 			body.set_script(SoftParcel)
 			body.contact_monitor = true
 			body.max_contacts_reported = 8
-			body.position = Vector3(-5.3, 0.16, 0.0)
 		_attach_resources(body, meshes[kind], shapes[kind].duplicate() if index == ITEM_COUNT - 1 else shapes[kind])
 		add_child(body)
 		items.append(body)
+
+func _heap_positions(random: RandomNumberGenerator) -> Array[Vector3]:
+	var positions: Array[Vector3] = []
+	var layer := 0
+	while positions.size() < ITEM_COUNT:
+		var horizontal_scale := maxf(0.55, 1.0 - layer * 0.055)
+		var offset := Vector2(0.20, 0.20) if layer % 2 == 1 else Vector2.ZERO
+		for z in range(-8, 9):
+			for x in range(-10, 11):
+				var radius := Vector2(x / (10.0 * horizontal_scale), z / (8.0 * horizontal_scale))
+				if radius.length_squared() > random.randf_range(0.85, 1.10):
+					continue
+				var jitter := Vector2(random.randf_range(-0.025, 0.025), random.randf_range(-0.025, 0.025))
+				var point := Vector2(x, z) * 0.43 + offset + jitter
+				positions.append(Vector3(point.x, 0.22 + layer * 0.36, point.y))
+				if positions.size() == ITEM_COUNT:
+					return positions
+		layer += 1
+	return positions
+
+func _add_floor_edge(location: Vector3, size: Vector3) -> void:
+	var edge := StaticBody3D.new()
+	edge.position = location
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	edge.add_child(collision)
+	add_child(edge)
 
 func _attach_geometry(body: PhysicsBody3D, size: Vector3, color: Color) -> void:
 	var pair := _make_geometry(size, color)
