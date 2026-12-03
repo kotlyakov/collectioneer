@@ -49,6 +49,15 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+      - name: Set preview identity
+        run: |
+          set -euo pipefail
+          package="com.shippingbox.preview.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
+          label="Preview ${GITHUB_RUN_NUMBER} · ${GITHUB_SHA:0:7}"
+          sed -i "s|^package/unique_name=.*|package/unique_name=\"$package\"|" game/export_presets.cfg
+          sed -i 's|^architectures/x86_64=false|architectures/x86_64=true|' game/export_presets.cfg
+          sed -i "s|^config/name=.*|config/name=\"Собери ящик · $label\"\nconfig/version=\"$label\"|" game/project.godot
+          echo "BUILD_LABEL=$label" >> "$GITHUB_ENV"
       - name: Test the scene
         run: |
           godot --headless --path game --editor --import --quit
@@ -68,6 +77,28 @@ jobs:
           "$sdk/build-tools/36.1.0/apksigner" verify build/collectioneer-debug.apk
           unzip -Z1 build/collectioneer-debug.apk | grep -Fx 'lib/arm64-v8a/libgodot_android.so'
           sha256sum build/collectioneer-debug.apk > build/collectioneer-debug.apk.sha256
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, start and open physics on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash ci/android-smoke.sh
+      - name: Upload Android diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: collectioneer-android-diagnostics
+          path: |
+            build/android-logcat.txt
+            build/android-physics.png
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: collectioneer-android-debug

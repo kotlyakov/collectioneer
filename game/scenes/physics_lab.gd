@@ -36,6 +36,7 @@ func _ready() -> void:
 	_camera.position = Vector3(0, 8, 10)
 	_camera.look_at(Vector3.ZERO)
 	_spawn_items()
+	print("COLLECTIONEER_PHYSICS_READY ", items.size())
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	var controls_row := HBoxContainer.new()

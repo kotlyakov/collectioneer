@@ -24,6 +24,12 @@ func _ready() -> void:
 	lab.custom_minimum_size.y = 48
 	lab.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/physics_lab.tscn"))
 	add_child(lab)
+	var version := Label.new()
+	version.position = Vector2(16, 68)
+	version.text = str(ProjectSettings.get_setting("application/config/version", "Разработка"))
+	version.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(version)
+	print("COLLECTIONEER_WAREHOUSE_READY ", version.text)
 	_panel = PanelContainer.new()
 	add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
