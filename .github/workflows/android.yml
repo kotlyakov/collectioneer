@@ -53,6 +53,8 @@ jobs:
         run: |
           godot --headless --path game --editor --import --quit
           godot --headless --path game --fixed-fps 60 --script res://tests/smoke_test.gd
+          godot --headless --path game --fixed-fps 60 --script res://tests/order_dock_test.gd
+          godot --headless --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd
       - name: Export and verify arm64 APK
         run: |
           set -euo pipefail

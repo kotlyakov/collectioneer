@@ -1,0 +1,96 @@
+extends Node3D
+
+@onready var camera: Camera3D = $Camera3D
+var _target := Vector3.ZERO
+var _azimuth := 0.0
+var _distance := 7.8
+var _touches: Dictionary[int, Vector2] = {}
+var _grabbed: RigidBody3D
+var _grab_plane: Plane
+var _grab_offset := Vector3.ZERO
+var _pick_pending := false
+
+func _ready() -> void:
+	_update_camera()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and _touches.has(event.index):
+		if event.canceled:
+			_clear_input()
+		elif not event.pressed:
+			_touches.erase(event.index)
+			_release()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and not event.canceled:
+			_touches[event.index] = event.position
+			if _touches.size() == 1:
+				_pick_pending = true
+			else:
+				_release()
+	elif event is InputEventScreenDrag and _touches.has(event.index):
+		var previous: Vector2 = _touches[event.index]
+		_touches[event.index] = event.position
+		if _touches.size() == 2:
+			var indices := _touches.keys()
+			var other: Vector2 = _touches[indices[1] if indices[0] == event.index else indices[0]]
+			var before := previous - other
+			var after: Vector2 = event.position - other
+			if before.length() > 5.0 and after.length() > 5.0:
+				_distance = clampf(_distance * before.length() / after.length(), 2.8, 15.0)
+				_azimuth -= before.angle_to(after)
+				_update_camera()
+		elif _touches.size() == 1 and not _pick_pending and not is_instance_valid(_grabbed):
+			var ground := Plane(Vector3.UP, 0)
+			var old_point: Variant = _project(previous, ground)
+			var new_point: Variant = _project(event.position, ground)
+			if old_point != null and new_point != null:
+				var shift: Vector3 = old_point - new_point
+				_target += shift
+				_target.x = clampf(_target.x, -4.0, 4.0)
+				_target.z = clampf(_target.z, -3.0, 3.0)
+				_update_camera()
+
+func _physics_process(_delta: float) -> void:
+	if _touches.size() != 1:
+		return
+	var screen: Vector2 = _touches.values()[0]
+	if _pick_pending:
+		_pick_pending = false
+		var origin := camera.project_ray_origin(screen)
+		var direction := camera.project_ray_normal(screen)
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 40.0)
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.get("collider") is RigidBody3D:
+			_grabbed = hit.collider
+			_grab_plane = Plane(Vector3.UP, hit.position.y)
+			_grab_offset = _grabbed.global_position - hit.position
+			_grabbed.sleeping = false
+	if is_instance_valid(_grabbed):
+		var point: Variant = _project(screen, _grab_plane)
+		if point != null:
+			var goal: Vector3 = point + _grab_offset
+			goal.x = clampf(goal.x, -3.6, 3.6)
+			goal.z = clampf(goal.z, -2.6, 2.6)
+			_grabbed.apply_central_force(((goal - _grabbed.global_position) * 55.0 - _grabbed.linear_velocity * 12.0).limit_length(90.0) * _grabbed.mass)
+
+func _project(screen: Vector2, plane: Plane) -> Variant:
+	return plane.intersects_ray(camera.project_ray_origin(screen), camera.project_ray_normal(screen))
+
+func _update_camera() -> void:
+	var direction := Vector3(0, 0.64, 0.77).normalized().rotated(Vector3.UP, _azimuth)
+	camera.global_position = _target + direction * _distance
+	camera.look_at(_target)
+
+func _release() -> void:
+	_pick_pending = false
+	_grabbed = null
+
+func _clear_input() -> void:
+	_touches.clear()
+	_release()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_clear_input()
