@@ -18,6 +18,12 @@ var _manifest_scroll: ScrollContainer
 var _panel: PanelContainer
 
 func _ready() -> void:
+	var lab := Button.new()
+	lab.text = "Физика · 1000"
+	lab.position = Vector2(16, 16)
+	lab.custom_minimum_size.y = 48
+	lab.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/physics_lab.tscn"))
+	add_child(lab)
 	_panel = PanelContainer.new()
 	add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
