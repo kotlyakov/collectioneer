@@ -1,16 +1,14 @@
 extends CanvasLayer
 
-const BOX_COUNT := 100
-const SAMPLE_ITEMS := [
-	"Болт", "Отвёртка", "Купюра", "Пиджак", "Машинка", "Книга",
-	"Кружка", "Мяч", "Щётка", "Ключ", "Фонарик", "Перчатки",
-]
+const Session = preload("res://session/order_session.gd")
+const SESSION_SEED := 4524
 const ITEM_COLORS := [
 	Color.SLATE_GRAY, Color.ORANGE_RED, Color.OLIVE, Color.SADDLE_BROWN,
 	Color.ROYAL_BLUE, Color.MAROON, Color.TEAL, Color.GOLD,
 	Color.CORAL, Color.SILVER, Color.DARK_ORANGE, Color.SEA_GREEN,
 ]
 
+var _orders: Array[Dictionary] = Session.generate(SESSION_SEED).orders
 var _selection: ButtonGroup = ButtonGroup.new()
 var _title: Label
 var _manifest: VBoxContainer
@@ -26,7 +24,9 @@ func _ready() -> void:
 	add_child(lab)
 	var version := Label.new()
 	version.position = Vector2(16, 68)
-	version.text = str(ProjectSettings.get_setting("application/config/version", "Разработка"))
+	version.text = str(ProjectSettings.get_setting("application/config/version")).strip_edges()
+	if version.text.is_empty():
+		version.text = "Разработка"
 	version.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(version)
 	print("COLLECTIONEER_WAREHOUSE_READY ", version.text)
@@ -58,7 +58,7 @@ func _ready() -> void:
 	row.add_child(queue)
 	var cards := HBoxContainer.new()
 	queue.add_child(cards)
-	for index in range(BOX_COUNT):
+	for index in range(_orders.size()):
 		var button := Button.new()
 		button.text = "Ящик %d" % (index + 1)
 		button.custom_minimum_size = Vector2(108, 72)
@@ -71,24 +71,34 @@ func _ready() -> void:
 		previews.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(previews)
 		previews.position = Vector2(8, 8)
-		for offset in range(3):
-			previews.add_child(_swatch((index + offset) % SAMPLE_ITEMS.size()))
+		var required: Dictionary = _orders[index].required
+		var preview_count := 0
+		for item_index in Session.CATALOG.size():
+			if required.has(Session.CATALOG[item_index].type):
+				previews.add_child(_swatch(item_index))
+				preview_count += 1
+				if preview_count == 3:
+					break
 		if index == 0:
 			button.set_pressed_no_signal(true)
 	_show_order(0)
 
 func _show_order(index: int) -> void:
-	_title.text = "Ящик %d из %d" % [index + 1, BOX_COUNT]
+	_title.text = "Ящик %d из %d" % [index + 1, _orders.size()]
 	for child in _manifest.get_children():
 		_manifest.remove_child(child)
 		child.queue_free()
-	for offset in range(3 + index % 10):
-		var item_index := (index + offset) % SAMPLE_ITEMS.size()
+	var required: Dictionary = _orders[index].required
+	for item_index in Session.CATALOG.size():
+		var item: Dictionary = Session.CATALOG[item_index]
+		var count: int = required.get(item.type, 0)
+		if count == 0:
+			continue
 		var row := HBoxContainer.new()
 		_manifest.add_child(row)
 		row.add_child(_swatch(item_index))
 		var label := Label.new()
-		label.text = "%s × %d" % [SAMPLE_ITEMS[item_index], 1 + (index + offset) % 3]
+		label.text = "%s × %d" % [item.name, count]
 		row.add_child(label)
 	_manifest_scroll.scroll_vertical = 0
 
