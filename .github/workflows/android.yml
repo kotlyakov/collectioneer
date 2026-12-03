@@ -14,8 +14,6 @@ jobs:
     timeout-minutes: 20
     env:
       GODOT_VERSION: 4.7.2
-      LIBGL_ALWAYS_SOFTWARE: "1"
-      GALLIUM_DRIVER: llvmpipe
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -85,12 +83,14 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install, start and open physics on Android
+        timeout-minutes: 5
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
+          emulator-boot-timeout: 90
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu host -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim
           script: bash ci/android-smoke.sh
       - name: Upload Android diagnostics
         if: always()
