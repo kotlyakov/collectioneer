@@ -22,6 +22,32 @@ func _run() -> void:
 	if not require(initial.position == duplicate.position and initial.rotation == duplicate.rotation and initial.mass == duplicate.mass, "Fixture must be reproducible"):
 		return
 	other.free()
+	var light := RigidBody3D.new()
+	var heavy := RigidBody3D.new()
+	light.mass = 0.25
+	heavy.mass = 2.0
+	light.position = Vector3(-2, 4, 0)
+	heavy.position = Vector3(2, 4, 0)
+	for body in [light, heavy]:
+		var test_collision := CollisionShape3D.new()
+		var test_shape := SphereShape3D.new()
+		test_shape.radius = 0.1
+		test_collision.shape = test_shape
+		body.add_child(test_collision)
+	lab.add_child(light)
+	lab.add_child(heavy)
+	await physics_frame
+	await physics_frame
+	light.apply_central_impulse(Vector3.RIGHT)
+	heavy.apply_central_impulse(Vector3.RIGHT)
+	for frame in range(16):
+		await physics_frame
+	if not require(absf(light.position.y - heavy.position.y) < 0.01 and light.position.y < 3.8, "Gravity must accelerate both masses equally"):
+		return
+	if not require(light.linear_velocity.x > heavy.linear_velocity.x * 5.0, "Equal impulse must move the lighter item faster"):
+		return
+	light.queue_free()
+	heavy.queue_free()
 	for frame in range(75):
 		await physics_frame
 	var parcel := lab.items.back() as RigidBody3D
@@ -53,5 +79,5 @@ func _run() -> void:
 		if not require(item.position.is_finite() and item.position.y > -0.5 and not names.has(item.name), "A body disappeared, escaped the floor, or has a duplicate ID"):
 			return
 		names[item.name] = true
-	print("PASS: 1000 unique bodies, reproducible placement, collision and reversible compression %.3f" % peak)
+	print("PASS: 1000 unique bodies, reproducible placement, mass response, collision and reversible compression %.3f" % peak)
 	quit(0)
