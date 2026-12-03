@@ -2,10 +2,13 @@ extends RefCounted
 
 var _items: Dictionary[int, Dictionary] = {}
 var _remaining: Dictionary[int, int] = {}
+var _required: Dictionary[int, Dictionary] = {}
 var _accepted: Dictionary[int, bool] = {}
 var completed_orders := 0
 
 func _init(session: Dictionary) -> void:
+	for order: Dictionary in session.orders:
+		_required[order.id] = order.required.duplicate()
 	for item: Dictionary in session.items:
 		var id: int = item.id
 		var order_id: int = item.order_id
@@ -13,10 +16,13 @@ func _init(session: Dictionary) -> void:
 		_remaining[order_id] = _remaining.get(order_id, 0) + 1
 
 func deliver(item_id: int, order_id: int) -> bool:
-	if not _items.has(item_id) or _accepted.has(item_id):
+	if not _items.has(item_id) or _accepted.has(item_id) or not _required.has(order_id):
 		return false
-	if _items[item_id].order_id != order_id:
+	var type: String = _items[item_id].type
+	var required := _required[order_id]
+	if required.get(type, 0) <= 0:
 		return false
+	required[type] -= 1
 	_accepted[item_id] = true
 	_remaining[order_id] -= 1
 	if _remaining[order_id] == 0:
