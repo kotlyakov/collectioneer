@@ -15,3 +15,8 @@ Linux, Godot 4.7.2.stable.official.ed1daf0bf. Команды выполняют�
 ## GitHub Actions
 
 - [Прогон 1](https://github.com/kotlyakov/collectioneer/actions/runs/47160269408) — SDK и шаблоны установлены, тест сцены прошёл. Godot остановил экспорт из-за отключённого ETC2/ASTC. Настройка включена для повторного прогона.
+
+## Приёмка T01 на Android
+
+- PASS — [прогон Actions 2](https://github.com/kotlyakov/collectioneer/actions/runs/47160614261): тест сцены, экспорт подписанного APK arm64 и проверка подписи.
+- PASS по подтверждению пользователя — APK открывает ожидаемую горизонтальную 3D-сцену с падающим ящиком, логотип Godot при старте отсутствует. Модель устройства и журнал adb не предоставлены.
