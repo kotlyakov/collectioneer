@@ -29,6 +29,10 @@ func deliver(item_id: int, order_id: int) -> bool:
 		completed_orders += 1
 	return true
 
+func required_count(order_id: int, item_type: String) -> int:
+	var required: Dictionary = _required.get(order_id, {})
+	return required.get(item_type, 0)
+
 func remaining(order_id: int) -> int:
 	return _remaining.get(order_id, -1)
 

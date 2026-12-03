@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/warehouse.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/packing_warehouse.gd" id="2_play"]
+
+[node name="PackingWarehouse" instance=ExtResource("1_base")]
+script = ExtResource("2_play")

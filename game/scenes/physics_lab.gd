@@ -78,7 +78,7 @@ func _spawn_items() -> void:
 		add_child(body)
 		items.append(body)
 
-func _heap_positions(random: RandomNumberGenerator) -> Array[Vector3]:
+static func _heap_positions(random: RandomNumberGenerator) -> Array[Vector3]:
 	var positions: Array[Vector3] = []
 	var layer := 0
 	while positions.size() < ITEM_COUNT:

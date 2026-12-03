@@ -68,6 +68,7 @@ jobs:
           godot --headless --path game --script res://tests/order_session_test.gd
           godot --headless --path game --script res://tests/packing_layout_test.gd
           godot --headless --path game --script res://tests/order_fulfillment_test.gd
+          godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd
       - name: Export and verify arm64 APK
         run: |
           set -euo pipefail
@@ -101,6 +102,7 @@ jobs:
             build/android-logcat.txt
             build/android-physics.png
             build/android-warehouse.png
+            build/android-packing.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

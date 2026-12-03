@@ -28,7 +28,19 @@ launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.acti
 [[ "$launcher" == "$package/"* ]]
 adb shell am start -W -n "$launcher"
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
+sleep 2
 adb exec-out screencap -p > build/android-warehouse.png
+adb shell input tap 220 40
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+sleep 3
+adb exec-out screencap -p > build/android-packing.png
+if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
+  exit 1
+fi
+adb logcat -c
+adb shell input tap 180 40
+wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
+sleep 2
 adb shell input tap 65 40
 wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
 sleep 3
@@ -37,7 +49,7 @@ adb logcat -d > build/android-logcat.txt
 if grep -E 'ShaderGLES3: Program linking failed|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi
-if cmp -s build/android-warehouse.png build/android-physics.png; then
+if cmp -s build/android-warehouse.png build/android-physics.png || cmp -s build/android-warehouse.png build/android-packing.png; then
   echo 'Warehouse and physics screenshots are identical' >&2
   exit 1
 fi

@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 const Session = preload("res://session/order_session.gd")
+signal order_selected(order_id: int)
+
 const SESSION_SEED := 4524
 const ITEM_COLORS := [
 	Color.SLATE_GRAY, Color.ORANGE_RED, Color.OLIVE, Color.SADDLE_BROWN,
@@ -9,6 +11,9 @@ const ITEM_COLORS := [
 ]
 
 var _orders: Array[Dictionary] = Session.generate(SESSION_SEED).orders
+var selected_order := 1
+var fulfillment: RefCounted
+var _status: Label
 var _selection: ButtonGroup = ButtonGroup.new()
 var _title: Label
 var _manifest: VBoxContainer
@@ -22,6 +27,16 @@ func _ready() -> void:
 	lab.custom_minimum_size.y = 48
 	lab.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/physics_lab.tscn"))
 	add_child(lab)
+	var play := Button.new()
+	play.name = "PlayOrders"
+	play.text = "Собирать заказы" if fulfillment == null else "К складу"
+	play.position = Vector2(146, 16)
+	play.custom_minimum_size.y = 48
+	play.pressed.connect(func():
+		var path := "res://scenes/packing_warehouse.tscn" if fulfillment == null else "res://scenes/warehouse.tscn"
+		get_tree().change_scene_to_file(path)
+	)
+	add_child(play)
 	var version := Label.new()
 	version.position = Vector2(16, 68)
 	version.text = str(ProjectSettings.get_setting("application/config/version")).strip_edges()
@@ -41,6 +56,10 @@ func _ready() -> void:
 	var summary := VBoxContainer.new()
 	summary.custom_minimum_size.x = 200
 	row.add_child(summary)
+	_status = Label.new()
+	_status.position = Vector2(16, 96)
+	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_status)
 	_title = Label.new()
 	summary.add_child(_title)
 	_manifest_scroll = ScrollContainer.new()
@@ -84,6 +103,18 @@ func _ready() -> void:
 	_show_order(0)
 
 func _show_order(index: int) -> void:
+	selected_order = index + 1
+	refresh_manifest()
+	order_selected.emit(selected_order)
+
+func accepts_drop(screen_position: Vector2) -> bool:
+	return _title.get_parent().get_global_rect().has_point(screen_position)
+
+func show_status(message: String) -> void:
+	_status.text = message
+
+func refresh_manifest() -> void:
+	var index := selected_order - 1
 	_title.text = "Ящик %d из %d" % [index + 1, _orders.size()]
 	for child in _manifest.get_children():
 		_manifest.remove_child(child)
@@ -98,7 +129,11 @@ func _show_order(index: int) -> void:
 		_manifest.add_child(row)
 		row.add_child(_swatch(item_index))
 		var label := Label.new()
-		label.text = "%s × %d" % [item.name, count]
+		if fulfillment == null:
+			label.text = "%s × %d" % [item.name, count]
+		else:
+			var left: int = fulfillment.required_count(selected_order, item.type)
+			label.text = "%s %d/%d" % [item.name, count - left, count]
 		row.add_child(label)
 	_manifest_scroll.scroll_vertical = 0
 
