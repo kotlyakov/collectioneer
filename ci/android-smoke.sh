@@ -21,12 +21,15 @@ wait_for_log() {
 adb shell wm size 960x540
 adb shell wm density 160
 adb shell input keyevent 82
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb install "$apk"
 adb logcat -c
 launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$package" | tr -d "\r" | tail -n 1)
 [[ "$launcher" == "$package/"* ]]
 adb shell am start -W -n "$launcher"
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
+adb exec-out screencap -p > build/android-warehouse.png
 adb shell input tap 65 40
 wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
+sleep 3
 adb exec-out screencap -p > build/android-physics.png
