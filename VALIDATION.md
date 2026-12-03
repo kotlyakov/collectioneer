@@ -11,3 +11,7 @@ Linux, Godot 4.7.2.stable.official.ed1daf0bf. Команды выполняют�
 
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/smoke_test.gd`. Проверены отключение изображения заставки, загрузка сцены, камера и падение ящика.
 - SKIP — визуальный контроль заставки при холодном запуске Android. APK пока не собран.
+
+## GitHub Actions
+
+- [Прогон 1](https://github.com/kotlyakov/collectioneer/actions/runs/47160269408) — SDK и шаблоны установлены, тест сцены прошёл. Godot остановил экспорт из-за отключённого ETC2/ASTC. Настройка включена для повторного прогона.
