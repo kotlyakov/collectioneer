@@ -71,6 +71,8 @@ jobs:
           godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd
           godot --headless --path game --fixed-fps 60 --script res://tests/profile_drag.gd
           godot --headless --path game --fixed-fps 60 --script res://tests/session_checkpoint_test.gd
+          godot --headless --path game --fixed-fps 60 --script res://tests/full_session_test.gd > "$RUNNER_TEMP/full-session.log" 2>&1 || (tail -80 "$RUNNER_TEMP/full-session.log"; exit 1)
+          tail -1 "$RUNNER_TEMP/full-session.log"
       - name: Export and verify arm64 APK
         run: |
           set -euo pipefail
