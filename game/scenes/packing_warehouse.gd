@@ -188,10 +188,8 @@ func _place_in_room(body: RigidBody3D, type: String, item_size: Vector3, anchors
 		body.set_meta("room_zone", "Floor")
 		return
 	var point := body.position
-	var direction := Vector2(point.x, point.z)
-	if direction.length_squared() > 0.25:
-		var offset := direction.normalized() * 0.8
-		body.position += Vector3(offset.x, 0, offset.y)
+	var drift := Vector3(point.x * 0.26 + 0.19 * sin(point.z * 1.6), 0.0, point.z * 0.22 + 0.18 * cos(point.x * 1.7))
+	body.position += drift
 	body.set_meta("room_zone", "Floor")
 
 func _physics_process(delta: float) -> void:
