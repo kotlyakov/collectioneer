@@ -30,6 +30,39 @@ var _closed_box: Texture2D
 var _open_box: Texture2D
 var _closing := false
 
+var _carousel_finger := -1
+var _carousel_start := Vector2.ZERO
+var _carousel_scroll_start := 0
+
+func _input(event: InputEvent) -> void:
+	if fulfillment == null or _queue == null:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed and _carousel_finger == -1 and _queue.get_global_rect().has_point(event.position):
+			_carousel_finger = event.index
+			_carousel_start = event.position
+			_carousel_scroll_start = _queue.scroll_horizontal
+			get_viewport().set_input_as_handled()
+		elif not event.pressed and event.index == _carousel_finger:
+			_carousel_finger = -1
+			get_viewport().set_input_as_handled()
+			if event.canceled or _closing:
+				_center_card(selected_order)
+				return
+			var distance: float = event.position.x - _carousel_start.x
+			if absf(distance) >= 24.0:
+				_queue.scroll_horizontal = _carousel_scroll_start - roundi(distance)
+				_snap_to_center()
+			else:
+				for order_id: int in _buttons:
+					if _buttons[order_id].get_global_rect().has_point(event.position):
+						_show_order(order_id - 1)
+						break
+	elif event is InputEventScreenDrag and event.index == _carousel_finger:
+		get_viewport().set_input_as_handled()
+		if not _closing:
+			_queue.scroll_horizontal = _carousel_scroll_start - roundi(event.position.x - _carousel_start.x)
+
 var _pickup_marker: Label
 var _marked_body: RigidBody3D
 var _marker_camera: Camera3D
@@ -125,7 +158,6 @@ func _ready() -> void:
 		_closed_box = _make_box_thumbnail(true)
 		_leading = Control.new()
 		cards.add_child(_leading)
-		queue.scroll_ended.connect(_snap_to_center)
 		queue.resized.connect(_resize_carousel)
 
 	for index in range(_orders.size()):

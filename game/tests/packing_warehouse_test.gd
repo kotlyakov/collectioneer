@@ -94,8 +94,16 @@ func _run() -> void:
 	var slot: AABB = game._packed[1][0].slot
 	if not require(slot.size == game._catalog[wanted_type].size_m and game._room.get_node("Table") is StaticBody3D and game._room.get_node("Chair") is StaticBody3D and game._room.get_node("OpenCabinet") is StaticBody3D, "Packed slot dimensions and immovable furniture"):
 		return
-	dock._queue.scroll_horizontal += 112
-	dock._snap_to_center()
+	var swipe_press := InputEventScreenTouch.new()
+	swipe_press.pressed = true
+	swipe_press.position = drop
+	root.push_input(swipe_press)
+	var swipe_drag := InputEventScreenDrag.new()
+	swipe_drag.position = drop - Vector2(112, 0)
+	root.push_input(swipe_drag)
+	var swipe_release := InputEventScreenTouch.new()
+	swipe_release.position = swipe_drag.position
+	root.push_input(swipe_release)
 	await process_frame
 	if not require(dock.selected_order == 2 and dock._title.text == "Ящик 2 из 100", "Centering the next card must switch its manifest"):
 		return
