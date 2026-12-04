@@ -171,6 +171,8 @@ func _ready() -> void:
 	play.custom_minimum_size.y = 48
 	play.pressed.connect(func():
 		var path := "res://scenes/packing_warehouse.tscn" if fulfillment == null else "res://scenes/warehouse.tscn"
+		if fulfillment != null:
+			get_parent().save_checkpoint()
 		get_tree().change_scene_to_file(path)
 	)
 	add_child(play)
@@ -358,6 +360,21 @@ func _snap_to_center() -> void:
 			nearest = order_id
 			distance = delta
 	_show_order(nearest - 1)
+
+func restore_selection(order_id: int) -> void:
+	for id: int in _buttons.keys():
+		if fulfillment.remaining(id) == 0:
+			var card := _buttons[id]
+			_buttons.erase(id)
+			_cards.remove_child(card)
+			card.queue_free()
+	if _buttons.is_empty():
+		_title.text = "Все ящики собраны"
+		for row in _manifest.get_children():
+			row.queue_free()
+	else:
+		var active: int = order_id if _buttons.has(order_id) else _buttons.keys()[0]
+		_show_order(active - 1)
 
 func close_order(order_id: int) -> void:
 	var card := _buttons.get(order_id) as Button

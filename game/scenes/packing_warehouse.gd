@@ -9,6 +9,7 @@ const ItemMeshes = preload("res://art/item_meshes.gd")
 const SettledHeap = preload("res://scenes/settled_heap.gd")
 const MAX_ACTIVE_BODIES := 48
 const MAX_NEIGHBORS_PER_WAKE := 12
+const Checkpoint = preload("res://session/session_checkpoint.gd")
 const Room = preload("res://scenes/room_furniture.gd")
 
 var _session := Session.generate(Dock.SESSION_SEED)
@@ -29,6 +30,10 @@ var _batches: Dictionary[String, MultiMesh] = {}
 var _heap_bodies: Array[RigidBody3D] = []
 var _moving: Dictionary[int, RigidBody3D] = {}
 var _last_wake_point := Vector3.INF
+var save_path := "user://room-checkpoint.dat"
+var _deliveries: Array[Vector2i] = []
+var _save_dirty := false
+var _save_delay := 0.0
 
 func _enter_tree() -> void:
 	$OrderDock.fulfillment = _fulfillment
@@ -61,6 +66,8 @@ func _ready() -> void:
 	add_child(_room)
 	_build_orders()
 	_spawn_heap()
+	_restore_checkpoint()
+	_dock.order_selected.connect(func(_id: int): _save_dirty = true)
 
 	item_released.connect(_on_item_released)
 	item_grabbed.connect(_wake_item)
@@ -69,7 +76,8 @@ func _ready() -> void:
 	_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dock.add_child(_stats)
 	set_process(false)
-	_dock.show_status("Перетащи вещь в открытый ящик посередине")
+	if not _fulfillment.is_complete():
+		_dock.show_status("Перетащи вещь в открытый ящик посередине")
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
 
 func _add_boundary(point: Vector3, size: Vector3) -> void:
@@ -143,6 +151,7 @@ func _spawn_heap() -> void:
 			body.quaternion = Quaternion(transforms.decode_float(offset + 12), transforms.decode_float(offset + 16), transforms.decode_float(offset + 20), transforms.decode_float(offset + 24)).normalized()
 			_place_in_room(body, item.type, entry.size_m, anchors)
 			body.freeze = true
+		body.set_meta("spawn_pose", body.transform)
 		var slot: int = counts[item.type]
 		counts[item.type] += 1
 		body.set_meta("render_slot", slot)
@@ -194,6 +203,12 @@ func _place_in_room(body: RigidBody3D, type: String, item_size: Vector3, anchors
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
+	if not _moving.is_empty():
+		_save_dirty = true
+	if _save_dirty and not save_path.is_empty() and not has_meta("bake_heap"):
+		_save_delay += delta
+		if _save_delay >= 2.0 and not is_instance_valid(_grabbed):
+			save_checkpoint()
 	if is_instance_valid(_grabbed) and not _grabbed.is_queued_for_deletion() and _grabbed.position.distance_squared_to(_last_wake_point) > 0.09:
 		_wake_near(_grabbed)
 	if is_instance_valid(_grabbed) and not _touches.is_empty():
@@ -320,7 +335,7 @@ func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 	else:
 		_dock.show_status("%s не требуется в этом ящике" % _catalog[type].name)
 
-func _pack(body: RigidBody3D, order_id: int) -> bool:
+func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 	var packing: Dictionary = _packings.get(order_id, {})
 	if packing.is_empty() or not body.has_meta("item_id"):
 		return false
@@ -332,20 +347,97 @@ func _pack(body: RigidBody3D, order_id: int) -> bool:
 			return false
 		packing.used[index] = true
 		_packed[order_id].append({"type": type, "slot": packing.slots[index]})
-		_wake_near(body)
+		if not restoring:
+			_wake_near(body)
 		_moving.erase(body.get_instance_id())
 		_quiet_ticks.erase(body.get_instance_id())
 		_quiet_origin.erase(body.get_instance_id())
 		_heap_bodies.erase(body)
 		_batches[type].set_instance_transform(body.get_meta("render_slot"), Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 		body.queue_free()
+		_deliveries.append(Vector2i(body.get_meta("item_id"), order_id))
+		if restoring:
+			return true
+		_save_dirty = true
+		var save_error := save_checkpoint()
 		_dock.refresh_manifest()
 		var message := "%s в ящике %d · осталось %d" % [_catalog[type].name, order_id, _fulfillment.remaining(order_id)]
 		if _fulfillment.is_complete():
 			message = "Все 100 ящиков собраны"
+		if save_error != OK:
+			message += " · не удалось сохранить"
 		_dock.show_status(message)
 		if _fulfillment.remaining(order_id) == 0:
 			_dock.close_order(order_id)
 		print("COLLECTIONEER_ITEM_PACKED ", order_id, " ", type)
 		return true
 	return false
+
+
+func _notification(what: int) -> void:
+	super._notification(what)
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_checkpoint()
+
+func _exit_tree() -> void:
+	save_checkpoint()
+
+func save_checkpoint() -> Error:
+	if not _save_dirty or save_path.is_empty() or not is_instance_valid(_dock) or has_meta("bake_heap"):
+		return OK
+	var poses := {}
+	for body: RigidBody3D in _heap_bodies:
+		if is_instance_valid(body):
+			var pose := body.transform
+			if not _valid_pose(pose):
+				pose = body.get_meta("spawn_pose")
+			poses[body.get_meta("item_id")] = pose
+	var error := Checkpoint.write(save_path, {
+		"version": Checkpoint.VERSION,
+		"seed": _session.seed,
+		"deliveries": _deliveries,
+		"poses": poses,
+		"selected": _dock.selected_order
+	})
+	_save_delay = 0.0
+	_save_dirty = error != OK
+	return error
+
+func _restore_checkpoint() -> void:
+	if save_path.is_empty() or has_meta("bake_heap"):
+		return
+	var state := Checkpoint.read(save_path)
+	if state.get("version") != Checkpoint.VERSION or state.get("seed") != _session.seed:
+		return
+	var deliveries: Variant = state.get("deliveries")
+	var poses: Variant = state.get("poses")
+	var selected: Variant = state.get("selected")
+	if not deliveries is Array or not poses is Dictionary or not selected is int:
+		return
+	if deliveries.size() + poses.size() != _session.items.size():
+		return
+	var bodies: Dictionary[int, RigidBody3D] = {}
+	for body: RigidBody3D in _heap_bodies:
+		bodies[body.get_meta("item_id")] = body
+	var trial := Fulfillment.new(_session)
+	for entry in deliveries:
+		if not entry is Vector2i or poses.has(entry.x) or not trial.deliver(entry.x, entry.y):
+			return
+	for id in poses:
+		if not id is int or not bodies.has(id) or not _valid_pose(poses[id]):
+			return
+	for entry: Vector2i in deliveries:
+		_pack(bodies[entry.x], entry.y, true)
+	for id: int in poses:
+		var body := bodies[id]
+		body.transform = poses[id]
+		_sync_render(body)
+	_dock.restore_selection(selected)
+	print("COLLECTIONEER_PROGRESS_RESTORED ", deliveries.size())
+
+func _valid_pose(pose: Variant) -> bool:
+	if not pose is Transform3D or not pose.origin.is_finite() or not pose.basis.is_finite():
+		return false
+	var point: Vector3 = pose.origin
+	var determinant: float = pose.basis.determinant()
+	return absf(point.x) <= 6.1 and absf(point.z) <= 4.6 and point.y >= -0.10 and point.y <= 3.5 and absf(determinant - 1.0) < 0.05

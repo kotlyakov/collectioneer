@@ -44,6 +44,11 @@ fi
 adb shell input tap 60 40
 wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT'
 adb exec-out screencap -p > build/android-gameplay-measure.png
+adb shell am force-stop "$package"
+adb shell am start -W -n "$launcher"
+sleep 2
+adb shell input tap 220 40
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 0'
 adb logcat -d > build/android-logcat.txt
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1

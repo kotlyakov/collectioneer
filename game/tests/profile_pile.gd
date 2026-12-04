@@ -7,6 +7,7 @@ func _run() -> void:
 	var scene := load("res://scenes/packing_warehouse.tscn") as PackedScene
 	var start := Time.get_ticks_usec()
 	var warehouse := scene.instantiate()
+	warehouse.save_path = ""
 	root.add_child(warehouse)
 	print("Scene setup ms: ", (Time.get_ticks_usec() - start) / 1000.0)
 	var intervals: Array[float] = []

@@ -12,6 +12,7 @@ func require(condition: bool, message: String) -> bool:
 func _run() -> void:
 	root.size = Vector2i(960, 540)
 	var game := (load("res://scenes/packing_warehouse.tscn") as PackedScene).instantiate()
+	game.save_path = ""
 	root.add_child(game)
 	await process_frame
 	await process_frame

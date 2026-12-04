@@ -7,6 +7,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var warehouse := (load("res://scenes/packing_warehouse.tscn") as PackedScene).instantiate()
 	warehouse.set_meta("bake_heap", true)
+	warehouse.save_path = ""
 	root.add_child(warehouse)
 	for frame in range(900):
 		await physics_frame
