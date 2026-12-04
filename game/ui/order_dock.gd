@@ -77,19 +77,36 @@ func _ready() -> void:
 	row.add_child(queue)
 	var cards := HBoxContainer.new()
 	queue.add_child(cards)
+	var box_thumbnail := _make_box_thumbnail()
 	for index in range(_orders.size()):
 		var button := Button.new()
-		button.text = "Ящик %d" % (index + 1)
-		button.custom_minimum_size = Vector2(108, 72)
+		var title := "Ящик %d" % (index + 1)
+		button.tooltip_text = title
+		button.custom_minimum_size = Vector2(108, 112)
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.toggle_mode = true
 		button.button_group = _selection
 		button.pressed.connect(_show_order.bind(index))
 		cards.add_child(button)
+		var thumbnail := TextureRect.new()
+		thumbnail.texture = box_thumbnail
+		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		thumbnail.position = Vector2(13, 3)
+		thumbnail.size = Vector2(82, 65)
+		button.add_child(thumbnail)
+		var caption := Label.new()
+		caption.text = title
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.position.y = 68
+		caption.size.x = 108
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(caption)
 		var previews := HBoxContainer.new()
 		previews.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(previews)
-		previews.position = Vector2(8, 8)
+		previews.position = Vector2(32, 94)
 		var required: Dictionary = _orders[index].required
 		var preview_count := 0
 		for item_index in Session.CATALOG.size():
@@ -101,6 +118,39 @@ func _ready() -> void:
 		if index == 0:
 			button.set_pressed_no_signal(true)
 	_show_order(0)
+
+func _make_box_thumbnail() -> Texture2D:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(128, 104)
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(viewport)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 1.65
+	camera.position = Vector3(1.7, 1.55, 2.0)
+	viewport.add_child(camera)
+	camera.look_at(Vector3(0, 0.18, 0))
+	camera.current = true
+	_box_piece(viewport, Vector3(1.0, 0.08, 0.76), Vector3(0, 0.04, 0), Color("#8c562f"))
+	_box_piece(viewport, Vector3(1.0, 0.4, 0.06), Vector3(0, 0.22, 0.35), Color("#c48549"))
+	_box_piece(viewport, Vector3(1.0, 0.4, 0.06), Vector3(0, 0.22, -0.35), Color("#b7793e"))
+	_box_piece(viewport, Vector3(0.06, 0.4, 0.70), Vector3(0.47, 0.22, 0), Color("#a56536"))
+	_box_piece(viewport, Vector3(0.06, 0.4, 0.70), Vector3(-0.47, 0.22, 0), Color("#db9954"))
+	return viewport.get_texture()
+
+func _box_piece(parent: Node, dimensions: Vector3, point: Vector3, color: Color) -> void:
+	var shape := BoxMesh.new()
+	shape.size = dimensions
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	shape.material = material
+	var part := MeshInstance3D.new()
+	part.mesh = shape
+	part.position = point
+	parent.add_child(part)
 
 func _show_order(index: int) -> void:
 	selected_order = index + 1

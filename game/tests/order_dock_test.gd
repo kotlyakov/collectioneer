@@ -16,6 +16,12 @@ func _run() -> void:
 		push_error("Expected 100 boxes with the first selected")
 		quit(1)
 		return
+	var first_thumb := cards.get_child(0).get_child(0) as TextureRect
+	var last_thumb := cards.get_child(99).get_child(0) as TextureRect
+	if first_thumb == null or last_thumb == null or first_thumb.texture != last_thumb.texture or not first_thumb.texture is ViewportTexture:
+		push_error("All order cards must reuse the 3D box thumbnail")
+		quit(1)
+		return
 	var initial_position: Vector2 = dock._title.global_position
 	queue.scroll_horizontal = int(queue.get_h_scroll_bar().max_value)
 	await process_frame
