@@ -21,6 +21,8 @@ func _ready() -> void:
 	_update_camera()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag and is_instance_valid(_grabbed) and _touches.has(event.index):
+		_touches[event.index] = event.position
 	if event is InputEventScreenTouch and _touches.has(event.index):
 		if event.canceled:
 			_clear_input()

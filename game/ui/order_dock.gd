@@ -20,7 +20,7 @@ var _manifest: VBoxContainer
 var _manifest_scroll: ScrollContainer
 var _panel: PanelContainer
 
-const CARD_WIDTH := 108.0
+const CARD_WIDTH := 150.0
 var _queue: ScrollContainer
 var _cards: HBoxContainer
 var _buttons: Dictionary[int, Button] = {}
@@ -93,6 +93,69 @@ func _process(_delta: float) -> void:
 	if _pickup_marker != null:
 		_update_pickup_marker()
 
+var _carry_view: SubViewport
+var _carry_icon: TextureRect
+var _carry_mesh: MeshInstance3D
+var _carry_camera: Camera3D
+var _carry_tween: Tween
+
+func begin_carry(mesh: Mesh) -> void:
+	if _carry_view == null:
+		_carry_view = SubViewport.new()
+		_carry_view.size = Vector2i(128, 128)
+		_carry_view.own_world_3d = true
+		_carry_view.transparent_bg = true
+		add_child(_carry_view)
+		_carry_camera = Camera3D.new()
+		_carry_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_carry_camera.position = Vector3(1, 0.9, 1)
+		_carry_view.add_child(_carry_camera)
+		_carry_camera.look_at(Vector3.ZERO)
+		_carry_camera.current = true
+		var light := DirectionalLight3D.new()
+		light.rotation_degrees = Vector3(-60, -35, 0)
+		_carry_view.add_child(light)
+		_carry_mesh = MeshInstance3D.new()
+		_carry_view.add_child(_carry_mesh)
+		_carry_icon = TextureRect.new()
+		_carry_icon.texture = _carry_view.get_texture()
+		_carry_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_carry_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_carry_icon.size = Vector2(76, 76)
+		_carry_icon.pivot_offset = Vector2(38, 38)
+		_carry_icon.z_index = 10
+		add_child(_carry_icon)
+	if _carry_tween != null:
+		_carry_tween.kill()
+	_carry_mesh.mesh = mesh
+	_carry_camera.size = maxf(mesh.get_aabb().size.length() * 1.28, 0.06)
+	_carry_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_carry_icon.scale = Vector2.ONE
+	_carry_icon.hide()
+
+func follow_carry(point: Vector2) -> void:
+	if _carry_icon == null:
+		return
+	_carry_icon.position = point - Vector2(38, 68)
+	_carry_icon.visible = _queue.get_global_rect().has_point(point)
+
+func cancel_carry() -> void:
+	if _carry_icon != null and (_carry_tween == null or not _carry_tween.is_running()):
+		_carry_icon.hide()
+
+func finish_carry(point: Vector2) -> void:
+	if _carry_icon == null:
+		return
+	var card := _buttons.get(selected_order) as Button
+	if card == null:
+		return
+	follow_carry(point)
+	_carry_icon.show()
+	_carry_tween = create_tween().set_parallel(true)
+	_carry_tween.tween_property(_carry_icon, "position", card.get_global_rect().get_center() - Vector2(38, 52), 0.18)
+	_carry_tween.tween_property(_carry_icon, "scale", Vector2(0.08, 0.08), 0.18)
+	_carry_tween.finished.connect(_carry_icon.hide)
+
 func _ready() -> void:
 	if fulfillment != null:
 		var measure := Button.new()
@@ -122,7 +185,7 @@ func _ready() -> void:
 	_panel = PanelContainer.new()
 	add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_panel.offset_top = -150
+	_panel.offset_top = -177
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	_panel.add_child(row)
@@ -164,7 +227,7 @@ func _ready() -> void:
 		var button := Button.new()
 		var title := "Ящик %d" % (index + 1)
 		button.tooltip_text = title
-		button.custom_minimum_size = Vector2(108, 112)
+		button.custom_minimum_size = Vector2(CARD_WIDTH, 140)
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.toggle_mode = true
 		button.button_group = _selection
@@ -176,20 +239,20 @@ func _ready() -> void:
 		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		thumbnail.position = Vector2(13, 3)
-		thumbnail.size = Vector2(82, 65)
+		thumbnail.position = Vector2(15, 2)
+		thumbnail.size = Vector2(120, 94)
 		button.add_child(thumbnail)
 		var caption := Label.new()
 		caption.text = title
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.position.y = 68
-		caption.size.x = 108
+		caption.position.y = 97
+		caption.size.x = CARD_WIDTH
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(caption)
 		var previews := HBoxContainer.new()
 		previews.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(previews)
-		previews.position = Vector2(32, 94)
+		previews.position = Vector2(53, 121)
 		var required: Dictionary = _orders[index].required
 		var preview_count := 0
 		for item_index in Session.CATALOG.size():

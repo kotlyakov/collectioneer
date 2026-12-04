@@ -19,6 +19,7 @@ var _packings: Dictionary[int, Dictionary] = {}
 var _packed: Dictionary[int, Array] = {}
 var _room: Node3D
 var _quiet_ticks: Dictionary[int, int] = {}
+var _quiet_origin: Dictionary[int, Vector3] = {}
 var _frame_samples: Array[float] = []
 var _measure_start := 0
 var _previous_frame := 0
@@ -56,6 +57,8 @@ func _ready() -> void:
 		var collision := BoxShape3D.new()
 		collision.size = Vector3(entry.size_m.x, maxf(entry.size_m.y, 0.008), entry.size_m.z)
 		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, Dock.ITEM_COLORS[index]), collision]
+	_room = Room.new()
+	add_child(_room)
 	_build_orders()
 	_spawn_heap()
 
@@ -66,8 +69,6 @@ func _ready() -> void:
 	_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dock.add_child(_stats)
 	set_process(false)
-	_room = Room.new()
-	add_child(_room)
 	_dock.show_status("Перетащи вещь в открытый ящик посередине")
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
 
@@ -122,6 +123,7 @@ func _spawn_heap() -> void:
 		_batches[type] = batch
 		counts[type] = 0
 
+	var anchors: Array[Dictionary] = _room.item_anchors()
 	for index in indices.size():
 		var item: Dictionary = _session.items[indices[index]]
 		var entry := _catalog[item.type]
@@ -139,6 +141,7 @@ func _spawn_heap() -> void:
 			var offset: int = (item.id - 1) * 28
 			body.position = Vector3(transforms.decode_float(offset), transforms.decode_float(offset + 4), transforms.decode_float(offset + 8))
 			body.quaternion = Quaternion(transforms.decode_float(offset + 12), transforms.decode_float(offset + 16), transforms.decode_float(offset + 20), transforms.decode_float(offset + 24)).normalized()
+			_place_in_room(body, item.type, entry.size_m, anchors)
 			body.freeze = true
 		var slot: int = counts[item.type]
 		counts[item.type] += 1
@@ -153,10 +156,50 @@ func _spawn_heap() -> void:
 		if not body.freeze and not body.sleeping and not settling:
 			_moving[body.get_instance_id()] = body
 
+func _place_in_room(body: RigidBody3D, type: String, item_size: Vector3, anchors: Array[Dictionary]) -> void:
+	for index in anchors.size():
+		var slot := anchors[index]
+		if slot.zone == "Hanging":
+			if type != "jacket":
+				continue
+			body.quaternion = (Quaternion(Vector3.UP, PI / 2) * Quaternion(Vector3.RIGHT, PI / 2)).normalized()
+			body.position = slot.point
+		else:
+			if item_size.x > 0.235 or item_size.z > (0.17 if slot.small else 0.235):
+				continue
+			if slot.zone == "Chair" and type == "banknote":
+				continue
+			var shape := _geometry[type][1] as BoxShape3D
+			body.rotation = Vector3.ZERO
+			body.position = slot.point + Vector3.UP * shape.size.y * 0.5
+		body.set_meta("room_zone", slot.zone)
+		anchors.remove_at(index)
+		return
+	var scattered_id := int(body.get_meta("item_id"))
+	if scattered_id <= 132:
+		var cell := (scattered_id - 1) % 66
+		var side := -1.0 if scattered_id <= 66 else 1.0
+		var x := 3.22 + float(cell % 6) * 0.39
+		var z := -0.75 + floorf(cell / 6.0) * 0.39
+		var jitter := sin(scattered_id * 12.9898) * 0.045
+		var shape := _geometry[type][1] as BoxShape3D
+		body.rotation = Vector3(0, jitter * 12, 0)
+		body.position = Vector3(side * (x + jitter), shape.size.y * 0.5, z - jitter)
+		body.set_meta("room_zone", "Floor")
+		return
+	var point := body.position
+	var direction := Vector2(point.x, point.z)
+	if direction.length_squared() > 0.25:
+		var offset := direction.normalized() * 0.8
+		body.position += Vector3(offset.x, 0, offset.y)
+	body.set_meta("room_zone", "Floor")
+
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_instance_valid(_grabbed) and not _grabbed.is_queued_for_deletion() and _grabbed.position.distance_squared_to(_last_wake_point) > 0.09:
 		_wake_near(_grabbed)
+	if is_instance_valid(_grabbed) and not _touches.is_empty():
+		_dock.follow_carry(_touches.values()[0])
 	if is_instance_valid(_room):
 		_room.update_view(camera.global_position)
 	for body: RigidBody3D in _moving.values():
@@ -192,18 +235,23 @@ func _stabilize_floor_contact(body: RigidBody3D) -> void:
 	var shape := _geometry[body.get_meta("item_type")][1] as BoxShape3D
 	var basis := body.transform.basis
 	var vertical_extent := Vector3(absf(basis.x.y), absf(basis.y.y), absf(basis.z.y)).dot(shape.size) * 0.5
-	if body == _grabbed or body.position.y > vertical_extent + 0.06 or body.linear_velocity.length_squared() > 0.018 or body.angular_velocity.length_squared() > 0.64:
+	var supported := absf(body.position.y - vertical_extent) <= 0.075
+	var origin := _quiet_origin.get(id, body.position) as Vector3
+	if body == _grabbed or not supported or origin.distance_squared_to(body.position) > 0.0025:
 		_quiet_ticks.erase(id)
+		_quiet_origin.erase(id)
 		return
+	_quiet_origin[id] = origin
 	var ticks := int(_quiet_ticks.get(id, 0)) + 1
 	_quiet_ticks[id] = ticks
 	if ticks >= 45:
 		body.freeze = true
 		body.linear_velocity = Vector3.ZERO
 		body.angular_velocity = Vector3.ZERO
-		body.position.y = maxf(body.position.y, vertical_extent)
+		body.position.y = vertical_extent + 0.002
 		_sync_render(body)
 		_quiet_ticks.erase(id)
+		_quiet_origin.erase(id)
 		_moving.erase(id)
 
 func _wake_item(body: RigidBody3D) -> void:
@@ -213,6 +261,7 @@ func _wake_item(body: RigidBody3D) -> void:
 	_wake_near(body)
 	_dock.show_status(_catalog[body.get_meta("item_type")].name)
 	_dock.mark_pickup(body, camera)
+	_dock.begin_carry(_geometry[body.get_meta("item_type")][0])
 	if OS.is_debug_build():
 		print("COLLECTIONEER_ITEM_GRABBED")
 
@@ -259,6 +308,7 @@ func _release() -> void:
 	super._release()
 	if is_instance_valid(_dock):
 		_dock.mark_pickup(null, camera)
+		_dock.cancel_carry.call_deferred()
 
 func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 	if not body.has_meta("item_id"):
@@ -267,7 +317,9 @@ func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 	if not _dock.accepts_drop(point):
 		_dock.show_status(_catalog[type].name)
 		return
-	if not _pack(body, _dock.selected_order):
+	if _pack(body, _dock.selected_order):
+		_dock.finish_carry(point)
+	else:
 		_dock.show_status("%s не требуется в этом ящике" % _catalog[type].name)
 
 func _pack(body: RigidBody3D, order_id: int) -> bool:
@@ -285,6 +337,7 @@ func _pack(body: RigidBody3D, order_id: int) -> bool:
 		_wake_near(body)
 		_moving.erase(body.get_instance_id())
 		_quiet_ticks.erase(body.get_instance_id())
+		_quiet_origin.erase(body.get_instance_id())
 		_heap_bodies.erase(body)
 		_batches[type].set_instance_transform(body.get_meta("render_slot"), Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 		body.queue_free()

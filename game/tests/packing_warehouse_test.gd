@@ -25,16 +25,18 @@ func _run() -> void:
 	var wanted_type := ""
 	var bad: RigidBody3D
 	var count := 0
+	var zones := {}
 	for body in game.get_children():
 		if not body.has_meta("item_id"):
 			continue
 		count += 1
+		zones[body.get_meta("room_zone")] = true
 		if order.required.has(body.get_meta("item_type")):
 			wanted = body
 			wanted_type = body.get_meta("item_type")
 		else:
 			bad = body
-	if not require(count == 1000 and wanted != null and bad != null, "Gameplay must contain matching and mismatched bodies in the heap"):
+	if not require(count == 1000 and zones.size() == 6 and wanted != null and bad != null, "Gameplay must contain matching and mismatched bodies in the heap"):
 		return
 	for frame in range(240):
 		await physics_frame
@@ -54,6 +56,8 @@ func _run() -> void:
 	var initial: int = game._fulfillment.remaining(1)
 	var dock := game.get_node("OrderDock")
 	var drop: Vector2 = dock._buttons[1].get_global_rect().get_center()
+	if not require(dock._buttons[1].size.x >= 150 and absf(drop.x - 480) <= 2, "Larger open box stays centered"):
+		return
 	game.item_released.emit(bad, drop)
 	if not require(not bad.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial, "Wrong type must stay on the floor"):
 		return
@@ -122,6 +126,8 @@ func _run() -> void:
 	neighbor.linear_velocity = Vector3(0.03, 0.0, 0.0)
 	neighbor.angular_velocity = Vector3(0.1, 0.0, 0.0)
 	game._quiet_ticks[neighbor.get_instance_id()] = 44
+	game._quiet_origin[neighbor.get_instance_id()] = neighbor.position + Vector3(0.01, 0, 0)
+	neighbor.angular_velocity = Vector3(2.0, 0.0, 0.0)
 	game._stabilize_floor_contact(neighbor)
 	if not require(neighbor.freeze and neighbor.linear_velocity.is_zero_approx(), "A near-stationary floor contact must settle"):
 		return
