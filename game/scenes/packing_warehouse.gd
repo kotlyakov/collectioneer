@@ -9,7 +9,7 @@ const ItemMeshes = preload("res://art/item_meshes.gd")
 const SettledHeap = preload("res://scenes/settled_heap.gd")
 const MAX_ACTIVE_BODIES := 48
 const MAX_NEIGHBORS_PER_WAKE := 12
-const BOX_ORIGIN := Vector3(4.5, 0.06, 0.0)
+const Room = preload("res://scenes/room_furniture.gd")
 
 var _session := Session.generate(Dock.SESSION_SEED)
 var _fulfillment := Fulfillment.new(_session)
@@ -17,7 +17,12 @@ var _geometry: Dictionary[String, Array] = {}
 var _catalog: Dictionary[String, Dictionary] = {}
 var _packings: Dictionary[int, Dictionary] = {}
 var _packed: Dictionary[int, Array] = {}
-var _box_view: Node3D
+var _room: Node3D
+var _quiet_ticks: Dictionary[int, int] = {}
+var _frame_samples: Array[float] = []
+var _measure_start := 0
+var _previous_frame := 0
+var _stats: Label
 var _dock: CanvasLayer
 var _batches: Dictionary[String, MultiMesh] = {}
 var _heap_bodies: Array[RigidBody3D] = []
@@ -53,11 +58,17 @@ func _ready() -> void:
 		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, Dock.ITEM_COLORS[index]), collision]
 	_build_orders()
 	_spawn_heap()
-	_dock.order_selected.connect(_display_box)
+
 	item_released.connect(_on_item_released)
 	item_grabbed.connect(_wake_item)
-	_display_box(1)
-	_dock.show_status("Перетащи нужную вещь на список ящика")
+	_stats = Label.new()
+	_stats.position = Vector2(250, 28)
+	_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dock.add_child(_stats)
+	set_process(false)
+	_room = Room.new()
+	add_child(_room)
+	_dock.show_status("Перетащи вещь в открытый ящик посередине")
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
 
 func _add_boundary(point: Vector3, size: Vector3) -> void:
@@ -146,8 +157,54 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_instance_valid(_grabbed) and not _grabbed.is_queued_for_deletion() and _grabbed.position.distance_squared_to(_last_wake_point) > 0.09:
 		_wake_near(_grabbed)
+	if is_instance_valid(_room):
+		_room.update_view(camera.global_position)
 	for body: RigidBody3D in _moving.values():
 		_sync_render(body)
+		_stabilize_floor_contact(body)
+
+func measure_gameplay() -> void:
+	_frame_samples.clear()
+	_measure_start = Time.get_ticks_usec()
+	_previous_frame = _measure_start
+	_stats.text = "Замер игровой комнаты…"
+	set_process(true)
+	print("COLLECTIONEER_GAMEPLAY_MEASURE")
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_usec()
+	_frame_samples.append((now - _previous_frame) / 1000.0)
+	_previous_frame = now
+	if now - _measure_start < 10_000_000:
+		return
+	set_process(false)
+	_frame_samples.sort()
+	var count := _frame_samples.size()
+	_stats.text = "p95 %.1f мс  ·  p99 %.1f мс  ·  %d кадров" % [
+		_frame_samples[ceili(count * 0.95) - 1], _frame_samples[ceili(count * 0.99) - 1], count
+	]
+	print("COLLECTIONEER_GAMEPLAY_RESULT ", _stats.text)
+
+func _stabilize_floor_contact(body: RigidBody3D) -> void:
+	if has_meta("bake_heap") or not is_instance_valid(body) or body.is_queued_for_deletion():
+		return
+	var id := body.get_instance_id()
+	var shape := _geometry[body.get_meta("item_type")][1] as BoxShape3D
+	var basis := body.transform.basis
+	var vertical_extent := Vector3(absf(basis.x.y), absf(basis.y.y), absf(basis.z.y)).dot(shape.size) * 0.5
+	if body == _grabbed or body.position.y > vertical_extent + 0.06 or body.linear_velocity.length_squared() > 0.018 or body.angular_velocity.length_squared() > 0.64:
+		_quiet_ticks.erase(id)
+		return
+	var ticks := int(_quiet_ticks.get(id, 0)) + 1
+	_quiet_ticks[id] = ticks
+	if ticks >= 45:
+		body.freeze = true
+		body.linear_velocity = Vector3.ZERO
+		body.angular_velocity = Vector3.ZERO
+		body.position.y = maxf(body.position.y, vertical_extent)
+		_sync_render(body)
+		_quiet_ticks.erase(id)
+		_moving.erase(id)
 
 func _wake_item(body: RigidBody3D) -> void:
 	if not body.has_meta("item_type"):
@@ -227,52 +284,17 @@ func _pack(body: RigidBody3D, order_id: int) -> bool:
 		_packed[order_id].append({"type": type, "slot": packing.slots[index]})
 		_wake_near(body)
 		_moving.erase(body.get_instance_id())
+		_quiet_ticks.erase(body.get_instance_id())
 		_heap_bodies.erase(body)
 		_batches[type].set_instance_transform(body.get_meta("render_slot"), Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 		body.queue_free()
-		_display_box(_dock.selected_order)
 		_dock.refresh_manifest()
 		var message := "%s в ящике %d · осталось %d" % [_catalog[type].name, order_id, _fulfillment.remaining(order_id)]
 		if _fulfillment.is_complete():
 			message = "Все 100 ящиков собраны"
 		_dock.show_status(message)
+		if _fulfillment.remaining(order_id) == 0:
+			_dock.close_order(order_id)
 		print("COLLECTIONEER_ITEM_PACKED ", order_id, " ", type)
 		return true
 	return false
-
-func _display_box(order_id: int) -> void:
-	if is_instance_valid(_box_view):
-		_box_view.queue_free()
-	_box_view = Node3D.new()
-	_box_view.position = BOX_ORIGIN
-	add_child(_box_view)
-	var inside: Vector3 = _packings[order_id].inside
-	var wall := 0.025
-	var color := Color(0.72, 0.45, 0.23)
-	_add_box_part(Vector3(inside.x + wall * 2, wall, inside.z + wall * 2), Vector3(inside.x / 2, -wall / 2, inside.z / 2), color)
-	for x in [-wall / 2, inside.x + wall / 2]:
-		_add_box_part(Vector3(wall, inside.y, inside.z + wall * 2), Vector3(x, inside.y / 2, inside.z / 2), color)
-	for z in [-wall / 2, inside.z + wall / 2]:
-		_add_box_part(Vector3(inside.x, inside.y, wall), Vector3(inside.x / 2, inside.y / 2, z), color)
-	for item: Dictionary in _packed[order_id]:
-		var slot: AABB = item.slot
-		_add_mesh(_box_view, _geometry[item.type][0], slot.get_center())
-
-func _make_geometry(size: Vector3, color: Color) -> Array:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh.material = material
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(size.x, maxf(size.y, 0.008), size.z)
-	return [mesh, shape]
-
-func _add_box_part(size: Vector3, point: Vector3, color: Color) -> void:
-	_add_mesh(_box_view, _make_geometry(size, color)[0], point)
-
-func _add_mesh(parent: Node3D, resource: Mesh, point: Vector3) -> void:
-	var visual := MeshInstance3D.new()
-	visual.mesh = resource
-	visual.position = point
-	parent.add_child(visual)

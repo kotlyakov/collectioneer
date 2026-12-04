@@ -101,7 +101,7 @@ jobs:
           name: collectioneer-android-diagnostics
           path: |
             build/android-logcat.txt
-            build/android-physics.png
+            build/android-gameplay-measure.png
             build/android-warehouse.png
             build/android-packing.png
           if-no-files-found: ignore

@@ -36,22 +36,19 @@ sleep 3
 adb exec-out screencap -p > build/android-packing.png
 adb shell input swipe 480 268 590 268 900
 wait_for_log "COLLECTIONEER_ITEM_GRABBED"
+adb shell input swipe 500 450 390 450 600
+wait_for_log "COLLECTIONEER_CAROUSEL_CHANGED"
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi
-adb logcat -c
-adb shell input tap 180 40
-wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
-sleep 2
-adb shell input tap 65 40
-wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
-sleep 3
-adb exec-out screencap -p > build/android-physics.png
+adb shell input tap 60 40
+wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT'
+adb exec-out screencap -p > build/android-gameplay-measure.png
 adb logcat -d > build/android-logcat.txt
-if grep -E 'ShaderGLES3: Program linking failed|FATAL EXCEPTION' build/android-logcat.txt; then
+if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi
-if cmp -s build/android-warehouse.png build/android-physics.png || cmp -s build/android-warehouse.png build/android-packing.png; then
-  echo 'Warehouse and physics screenshots are identical' >&2
+if cmp -s build/android-warehouse.png build/android-packing.png; then
+  echo 'Warehouse and gameplay screenshots are identical' >&2
   exit 1
 fi

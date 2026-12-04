@@ -20,6 +20,16 @@ var _manifest: VBoxContainer
 var _manifest_scroll: ScrollContainer
 var _panel: PanelContainer
 
+const CARD_WIDTH := 108.0
+var _queue: ScrollContainer
+var _cards: HBoxContainer
+var _buttons: Dictionary[int, Button] = {}
+var _leading: Control
+var _trailing: Control
+var _closed_box: Texture2D
+var _open_box: Texture2D
+var _closing := false
+
 var _pickup_marker: Label
 var _marked_body: RigidBody3D
 var _marker_camera: Camera3D
@@ -51,12 +61,13 @@ func _process(_delta: float) -> void:
 		_update_pickup_marker()
 
 func _ready() -> void:
-	var lab := Button.new()
-	lab.text = "Физика · 1000"
-	lab.position = Vector2(16, 16)
-	lab.custom_minimum_size.y = 48
-	lab.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/physics_lab.tscn"))
-	add_child(lab)
+	if fulfillment != null:
+		var measure := Button.new()
+		measure.text = "Замер · 10 с"
+		measure.position = Vector2(16, 16)
+		measure.custom_minimum_size.y = 48
+		measure.pressed.connect(func(): get_parent().measure_gameplay())
+		add_child(measure)
 	var play := Button.new()
 	play.name = "PlayOrders"
 	play.text = "Собирать заказы" if fulfillment == null else "К складу"
@@ -99,15 +110,24 @@ func _ready() -> void:
 	_manifest = VBoxContainer.new()
 	_manifest_scroll.add_child(_manifest)
 
-	var queue := ScrollContainer.new()
+	_queue = ScrollContainer.new()
+	var queue := _queue
 	queue.name = "OrderQueue"
 	queue.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	queue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	queue.follow_focus = true
 	row.add_child(queue)
 	var cards := HBoxContainer.new()
+	_cards = cards
 	queue.add_child(cards)
-	var box_thumbnail := _make_box_thumbnail()
+	_open_box = _make_box_thumbnail()
+	if fulfillment != null:
+		_closed_box = _make_box_thumbnail(true)
+		_leading = Control.new()
+		cards.add_child(_leading)
+		queue.scroll_ended.connect(_snap_to_center)
+		queue.resized.connect(_resize_carousel)
+
 	for index in range(_orders.size()):
 		var button := Button.new()
 		var title := "Ящик %d" % (index + 1)
@@ -118,8 +138,9 @@ func _ready() -> void:
 		button.button_group = _selection
 		button.pressed.connect(_show_order.bind(index))
 		cards.add_child(button)
+		_buttons[index + 1] = button
 		var thumbnail := TextureRect.new()
-		thumbnail.texture = box_thumbnail
+		thumbnail.texture = _open_box if fulfillment == null or index == 0 else _closed_box
 		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -147,9 +168,13 @@ func _ready() -> void:
 					break
 		if index == 0:
 			button.set_pressed_no_signal(true)
+	if fulfillment != null:
+		_trailing = Control.new()
+		cards.add_child(_trailing)
+		_resize_carousel.call_deferred()
 	_show_order(0)
 
-func _make_box_thumbnail() -> Texture2D:
+func _make_box_thumbnail(closed := false) -> Texture2D:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(128, 104)
 	viewport.own_world_3d = true
@@ -168,6 +193,8 @@ func _make_box_thumbnail() -> Texture2D:
 	_box_piece(viewport, Vector3(1.0, 0.4, 0.06), Vector3(0, 0.22, -0.35), Color("#b7793e"))
 	_box_piece(viewport, Vector3(0.06, 0.4, 0.70), Vector3(0.47, 0.22, 0), Color("#a56536"))
 	_box_piece(viewport, Vector3(0.06, 0.4, 0.70), Vector3(-0.47, 0.22, 0), Color("#db9954"))
+	if closed:
+		_box_piece(viewport, Vector3(1.02, 0.06, 0.78), Vector3(0, 0.44, 0), Color("#e5ad68"))
 	return viewport.get_texture()
 
 func _box_piece(parent: Node, dimensions: Vector3, point: Vector3, color: Color) -> void:
@@ -183,12 +210,88 @@ func _box_piece(parent: Node, dimensions: Vector3, point: Vector3, color: Color)
 	parent.add_child(part)
 
 func _show_order(index: int) -> void:
+	if _closing or not _buttons.has(index + 1):
+		return
+	if fulfillment != null:
+		var old := _buttons.get(selected_order) as Button
+		if old != null:
+			(old.get_child(0) as TextureRect).texture = _closed_box
+		(_buttons[index + 1].get_child(0) as TextureRect).texture = _open_box
 	selected_order = index + 1
 	refresh_manifest()
 	order_selected.emit(selected_order)
+	if fulfillment != null:
+		_buttons[selected_order].set_pressed_no_signal(true)
+		_center_card.call_deferred(selected_order)
+		if OS.is_debug_build() and selected_order != 1:
+			print("COLLECTIONEER_CAROUSEL_CHANGED ", selected_order)
 
 func accepts_drop(screen_position: Vector2) -> bool:
-	return _title.get_parent().get_global_rect().has_point(screen_position)
+	if fulfillment == null:
+		return _title.get_parent().get_global_rect().has_point(screen_position)
+	var card := _buttons.get(selected_order) as Button
+	return not _closing and card != null and card.get_global_rect().has_point(screen_position) and _queue.get_global_rect().has_point(screen_position)
+
+func _carousel_center() -> float:
+	return get_viewport().get_visible_rect().get_center().x - _queue.global_position.x
+
+func _resize_carousel() -> void:
+	if _trailing == null:
+		return
+	var separation := _cards.get_theme_constant("separation")
+	_leading.custom_minimum_size.x = maxf(0, _carousel_center() - CARD_WIDTH * 0.5 - separation)
+	_trailing.custom_minimum_size.x = maxf(0, _queue.size.x - _carousel_center() - CARD_WIDTH * 0.5 - separation)
+	_center_card.call_deferred(selected_order)
+
+func _center_card(order_id: int) -> void:
+	if order_id != selected_order or _closing:
+		return
+	var card := _buttons.get(order_id) as Button
+	if card != null:
+		_queue.scroll_horizontal = roundi(card.position.x + card.size.x * 0.5 - _carousel_center())
+
+func _snap_to_center() -> void:
+	if _closing or _buttons.is_empty():
+		return
+	var center := _carousel_center() + _queue.scroll_horizontal
+	var nearest := selected_order
+	var distance := INF
+	for order_id: int in _buttons:
+		var card := _buttons[order_id]
+		var delta := absf(card.position.x + card.size.x * 0.5 - center)
+		if delta < distance:
+			nearest = order_id
+			distance = delta
+	_show_order(nearest - 1)
+
+func close_order(order_id: int) -> void:
+	var card := _buttons.get(order_id) as Button
+	if card == null or _closing:
+		return
+	_closing = true
+	var icon := card.get_child(0) as TextureRect
+	icon.texture = _closed_box
+	card.disabled = true
+	var tween := create_tween()
+	tween.tween_interval(0.25)
+	tween.tween_property(card, "modulate:a", 0.0, 0.24)
+	await tween.finished
+	_buttons.erase(order_id)
+	_cards.remove_child(card)
+	card.queue_free()
+	_closing = false
+	if _buttons.is_empty():
+		_title.text = "Все ящики собраны"
+		for row in _manifest.get_children():
+			row.queue_free()
+		return
+	var next := int(_buttons.keys().back())
+	for id: int in _buttons:
+		if id > order_id:
+			next = id
+			break
+	await get_tree().process_frame
+	_show_order(next - 1)
 
 func show_status(message: String) -> void:
 	_status.text = message

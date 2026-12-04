@@ -53,7 +53,7 @@ func _run() -> void:
 	print("PASS: %d catalog bodies covered in the playable heap" % hidden)
 	var initial: int = game._fulfillment.remaining(1)
 	var dock := game.get_node("OrderDock")
-	var drop: Vector2 = dock._title.get_parent().get_global_rect().get_center()
+	var drop: Vector2 = dock._buttons[1].get_global_rect().get_center()
 	game.item_released.emit(bad, drop)
 	if not require(not bad.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial, "Wrong type must stay on the floor"):
 		return
@@ -91,15 +91,31 @@ func _run() -> void:
 	game.item_released.emit(wanted, drop)
 	if not require(wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial - 1 and game._packed[1].size() == 1 and game._packed[1][0].type == wanted_type, "Valid item must be placed in one slot exactly once"):
 		return
-	var packed_mesh := game._box_view.get_child(game._box_view.get_child_count() - 1) as MeshInstance3D
 	var slot: AABB = game._packed[1][0].slot
-	if not require(packed_mesh.position == slot.get_center() and slot.size == game._catalog[wanted_type].size_m and packed_mesh.mesh.get_aabb().size.length() <= slot.size.length() * 1.05, "Packed model must use slot coordinates and real dimensions"):
+	if not require(slot.size == game._catalog[wanted_type].size_m and game._room.get_node("Table") is StaticBody3D and game._room.get_node("Chair") is StaticBody3D and game._room.get_node("OpenCabinet") is StaticBody3D, "Packed slot dimensions and immovable furniture"):
 		return
-	dock._show_order(1)
-	if not require(game._box_view.get_child_count() == 5, "Selecting another order must show a different empty box"):
+	dock._queue.scroll_horizontal += 112
+	dock._snap_to_center()
+	await process_frame
+	if not require(dock.selected_order == 2 and dock._title.text == "Ящик 2 из 100", "Centering the next card must switch its manifest"):
 		return
 	dock._show_order(0)
-	if not require(game._box_view.get_child_count() == 6, "Returning to the order must show its packed item"):
+	for body: RigidBody3D in game._heap_bodies.duplicate():
+		if game._fulfillment.required_count(1, body.get_meta("item_type")) > 0:
+			game._pack(body, 1)
+	if not require(dock._closing and not dock.accepts_drop(drop), "Full box must close and stop receiving"):
 		return
-	print("PASS: 1000 catalog bodies, release routing, rejection, single delivery, physical slot and order switching")
+	await create_timer(0.65).timeout
+	if not require(not dock._buttons.has(1) and dock.selected_order == 2 and dock._buttons.size() == 99, "Closed box leaves the carousel and selects the next one"):
+		return
+	neighbor.position = Vector3(3.2, 0.04, 1.8)
+	neighbor.rotation = Vector3.ZERO
+	neighbor.freeze = false
+	neighbor.linear_velocity = Vector3(0.03, 0.0, 0.0)
+	neighbor.angular_velocity = Vector3(0.1, 0.0, 0.0)
+	game._quiet_ticks[neighbor.get_instance_id()] = 44
+	game._stabilize_floor_contact(neighbor)
+	if not require(neighbor.freeze and neighbor.linear_velocity.is_zero_approx(), "A near-stationary floor contact must settle"):
+		return
+	print("PASS: heap, delivery, carousel snap, auto-close and removal, static room furniture")
 	quit(0)
