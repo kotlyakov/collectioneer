@@ -8,8 +8,8 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 		"bolt":
 			_cylinder(surface, size, Vector3(0.13, 0, 0), Vector3(0.74, 0.48, 0.48), 10, true)
 			_cylinder(surface, size, Vector3(-0.37, 0, 0), Vector3(0.26, 1, 1), 6, true)
-			for index in range(5):
-				_cylinder(surface, size, Vector3(-0.17 + index * 0.13, 0, 0), Vector3(0.055, 0.67, 0.67), 10, true)
+			for index in range(3):
+				_cylinder(surface, size, Vector3(-0.17 + index * 0.21, 0, 0), Vector3(0.055, 0.67, 0.67), 6, true)
 		"driver":
 			_cylinder(surface, size, Vector3(-0.29, 0, 0), Vector3(0.42, 0.95, 0.95), 12, true)
 			_cylinder(surface, size, Vector3(0.18, 0, 0), Vector3(0.54, 0.24, 0.24), 8, true)
@@ -37,15 +37,15 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 			var cup := TorusMesh.new()
 			cup.inner_radius = 0.31
 			cup.outer_radius = 0.49
-			cup.rings = 12
-			cup.ring_segments = 8
+			cup.rings = 8
+			cup.ring_segments = 6
 			_append(surface, cup, size, Vector3(-0.13, 0.15, 0), Vector3(0.74, 0.6, 1))
 			_cylinder(surface, size, Vector3(-0.13, -0.21, 0), Vector3(0.72, 0.55, 0.95), 16)
 			_append(surface, cup, size, Vector3(0.28, 0.02, 0), Vector3(0.43, 0.66, 0.31), Basis(Vector3.RIGHT, PI / 2))
 		"ball":
 			var ball := SphereMesh.new()
-			ball.radial_segments = 12
-			ball.rings = 6
+			ball.radial_segments = 8
+			ball.rings = 4
 			_append(surface, ball, size, Vector3.ZERO, Vector3.ONE)
 		_:
 			_box(surface, size, Vector3.ZERO, Vector3.ONE)

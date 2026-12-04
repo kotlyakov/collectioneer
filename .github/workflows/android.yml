@@ -69,6 +69,7 @@ jobs:
           godot --headless --path game --script res://tests/packing_layout_test.gd
           godot --headless --path game --script res://tests/order_fulfillment_test.gd
           godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd
+          godot --headless --path game --fixed-fps 60 --script res://tests/profile_drag.gd
       - name: Export and verify arm64 APK
         run: |
           set -euo pipefail

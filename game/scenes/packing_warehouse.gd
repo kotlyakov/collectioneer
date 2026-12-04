@@ -7,6 +7,8 @@ const Lab = preload("res://scenes/physics_lab.gd")
 const Dock = preload("res://ui/order_dock.gd")
 const ItemMeshes = preload("res://art/item_meshes.gd")
 const SettledHeap = preload("res://scenes/settled_heap.gd")
+const MAX_ACTIVE_BODIES := 48
+const MAX_NEIGHBORS_PER_WAKE := 12
 const BOX_ORIGIN := Vector3(4.5, 0.06, 0.0)
 
 var _session := Session.generate(Dock.SESSION_SEED)
@@ -28,6 +30,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	field_bounds = Vector2(6, 4.5)
 	_distance = 8.0
+	grab_lift = 0.30
 	super._ready()
 	$SampleBox.free()
 	$DirectionalLight3D.shadow_enabled = false
@@ -152,6 +155,9 @@ func _wake_item(body: RigidBody3D) -> void:
 	_activate(body)
 	_wake_near(body)
 	_dock.show_status(_catalog[body.get_meta("item_type")].name)
+	_dock.mark_pickup(body, camera)
+	if OS.is_debug_build():
+		print("COLLECTIONEER_ITEM_GRABBED")
 
 func _activate(body: RigidBody3D) -> void:
 	body.freeze = false
@@ -160,9 +166,22 @@ func _activate(body: RigidBody3D) -> void:
 
 func _wake_near(body: RigidBody3D) -> void:
 	_last_wake_point = body.position
+	var available := mini(MAX_NEIGHBORS_PER_WAKE, MAX_ACTIVE_BODIES - _moving.size())
+	if available <= 0:
+		return
+	var nearby: Array[RigidBody3D] = []
 	for neighbor: RigidBody3D in _heap_bodies:
-		if neighbor.freeze and neighbor.position.distance_squared_to(_last_wake_point) <= 0.64:
-			_activate(neighbor)
+		if neighbor.freeze and not neighbor.is_queued_for_deletion() and neighbor.position.distance_squared_to(_last_wake_point) <= 0.64:
+			nearby.append(neighbor)
+	nearby.sort_custom(func(a: RigidBody3D, b: RigidBody3D):
+		return a.position.distance_squared_to(_last_wake_point) < b.position.distance_squared_to(_last_wake_point)
+	)
+	for index in mini(available, nearby.size()):
+		_activate(nearby[index])
+
+func _freeze_settled(body: RigidBody3D) -> void:
+	if is_instance_valid(body) and not body.is_queued_for_deletion() and body.sleeping and body != _grabbed:
+		body.freeze = true
 
 func _sync_sleep_state(body: RigidBody3D) -> void:
 	if body.is_queued_for_deletion():
@@ -170,12 +189,19 @@ func _sync_sleep_state(body: RigidBody3D) -> void:
 	if body.sleeping:
 		_sync_render(body)
 		_moving.erase(body.get_instance_id())
+		if not has_meta("bake_heap"):
+			_freeze_settled.call_deferred(body)
 	else:
 		_moving[body.get_instance_id()] = body
 
 func _sync_render(body: RigidBody3D) -> void:
 	if is_instance_valid(body) and not body.is_queued_for_deletion():
 		_batches[body.get_meta("item_type")].set_instance_transform(body.get_meta("render_slot"), body.transform)
+
+func _release() -> void:
+	super._release()
+	if is_instance_valid(_dock):
+		_dock.mark_pickup(null, camera)
 
 func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 	if not body.has_meta("item_id"):

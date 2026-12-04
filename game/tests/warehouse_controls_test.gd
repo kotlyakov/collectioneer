@@ -26,6 +26,16 @@ func _run() -> void:
 	var camera := warehouse.get_node("Camera3D") as Camera3D
 	var start := box.position
 	var center := camera.unproject_position(box.position)
+	var near := center
+	for step in range(1, 81):
+		var candidate := center + Vector2(step, 0)
+		if warehouse._ray_hit(candidate).get("collider") != box:
+			near = candidate
+			break
+	if near == center or warehouse._pick_visible(near).get("collider") != box or not warehouse._pick_visible(near + Vector2(30, 0)).is_empty():
+		push_error("A near miss should recover the visible box, but distant touches must stay empty")
+		quit(1)
+		return
 	_tap(0, center, true)
 	await physics_frame
 	await physics_frame

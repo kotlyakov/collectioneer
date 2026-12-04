@@ -11,8 +11,11 @@ var _touches: Dictionary[int, Vector2] = {}
 var _grabbed: RigidBody3D
 var _grab_plane: Plane
 var _grab_offset := Vector3.ZERO
+var _grab_screen := Vector2.ZERO
+var _pick_screen := Vector2.ZERO
 var _pick_pending := false
 var field_bounds := Vector2(4, 3)
+var grab_lift := 0.0
 
 func _ready() -> void:
 	_update_camera()
@@ -34,6 +37,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_touches[event.index] = event.position
 			if _touches.size() == 1:
 				_pick_pending = true
+				_pick_screen = event.position
 			else:
 				_release()
 	elif event is InputEventScreenDrag and _touches.has(event.index):
@@ -65,23 +69,48 @@ func _physics_process(_delta: float) -> void:
 	var screen: Vector2 = _touches.values()[0]
 	if _pick_pending:
 		_pick_pending = false
-		var origin := camera.project_ray_origin(screen)
-		var direction := camera.project_ray_normal(screen)
-		var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 40.0)
-		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		var hit := _pick_visible(_pick_screen)
 		if hit.get("collider") is RigidBody3D:
 			_grabbed = hit.collider
 			_grab_plane = Plane(Vector3.UP, hit.position.y)
 			_grab_offset = _grabbed.global_position - hit.position
+			_grab_screen = _pick_screen
 			_grabbed.sleeping = false
 			item_grabbed.emit(_grabbed)
 	if is_instance_valid(_grabbed):
 		var point: Variant = _project(screen, _grab_plane)
 		if point != null:
 			var goal: Vector3 = point + _grab_offset
+			goal.y += grab_lift * clampf((_grab_screen.distance_to(screen) - 4.0) / 24.0, 0.0, 1.0)
 			goal.x = clampf(goal.x, -field_bounds.x + 0.4, field_bounds.x - 0.4)
 			goal.z = clampf(goal.z, -field_bounds.y + 0.4, field_bounds.y - 0.4)
 			_grabbed.apply_central_force(((goal - _grabbed.global_position) * 55.0 - _grabbed.linear_velocity * 12.0).limit_length(90.0) * _grabbed.mass)
+
+func _pick_visible(screen: Vector2) -> Dictionary:
+	var direct := _ray_hit(screen)
+	if direct.get("collider") is RigidBody3D:
+		return direct
+	for radius in [5.0, 10.0, 15.0]:
+		var best: Dictionary = {}
+		var distance := INF
+		for direction in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2(0.707, 0.707), Vector2(-0.707, 0.707), Vector2(0.707, -0.707), Vector2(-0.707, -0.707)]:
+			var hit := _ray_hit(screen + direction * radius)
+			if not hit.get("collider") is RigidBody3D:
+				continue
+			var target: Vector3 = hit.position
+			var depth := camera.global_position.distance_squared_to(target)
+			if depth < distance:
+				distance = depth
+				best = hit
+		if not best.is_empty():
+			return best
+	return {}
+
+func _ray_hit(screen: Vector2) -> Dictionary:
+	var origin := camera.project_ray_origin(screen)
+	var direction := camera.project_ray_normal(screen)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 40.0)
+	return get_world_3d().direct_space_state.intersect_ray(query)
 
 func _project(screen: Vector2, plane: Plane) -> Variant:
 	return plane.intersects_ray(camera.project_ray_origin(screen), camera.project_ray_normal(screen))

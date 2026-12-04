@@ -34,6 +34,8 @@ adb shell input tap 220 40
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 sleep 3
 adb exec-out screencap -p > build/android-packing.png
+adb shell input swipe 480 268 590 268 900
+wait_for_log "COLLECTIONEER_ITEM_GRABBED"
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi

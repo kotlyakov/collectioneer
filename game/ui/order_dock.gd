@@ -20,6 +20,36 @@ var _manifest: VBoxContainer
 var _manifest_scroll: ScrollContainer
 var _panel: PanelContainer
 
+var _pickup_marker: Label
+var _marked_body: RigidBody3D
+var _marker_camera: Camera3D
+
+func mark_pickup(body: RigidBody3D, camera: Camera3D) -> void:
+	if _pickup_marker == null and body == null:
+		return
+	if _pickup_marker == null:
+		_pickup_marker = Label.new()
+		_pickup_marker.text = "◆"
+		_pickup_marker.add_theme_font_size_override("font_size", 18)
+		_pickup_marker.add_theme_color_override("font_color", Color("#fff4b1"))
+		_pickup_marker.add_theme_color_override("font_outline_color", Color("#20252b"))
+		_pickup_marker.add_theme_constant_override("outline_size", 5)
+		_pickup_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_pickup_marker)
+	_marked_body = body
+	_marker_camera = camera
+	_update_pickup_marker()
+
+func _update_pickup_marker() -> void:
+	var visible_body := is_instance_valid(_marked_body) and not _marker_camera.is_position_behind(_marked_body.global_position)
+	_pickup_marker.visible = visible_body
+	if visible_body:
+		_pickup_marker.position = _marker_camera.unproject_position(_marked_body.global_position) - Vector2(8, 28)
+
+func _process(_delta: float) -> void:
+	if _pickup_marker != null:
+		_update_pickup_marker()
+
 func _ready() -> void:
 	var lab := Button.new()
 	lab.text = "Физика · 1000"
