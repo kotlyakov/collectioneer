@@ -2,7 +2,10 @@ extends RefCounted
 
 const BOX_COUNT := 100
 const ITEM_COUNT := 1000
-const CATALOG := [
+const Accessories = preload("res://art/accessories_catalog.gd")
+const Household = preload("res://art/household_catalog.gd")
+const Toys = preload("res://art/toy_catalog.gd")
+const BASE_CATALOG := [
 	{"type": "bolt", "name": "Болт", "size_m": Vector3(0.06, 0.02, 0.02), "mass_kg": 0.03},
 	{"type": "driver", "name": "Отвёртка", "size_m": Vector3(0.23, 0.04, 0.04), "mass_kg": 0.18},
 	{"type": "banknote", "name": "Купюра", "size_m": Vector3(0.15, 0.001, 0.065), "mass_kg": 0.001},
@@ -37,7 +40,9 @@ const CATALOG := [
 	{"type": "hat", "name": "Шляпка", "size_m": Vector3(0.19, 0.095, 0.17), "mass_kg": 0.043},
 ]
 
-static func generate(seed_value: int) -> Dictionary:
+const CATALOG := BASE_CATALOG + Accessories.ITEMS + Household.ITEMS + Toys.ITEMS
+
+static func generate(seed_value: int, catalog: Array = CATALOG) -> Dictionary:
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
 	var order_sizes: Array[int] = []
@@ -54,13 +59,24 @@ static func generate(seed_value: int) -> Dictionary:
 		order_sizes[index] = order_sizes[other]
 		order_sizes[other] = size
 
+	# Cover the entire catalog before any type is repeated. Once the catalog
+	# reaches 1000 entries, this yields exactly one of each type per room.
+	var deck := PackedInt32Array()
+	for index in ITEM_COUNT:
+		deck.append(index % catalog.size())
+	for index in range(deck.size() - 1, 0, -1):
+		var other := random.randi_range(0, index)
+		var entry := deck[index]
+		deck[index] = deck[other]
+		deck[other] = entry
+
 	var orders: Array[Dictionary] = []
 	var items: Array[Dictionary] = []
 	for index in BOX_COUNT:
 		var order_id := index + 1
 		var required := {}
 		for position in order_sizes[index]:
-			var kind: String = CATALOG[random.randi_range(0, CATALOG.size() - 1)]["type"]
+			var kind: String = catalog[deck[items.size()]]["type"]
 			required[kind] = required.get(kind, 0) + 1
 			items.append({"id": items.size() + 1, "type": kind, "order_id": order_id})
 		orders.append({"id": order_id, "required": required})

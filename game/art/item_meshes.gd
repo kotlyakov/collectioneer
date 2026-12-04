@@ -1,5 +1,9 @@
 extends RefCounted
 
+const Accessories = preload("res://art/accessories_catalog.gd")
+const Household = preload("res://art/household_catalog.gd")
+const Toys = preload("res://art/toy_catalog.gd")
+
 # Primitive parts use normalized dimensions, scaled to the catalog envelope.
 static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 	var surface := SurfaceTool.new()
@@ -135,7 +139,10 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 			_cylinder(surface, size, Vector3(0, -0.43, 0), Vector3(0.99, 0.13, 0.99), 12)
 			_cylinder(surface, size, Vector3(0, 0.01, 0), Vector3(0.69, 0.79, 0.67), 10)
 		_:
-			_box(surface, size, Vector3.ZERO, Vector3.ONE)
+			var shapes := load("res://art/item_meshes.gd") as Script
+			if not Accessories.append(surface, type, size, shapes) and not Household.append(surface, type, size, shapes) and not Toys.append(surface, type, size, shapes):
+				push_error("Missing mesh for catalog type " + type)
+				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	surface.set_material(material)
@@ -179,7 +186,7 @@ static func _cone(surface: SurfaceTool, envelope: Vector3, center: Vector3, scal
 	var rotation := Basis.IDENTITY
 	var local_scale := scale
 	if along_x:
-		rotation = Basis(Vector3.BACK, -PI / 2)
+		rotation = Basis(Vector3.BACK, PI / 2 if upside_down else -PI / 2)
 		local_scale = Vector3(scale.y, scale.x, scale.z)
 	elif upside_down:
 		rotation = Basis(Vector3.RIGHT, PI)

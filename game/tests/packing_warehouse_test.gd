@@ -64,7 +64,7 @@ func _run() -> void:
 	var initial: int = game._fulfillment.remaining(1)
 	var dock := game.get_node("OrderDock")
 	var icons: Dictionary = dock._item_icons
-	if not require(icons.size() == 32 and icons[order.required.keys()[0]].atlas == icons[wanted_type].atlas, "Catalog thumbnails share a single 3D atlas"):
+	if not require(icons.size() == game.Session.CATALOG.size() and icons[order.required.keys()[0]].atlas == icons[wanted_type].atlas, "Catalog thumbnails share a single 3D atlas"):
 		return
 	var drop: Vector2 = dock._buttons[1].get_global_rect().get_center()
 	if not require(dock._buttons[1].size.x >= 150 and absf(drop.x - 480) <= 2, "Larger open box stays centered"):

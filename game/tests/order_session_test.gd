@@ -8,7 +8,21 @@ func _initialize() -> void:
 		push_error("Session must be balanced and reproducible, while different seeds change orders")
 		quit(1)
 		return
-	print("PASS: 100 orders, 1000 unique items, exact counts by type and destination, seeded variation")
+	var fixture: Array[Dictionary] = []
+	for index in Session.ITEM_COUNT:
+		fixture.append({"type": "synthetic_%d" % index})
+	var unique_session := Session.generate(4524, fixture)
+	var types := {}
+	for item: Dictionary in unique_session.items:
+		if types.has(item.type):
+			push_error("A full 1000-entry catalog must never repeat an item")
+			quit(1)
+			return
+		types[item.type] = true
+	if types.size() != Session.ITEM_COUNT:
+		quit(1)
+		return
+	print("PASS: 100 orders, 1000 unique items, exact counts by type and destination, seeded variation and no repeats given 1000 catalog entries")
 	quit(0)
 
 func _validate(session: Dictionary) -> bool:
@@ -16,14 +30,21 @@ func _validate(session: Dictionary) -> bool:
 		return false
 	var seen := {}
 	var grouped := {}
+	var type_counts := {}
 	for item in session.items:
 		if seen.has(item.id) or item.order_id < 1 or item.order_id > 100:
 			return false
 		seen[item.id] = true
+		type_counts[item.type] = type_counts.get(item.type, 0) + 1
 		if not grouped.has(item.order_id):
 			grouped[item.order_id] = {}
 		var counts: Dictionary = grouped[item.order_id]
 		counts[item.type] = counts.get(item.type, 0) + 1
+	if type_counts.size() != mini(Session.ITEM_COUNT, Session.CATALOG.size()):
+		return false
+	for count: int in type_counts.values():
+		if count < floori(float(Session.ITEM_COUNT) / Session.CATALOG.size()) or count > ceili(float(Session.ITEM_COUNT) / Session.CATALOG.size()):
+			return false
 	var lengths := {}
 	for index in session.orders.size():
 		var order: Dictionary = session.orders[index]

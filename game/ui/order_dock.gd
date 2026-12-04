@@ -274,11 +274,11 @@ func _ready() -> void:
 var _item_icons: Dictionary[String, AtlasTexture] = {}
 
 func set_item_thumbnails(geometry: Dictionary) -> void:
-	const COLUMNS := 8
+	var columns := ceili(sqrt(float(Session.CATALOG.size())))
 	const PIXELS := 48
-	var rows := ceili(float(Session.CATALOG.size()) / COLUMNS)
+	var rows := ceili(float(Session.CATALOG.size()) / columns)
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(COLUMNS * PIXELS, rows * PIXELS)
+	viewport.size = Vector2i(columns * PIXELS, rows * PIXELS)
 	viewport.own_world_3d = true
 	viewport.transparent_bg = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -295,11 +295,11 @@ func set_item_thumbnails(geometry: Dictionary) -> void:
 	var sheet := viewport.get_texture()
 	for index in Session.CATALOG.size():
 		var entry: Dictionary = Session.CATALOG[index]
-		var column := index % COLUMNS
-		var row := floori(float(index) / COLUMNS)
+		var column := index % columns
+		var row := floori(float(index) / columns)
 		var model := MeshInstance3D.new()
 		model.mesh = geometry[entry.type][0]
-		model.position = Vector3(column - (COLUMNS - 1) * 0.5, (rows - 1) * 0.5 - row, 0)
+		model.position = Vector3(column - (columns - 1) * 0.5, (rows - 1) * 0.5 - row, 0)
 		model.rotation_degrees = Vector3(-29, 27, -16)
 		model.scale = Vector3.ONE * (0.81 / entry.size_m.length())
 		viewport.add_child(model)
