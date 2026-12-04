@@ -27,7 +27,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	field_bounds = Vector2(6, 4.5)
-	_distance = 12.0
+	_distance = 8.0
 	super._ready()
 	$SampleBox.free()
 	$DirectionalLight3D.shadow_enabled = false
