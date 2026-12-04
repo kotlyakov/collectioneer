@@ -61,11 +61,13 @@ func _ready() -> void:
 		_catalog[entry.type] = entry
 		var collision := BoxShape3D.new()
 		collision.size = Vector3(entry.size_m.x, maxf(entry.size_m.y, 0.008), entry.size_m.z)
-		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, Dock.ITEM_COLORS[index]), collision]
+		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, Dock.item_color(index)), collision]
 	_room = Room.new()
 	add_child(_room)
 	_build_orders()
 	_spawn_heap()
+	_dock.set_item_thumbnails(_geometry)
+	_dock.refresh_manifest()
 	_restore_checkpoint()
 	_dock.order_selected.connect(func(_id: int): _save_dirty = true)
 

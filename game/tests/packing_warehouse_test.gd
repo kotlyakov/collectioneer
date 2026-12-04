@@ -17,11 +17,18 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var order: Dictionary = game._session.orders[0]
+	var names := {}
+	var silhouettes := {}
 	for entry: Dictionary in game.Session.CATALOG:
 		var mesh: Mesh = game._geometry[entry.type][0]
 		var envelope := AABB(-entry.size_m * 0.5, entry.size_m).grow(0.001)
 		if not require(envelope.encloses(mesh.get_aabb()), "Model must fit catalog dimensions: " + entry.type):
 			return
+		var outline := hash(mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+		if not require(not names.has(entry.name) and not silhouettes.has(outline), "Catalog entries need distinct names and geometry"):
+			return
+		names[entry.name] = true
+		silhouettes[outline] = true
 	var wanted: RigidBody3D
 	var wanted_type := ""
 	var bad: RigidBody3D
@@ -56,6 +63,9 @@ func _run() -> void:
 	print("PASS: %d catalog bodies covered in the playable heap" % hidden)
 	var initial: int = game._fulfillment.remaining(1)
 	var dock := game.get_node("OrderDock")
+	var icons: Dictionary = dock._item_icons
+	if not require(icons.size() == 32 and icons[order.required.keys()[0]].atlas == icons[wanted_type].atlas, "Catalog thumbnails share a single 3D atlas"):
+		return
 	var drop: Vector2 = dock._buttons[1].get_global_rect().get_center()
 	if not require(dock._buttons[1].size.x >= 150 and absf(drop.x - 480) <= 2, "Larger open box stays centered"):
 		return

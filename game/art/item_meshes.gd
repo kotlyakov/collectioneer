@@ -47,6 +47,93 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 			ball.radial_segments = 8
 			ball.rings = 4
 			_append(surface, ball, size, Vector3.ZERO, Vector3.ONE)
+		"pencil":
+			_cylinder(surface, size, Vector3(-0.08, 0, 0), Vector3(0.82, 0.87, 0.87), 6, true)
+			_cone(surface, size, Vector3(0.41, 0, 0), Vector3(0.18, 0.75, 0.75), true)
+		"eraser":
+			_box(surface, size, Vector3.ZERO, Vector3(0.98, 0.8, 0.80))
+			_box(surface, size, Vector3(0.1, 0, 0), Vector3(0.45, 0.98, 0.98))
+		"ruler":
+			_box(surface, size, Vector3.ZERO, Vector3(1, 0.68, 0.90))
+			for tick in range(7):
+				_box(surface, size, Vector3(-0.39 + 0.13 * tick, 0.4, -0.29), Vector3(0.019, 0.14, 0.28))
+		"scissors":
+			for side in [-1, 1]:
+				_ring(surface, size, Vector3(-0.27, 0, side * 0.24), Vector3(0.43, 0.88, 0.47))
+				_box(surface, size, Vector3(0.19, side * 0.12, side * 0.06), Vector3(0.55, 0.30, 0.16), side * 0.22)
+		"glue":
+			_cylinder(surface, size, Vector3(0, -0.08, 0), Vector3(0.92, 0.78, 0.92), 8)
+			_cylinder(surface, size, Vector3(0, 0.39, 0), Vector3(1, 0.22, 1), 8)
+		"tape":
+			_ring(surface, size, Vector3.ZERO, Vector3(0.98, 0.95, 0.98))
+		"stapler":
+			_box(surface, size, Vector3(0, -0.35, 0), Vector3(1, 0.23, 0.94))
+			_box(surface, size, Vector3(-0.38, -0.05, 0), Vector3(0.18, 0.6, 0.86))
+			_box(surface, size, Vector3(0.02, 0.32, 0), Vector3(0.96, 0.3, 0.84))
+		"brush":
+			_cylinder(surface, size, Vector3(-0.16, 0, 0), Vector3(0.67, 0.42, 0.42), 6, true)
+			_box(surface, size, Vector3(0.30, 0, 0), Vector3(0.39, 0.66, 0.92))
+		"paint_palette":
+			_cylinder(surface, size, Vector3(-0.06, 0, 0), Vector3(0.83, 0.55, 0.98), 10)
+			_ring(surface, size, Vector3(0.32, 0, -0.09), Vector3(0.35, 0.55, 0.56))
+		"domino":
+			_box(surface, size, Vector3.ZERO, Vector3(1, 0.81, 1))
+			for x in [-0.29, -0.13, 0.22, 0.37]:
+				_cylinder(surface, size, Vector3(x, 0.44, 0), Vector3(0.12, 0.12, 0.18), 6)
+		"dice":
+			_box(surface, size, Vector3.ZERO, Vector3(0.94, 0.92, 0.94))
+			for x in [-0.24, 0, 0.24]:
+				_cylinder(surface, size, Vector3(x, 0.47, x), Vector3(0.15, 0.06, 0.15), 6)
+		"spinning_top":
+			_cylinder(surface, size, Vector3(0, 0.04, 0), Vector3(0.96, 0.25, 0.96), 10)
+			_cone(surface, size, Vector3(0, -0.19, 0), Vector3(0.96, 0.44, 0.96), false, true)
+			_cylinder(surface, size, Vector3(0, 0.27, 0), Vector3(0.23, 0.39, 0.23), 6)
+		"train":
+			_box(surface, size, Vector3(0, -0.18, 0), Vector3(1, 0.31, 0.82))
+			_box(surface, size, Vector3(-0.25, 0.15, 0), Vector3(0.40, 0.64, 0.79))
+			_cylinder(surface, size, Vector3(0.17, 0.05, 0), Vector3(0.61, 0.42, 0.61), 8, true)
+			_cylinder(surface, size, Vector3(0.3, 0.35, 0), Vector3(0.14, 0.28, 0.24), 6)
+		"rocket":
+			_cylinder(surface, size, Vector3(0, -0.04, 0), Vector3(0.56, 0.65, 0.56), 8)
+			_cone(surface, size, Vector3(0, 0.36, 0), Vector3(0.56, 0.27, 0.56))
+			_box(surface, size, Vector3(0, -0.33, 0), Vector3(0.95, 0.28, 0.14))
+			_box(surface, size, Vector3(0, -0.33, 0), Vector3(0.14, 0.28, 0.95))
+		"airplane":
+			_cylinder(surface, size, Vector3(0, 0, 0), Vector3(0.97, 0.48, 0.19), 6, true)
+			_box(surface, size, Vector3(0.03, -0.02, 0), Vector3(0.31, 0.15, 0.99))
+			_box(surface, size, Vector3(-0.37, 0.18, 0), Vector3(0.23, 0.61, 0.09))
+		"boat":
+			_box(surface, size, Vector3(-0.06, -0.29, 0), Vector3(0.85, 0.38, 0.9))
+			_cone(surface, size, Vector3(0.37, -0.26, 0), Vector3(0.25, 0.35, 0.88), true)
+			_box(surface, size, Vector3(-0.21, 0.08, 0), Vector3(0.39, 0.51, 0.6))
+		"drum":
+			_cylinder(surface, size, Vector3.ZERO, Vector3(0.87, 0.90, 0.87), 10)
+			_cylinder(surface, size, Vector3(0, 0.44, 0), Vector3(1, 0.12, 1), 10)
+		"whistle":
+			_cylinder(surface, size, Vector3(-0.19, 0, 0), Vector3(0.59, 0.94, 0.92), 8)
+			_box(surface, size, Vector3(0.22, -0.05, 0), Vector3(0.55, 0.49, 0.71))
+		"spoon":
+			_box(surface, size, Vector3(-0.15, 0, 0), Vector3(0.69, 0.27, 0.29))
+			_cylinder(surface, size, Vector3(0.28, 0.05, 0), Vector3(0.43, 0.46, 0.99), 10)
+		"bottle":
+			_cylinder(surface, size, Vector3(0, -0.15, 0), Vector3(0.95, 0.69, 0.95), 10)
+			_cone(surface, size, Vector3(0, 0.24, 0), Vector3(0.93, 0.18, 0.93))
+			_cylinder(surface, size, Vector3(0, 0.38, 0), Vector3(0.43, 0.22, 0.43), 8)
+		"comb":
+			_box(surface, size, Vector3(0, 0, -0.27), Vector3(1, 0.93, 0.41))
+			for tooth in range(8):
+				_box(surface, size, Vector3(-0.44 + tooth * 0.12, 0, 0.14), Vector3(0.057, 0.71, 0.67))
+		"flashlight":
+			_cylinder(surface, size, Vector3(-0.14, 0, 0), Vector3(0.71, 0.64, 0.64), 8, true)
+			_cylinder(surface, size, Vector3(0.32, 0, 0), Vector3(0.35, 0.97, 0.97), 10, true)
+		"key":
+			_ring(surface, size, Vector3(-0.28, 0, 0), Vector3(0.43, 0.93, 0.94))
+			_box(surface, size, Vector3(0.18, 0, 0), Vector3(0.64, 0.82, 0.26))
+			for x in [0.24, 0.41]:
+				_box(surface, size, Vector3(x, 0, 0.24), Vector3(0.11, 0.72, 0.32))
+		"hat":
+			_cylinder(surface, size, Vector3(0, -0.43, 0), Vector3(0.99, 0.13, 0.99), 12)
+			_cylinder(surface, size, Vector3(0, 0.01, 0), Vector3(0.69, 0.79, 0.67), 10)
 		_:
 			_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
@@ -72,6 +159,30 @@ static func _cylinder(surface: SurfaceTool, envelope: Vector3, center: Vector3, 
 	elif along_z:
 		rotation = Basis(Vector3.RIGHT, PI / 2)
 		local_scale = Vector3(scale.x, scale.z, scale.y)
+	_append(surface, mesh, envelope, center, local_scale, rotation)
+
+static func _ring(surface: SurfaceTool, envelope: Vector3, center: Vector3, scale: Vector3) -> void:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = 0.27
+	mesh.outer_radius = 0.5
+	mesh.rings = 8
+	mesh.ring_segments = 5
+	_append(surface, mesh, envelope, center, scale)
+
+static func _cone(surface: SurfaceTool, envelope: Vector3, center: Vector3, scale: Vector3, along_x := false, upside_down := false) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.height = 1.0
+	mesh.top_radius = 0.0
+	mesh.bottom_radius = 0.5
+	mesh.radial_segments = 8
+	mesh.rings = 0
+	var rotation := Basis.IDENTITY
+	var local_scale := scale
+	if along_x:
+		rotation = Basis(Vector3.BACK, -PI / 2)
+		local_scale = Vector3(scale.y, scale.x, scale.z)
+	elif upside_down:
+		rotation = Basis(Vector3.RIGHT, PI)
 	_append(surface, mesh, envelope, center, local_scale, rotation)
 
 static func _append(surface: SurfaceTool, mesh: Mesh, envelope: Vector3, center: Vector3, scale: Vector3, rotation := Basis.IDENTITY) -> void:

@@ -271,6 +271,44 @@ func _ready() -> void:
 		_resize_carousel.call_deferred()
 	_show_order(0)
 
+var _item_icons: Dictionary[String, AtlasTexture] = {}
+
+func set_item_thumbnails(geometry: Dictionary) -> void:
+	const COLUMNS := 8
+	const PIXELS := 48
+	var rows := ceili(float(Session.CATALOG.size()) / COLUMNS)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(COLUMNS * PIXELS, rows * PIXELS)
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(viewport)
+	var preview := Camera3D.new()
+	preview.projection = Camera3D.PROJECTION_ORTHOGONAL
+	preview.size = float(rows)
+	preview.position.z = 8.0
+	viewport.add_child(preview)
+	preview.current = true
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-42, -24, 0)
+	viewport.add_child(light)
+	var sheet := viewport.get_texture()
+	for index in Session.CATALOG.size():
+		var entry: Dictionary = Session.CATALOG[index]
+		var column := index % COLUMNS
+		var row := floori(float(index) / COLUMNS)
+		var model := MeshInstance3D.new()
+		model.mesh = geometry[entry.type][0]
+		model.position = Vector3(column - (COLUMNS - 1) * 0.5, (rows - 1) * 0.5 - row, 0)
+		model.rotation_degrees = Vector3(-29, 27, -16)
+		model.scale = Vector3.ONE * (0.81 / entry.size_m.length())
+		viewport.add_child(model)
+		var icon := AtlasTexture.new()
+		icon.atlas = sheet
+		icon.region = Rect2(column * PIXELS, row * PIXELS, PIXELS, PIXELS)
+		icon.filter_clip = true
+		_item_icons[entry.type] = icon
+
 func _make_box_thumbnail(closed := false) -> Texture2D:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(128, 104)
@@ -422,7 +460,16 @@ func refresh_manifest() -> void:
 			continue
 		var row := HBoxContainer.new()
 		_manifest.add_child(row)
-		row.add_child(_swatch(item_index))
+		if _item_icons.has(item.type):
+			var icon := TextureRect.new()
+			icon.texture = _item_icons[item.type]
+			icon.custom_minimum_size = Vector2(26, 26)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(icon)
+		else:
+			row.add_child(_swatch(item_index))
 		var label := Label.new()
 		if fulfillment == null:
 			label.text = "%s × %d" % [item.name, count]
@@ -434,8 +481,13 @@ func refresh_manifest() -> void:
 
 func _swatch(item_index: int) -> ColorRect:
 	var rect := ColorRect.new()
-	rect.color = ITEM_COLORS[item_index]
+	rect.color = item_color(item_index)
 	rect.custom_minimum_size = Vector2(12, 12)
 	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rect
+
+static func item_color(index: int) -> Color:
+	if index < ITEM_COLORS.size():
+		return ITEM_COLORS[index]
+	return Color.from_hsv(fposmod(index * 0.618034, 1.0), 0.65, 0.88)
