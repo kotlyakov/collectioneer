@@ -82,3 +82,5 @@ PASS — [прогон 18](https://github.com/kotlyakov/collectioneer/actions/ru
 ## B16 · активный сценарий
 
 Команда `godot --headless --path game --fixed-fps 60 --script res://tests/profile_drag.gd` подаёт захват и 120 тиков перетаскивания по складу. Preview 18: 299 активных тел в пике, p95 4,41 мс, 162844 треугольника. С ограничением: 48 активных тел, p95 около 1,7 мс, 111828 треугольников. Сравнение без GPU, не является FPS Android. Автотест ловит выход за бюджет активных тел и геометрии, а Android smoke проверяет настоящий захват жестом.
+
+PASS — [прогон 19](https://github.com/kotlyakov/collectioneer/actions/runs/47341875524), Preview 19 из f4b140a. Подписанный APK установлен в Android-эмуляторе, игровой склад открыт, свайп из кучи вызвал событие захвата. SHA-256 APK совпал. Замер FPS на телефоне ещё открыт.
