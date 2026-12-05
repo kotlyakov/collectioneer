@@ -279,3 +279,7 @@ PASS — [прогон 50](https://github.com/kotlyakov/collectioneer/actions/ru
 PASS — `bash -n ci/android-smoke.sh`. В локальной имитации adb сценарий проходит при восстановлении того же номера и завершается ошибкой при подмене номера. Проверка на Android выполняется в CI.
 
 PASS — [прогон 51](https://github.com/kotlyakov/collectioneer/actions/runs/47566324224), коммит 5ce6e48. В logcat эмулятора API 35 свайп выбрал ящик 2. После force-stop новый процесс восстановил ящик 2 и одну принятую вещь.
+
+## T10/P05 · повтор солнечных часов
+
+PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. В каталоге одна модель солнечных часов и одна водосточная цепь. Пройдены все 100 заказов, проверены жесты и восстановление. В куче перекрыты 182 предмета, в покое 118 802 треугольника.

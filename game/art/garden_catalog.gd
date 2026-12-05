@@ -28,7 +28,7 @@ const ITEMS := [
 	{"type": "quartz_cluster", "name": "Сросток кварца", "size_m": Vector3(0.092, 0.088, 0.066), "mass_kg": 0.19},
 	{"type": "insect_hotel", "name": "Домик для насекомых", "size_m": Vector3(0.13, 0.155, 0.069), "mass_kg": 0.23},
 	{"type": "rain_gauge", "name": "Дождемер", "size_m": Vector3(0.065, 0.22, 0.067), "mass_kg": 0.061},
-	{"type": "mini_sundial", "name": "Миниатюра солнечных часов", "size_m": Vector3(0.12, 0.055, 0.12), "mass_kg": 0.14},
+	{"type": "gutter_rain_chain", "name": "Водосточная цепь с чашечками", "size_m": Vector3(0.073, 0.24, 0.073), "mass_kg": 0.21},
 	{"type": "mini_wheelbarrow", "name": "Игрушечная садовая тачка", "size_m": Vector3(0.225, 0.091, 0.107), "mass_kg": 0.1},
 	{"type": "oscillating_sprinkler", "name": "Качающийся разбрызгиватель", "size_m": Vector3(0.195, 0.061, 0.087), "mass_kg": 0.14},
 	{"type": "hanging_bird_feeder", "name": "Подвесная кормушка для птиц", "size_m": Vector3(0.116, 0.166, 0.105), "mass_kg": 0.13},
@@ -272,14 +272,13 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			_bowl(surface, shapes, size, Vector3(0.07, 0.14, 0), Vector3(0.83, 0.70, 0.96), 0.52)
 			for y in [-0.08, 0.02, 0.12, 0.22, 0.32]:
 				shapes._box(surface, size, Vector3(0.08, y, 0.315 + 0.34 * y), Vector3(0.27, 0.025, 0.08))
-		"mini_sundial":
-			shapes._cylinder(surface, size, Vector3(0, -0.36, 0), Vector3(0.81, 0.23, 0.81), 12)
-			shapes._cylinder(surface, size, Vector3(0, -0.15, 0), Vector3(0.99, 0.21, 0.99), 12)
-			shapes._cone(surface, size, Vector3(0, 0.16, 0.06), Vector3(0.13, 0.66, 0.74))
-			for index in 7:
-				var angle := PI * index / 6
-				var center := Vector3(0.40 * cos(angle), -0.025, -0.40 * sin(angle))
-				shapes._box(surface, size, center, Vector3(0.075, 0.055, 0.026), angle)
+		"gutter_rain_chain":
+			shapes._cylinder(surface, size, Vector3(0, -0.07, 0), Vector3(0.10, 0.82, 0.10), 6)
+			for y in [-0.38, -0.14, 0.10]:
+				_bowl(surface, shapes, size, Vector3(0, y, 0), Vector3(0.96, 0.19, 0.96), 0.42)
+			shapes._box(surface, size, Vector3(0, 0.40, 0), Vector3(0.09, 0.17, 0.09))
+			shapes._box(surface, size, Vector3(0.14, 0.46, 0), Vector3(0.29, 0.063, 0.10))
+			shapes._box(surface, size, Vector3(0.26, 0.40, 0), Vector3(0.08, 0.13, 0.09))
 		"mini_wheelbarrow":
 			shapes._box(surface, size, Vector3(-0.09, 0.02, 0), Vector3(0.52, 0.08, 0.69))
 			for z in [-0.38, 0.38]:
