@@ -168,3 +168,7 @@ PASS — [прогон 34](https://github.com/kotlyakov/collectioneer/actions/ru
 PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. Проверены размеры и уникальность геометрии, 100 укладок, жесты, восстановление сохранения и прохождение всех 100 заказов через игровую сцену. В стартовой куче 195 предметов перекрыты сверху. Проверка на физическом Pixel 5a открыта.
 
 PASS — [прогон 35](https://github.com/kotlyakov/collectioneer/actions/runs/47525596969), коммит cb700b7. Проверены экспорт и подпись arm64 APK, пользовательский жест сдачи, переключение заказа и восстановление после остановки процесса на эмуляторе API 35.
+
+## P06 · прямой вход в комнату
+
+PASS — `godot --headless --path game --fixed-fps 60 --quit-after 180` запустил комнату с игровыми вещами напрямую. Весь headless-набор из `.github/workflows/android.yml` прошёл, включая новый smoke-тест стартовой сцены, лабораторию, сохранения и полный сеанс. `bash -n ci/android-smoke.sh` прошёл.

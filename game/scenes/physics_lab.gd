@@ -46,7 +46,7 @@ func _ready() -> void:
 	var controls_row := HBoxContainer.new()
 	controls_row.position = Vector2(16, 16)
 	hud.add_child(controls_row)
-	_add_button(controls_row, "Назад", func(): get_tree().change_scene_to_file("res://scenes/warehouse.tscn"))
+	_add_button(controls_row, "Назад", func(): get_tree().change_scene_to_file("res://scenes/packing_warehouse.tscn"))
 	_add_button(controls_row, "Покой · 10 с", _begin_measurement)
 	_add_button(controls_row, "Столкновение · 10 с", _disturb_and_measure)
 	_label = Label.new()

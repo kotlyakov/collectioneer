@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Собери ящик"
-run/main_scene="res://scenes/warehouse.tscn"
+run/main_scene="res://scenes/packing_warehouse.tscn"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.10, 0.13, 0.15, 1)
 config/features=PackedStringArray("4.7", "GL Compatibility")

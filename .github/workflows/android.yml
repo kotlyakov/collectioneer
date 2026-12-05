@@ -105,7 +105,7 @@ jobs:
           path: |
             build/android-logcat.txt
             build/android-gameplay-measure.png
-            build/android-warehouse.png
+            build/android-physics.png
             build/android-packing.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4

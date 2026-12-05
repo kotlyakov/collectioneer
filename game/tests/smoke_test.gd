@@ -15,16 +15,15 @@ func _run() -> void:
     var scene := load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene
     if not _require(scene != null, "Project must load the warehouse scene"):
         return
-    var warehouse := scene.instantiate()
-    root.add_child(warehouse)
-    var camera := warehouse.get_node_or_null("Camera3D") as Camera3D
-    var box := warehouse.get_node_or_null("SampleBox") as RigidBody3D
-    if not _require(camera != null and camera.current and box != null, "Active camera and dynamic sample required"):
+    var room := scene.instantiate()
+    room.save_path = ""
+    root.add_child(room)
+    var camera := room.get_node_or_null("Camera3D") as Camera3D
+    if not _require(camera != null and camera.current, "The playable room must have an active camera"):
         return
-    var start_height := box.position.y
-    for frame in range(120):
-        await physics_frame
-    if not _require(start_height > 1.0 and absf(box.position.y - 0.2) < 0.04, "Sample must fall and settle on the floor"):
+    if not _require(room._session.items.size() == 1000 and room._session.orders.size() == 100, "Launch must load the complete gameplay session"):
         return
-    print("PASS: warehouse loads, camera is active and the box settles at ", box.position.y)
+    if not _require(not room.has_node("SampleBox"), "Launch must load the real room"):
+        return
+    print("PASS: default scene opens the playable room with 1000 items and 100 orders")
     quit(0)

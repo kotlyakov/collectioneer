@@ -7,9 +7,11 @@ trap 'adb logcat -d > build/android-logcat.txt' EXIT
 
 wait_for_log() {
   local marker=$1
+  local expected=${2:-1}
   for ((attempt=0; attempt<30; attempt++)); do
     adb logcat -d > build/android-logcat.txt
-    if grep -F "$marker" build/android-logcat.txt; then
+    if [[ $(grep -Fc "$marker" build/android-logcat.txt) -ge "$expected" ]]; then
+      grep -F "$marker" build/android-logcat.txt
       return 0
     fi
     sleep 1
@@ -32,9 +34,6 @@ launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.acti
 [[ "$launcher" == "$package/"* ]]
 adb shell am start -W -n "$launcher"
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
-sleep 2
-adb exec-out screencap -p > build/android-warehouse.png
-adb shell input tap 220 40
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 sleep 3
 adb exec-out screencap -p > build/android-packing.png
@@ -49,16 +48,20 @@ fi
 adb shell input tap 60 40
 wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT'
 adb exec-out screencap -p > build/android-gameplay-measure.png
+adb shell input tap 190 40
+wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
+sleep 2
+adb exec-out screencap -p > build/android-physics.png
+adb shell input tap 40 40
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 adb shell am force-stop "$package"
 adb shell am start -W -n "$launcher"
-sleep 2
-adb shell input tap 220 40
-wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1' 2
 adb logcat -d > build/android-logcat.txt
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi
-if cmp -s build/android-warehouse.png build/android-packing.png; then
-  echo 'Warehouse and gameplay screenshots are identical' >&2
+if cmp -s build/android-physics.png build/android-packing.png; then
+  echo 'Physics lab and gameplay screenshots are identical' >&2
   exit 1
 fi

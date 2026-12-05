@@ -157,25 +157,22 @@ func finish_carry(point: Vector2) -> void:
 	_carry_tween.finished.connect(_carry_icon.hide)
 
 func _ready() -> void:
-	if fulfillment != null:
+	if fulfillment != null and OS.is_debug_build():
 		var measure := Button.new()
 		measure.text = "Замер · 10 с"
 		measure.position = Vector2(16, 16)
 		measure.custom_minimum_size.y = 48
 		measure.pressed.connect(func(): get_parent().measure_gameplay())
 		add_child(measure)
-	var play := Button.new()
-	play.name = "PlayOrders"
-	play.text = "Собирать заказы" if fulfillment == null else "К складу"
-	play.position = Vector2(146, 16)
-	play.custom_minimum_size.y = 48
-	play.pressed.connect(func():
-		var path := "res://scenes/packing_warehouse.tscn" if fulfillment == null else "res://scenes/warehouse.tscn"
-		if fulfillment != null:
-			get_parent().save_checkpoint()
-		get_tree().change_scene_to_file(path)
-	)
-	add_child(play)
+		var lab := Button.new()
+		lab.text = "Физика · 1000"
+		lab.position = Vector2(146, 16)
+		lab.custom_minimum_size.y = 48
+		lab.pressed.connect(func():
+			if get_parent().save_checkpoint() == OK:
+				get_tree().change_scene_to_file("res://scenes/physics_lab.tscn")
+		)
+		add_child(lab)
 	var version := Label.new()
 	version.position = Vector2(16, 68)
 	version.text = str(ProjectSettings.get_setting("application/config/version")).strip_edges()
