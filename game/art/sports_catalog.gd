@@ -29,6 +29,18 @@ const ITEMS := [
 	{"type": "toy_snowshoe", "name": "Мини-снегоступ", "size_m": Vector3(0.21, 0.037, 0.079), "mass_kg": 0.057},
 	{"type": "bike_bell", "name": "Велосипедный звонок", "size_m": Vector3(0.058, 0.050, 0.045), "mass_kg": 0.049},
 	{"type": "sports_medal", "name": "Медаль на ленте", "size_m": Vector3(0.091, 0.014, 0.16), "mass_kg": 0.071},
+	{"type": "mini_kettlebell", "name": "Мини-гиря", "size_m": Vector3(0.091, 0.126, 0.088), "mass_kg": 0.22},
+	{"type": "toy_curling_stone", "name": "Игрушечный камень для кёрлинга", "size_m": Vector3(0.124, 0.071, 0.121), "mass_kg": 0.16},
+	{"type": "toy_boomerang", "name": "Игрушечный бумеранг", "size_m": Vector3(0.22, 0.018, 0.142), "mass_kg": 0.043},
+	{"type": "mini_hurdle", "name": "Мини-барьер для бега", "size_m": Vector3(0.17, 0.12, 0.078), "mass_kg": 0.047},
+	{"type": "mini_starting_blocks", "name": "Мини-стартовые колодки", "size_m": Vector3(0.14, 0.061, 0.097), "mass_kg": 0.062},
+	{"type": "toy_bowling_ball", "name": "Игрушечный шар для боулинга", "size_m": Vector3(0.092, 0.092, 0.092), "mass_kg": 0.079},
+	{"type": "croquet_wicket", "name": "Воротца для крокета", "size_m": Vector3(0.137, 0.172, 0.017), "mass_kg": 0.063},
+	{"type": "mini_balance_board", "name": "Мини-балансборд", "size_m": Vector3(0.156, 0.058, 0.087), "mass_kg": 0.071},
+	{"type": "toy_field_hockey_stick", "name": "Игрушечная клюшка для хоккея на траве", "size_m": Vector3(0.091, 0.233, 0.026), "mass_kg": 0.033},
+	{"type": "mini_basketball_hoop", "name": "Мини-кольцо для баскетбола со щитом", "size_m": Vector3(0.13, 0.117, 0.105), "mass_kg": 0.054},
+	{"type": "mini_table_tennis_net", "name": "Мини-сетка для настольного тенниса", "size_m": Vector3(0.166, 0.057, 0.047), "mass_kg": 0.024},
+	{"type": "sports_agility_cone", "name": "Тренировочный конус с квадратным основанием", "size_m": Vector3(0.117, 0.163, 0.113), "mass_kg": 0.094},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -230,6 +242,72 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			for side in [-1, 1]:
 				shapes._box(surface, size, Vector3(side * 0.20, 0.10, -0.17), Vector3(0.17, 0.27, 0.63), -side * 0.54)
 			shapes._box(surface, size, Vector3(0, 0.10, -0.41), Vector3(0.83, 0.27, 0.13))
+		"mini_kettlebell":
+			_oval(surface, size, shapes, Vector3(0, -0.17, 0), Vector3(0.98, 0.65, 0.96))
+			shapes._cylinder(surface, size, Vector3(0, -0.43, 0), Vector3(0.7, 0.13, 0.68), 10)
+			_hoop(surface, size, shapes, Vector3(0, 0.22, 0), Vector3(0.83, 0.24, 0.54), 0.33, Basis(Vector3.RIGHT, PI / 2))
+		"toy_curling_stone":
+			_taper(surface, size, shapes, Vector3(0, -0.23, 0), Vector3(1, 0.49, 1), 0.41, 0.5, 12)
+			shapes._cylinder(surface, size, Vector3(0, -0.33, 0), Vector3(1, 0.085, 1), 12)
+			shapes._box(surface, size, Vector3(0, 0.15, 0), Vector3(0.14, 0.33, 0.19))
+			shapes._box(surface, size, Vector3(0.10, 0.35, 0), Vector3(0.5, 0.15, 0.17))
+		"toy_boomerang":
+			_beam(surface, size, shapes, Vector3(-0.36, 0, 0.25), Vector3(-0.18, 0, -0.18), 0.28, 0.23)
+			_beam(surface, size, shapes, Vector3(-0.18, 0, -0.18), Vector3(0.12, 0, -0.32), 0.31, 0.24)
+			_beam(surface, size, shapes, Vector3(0.12, 0, -0.32), Vector3(0.36, 0, 0.10), 0.27, 0.23)
+		"mini_hurdle":
+			for x in [-0.39, 0.39]:
+				shapes._box(surface, size, Vector3(x, -0.45, 0), Vector3(0.12, 0.09, 0.97))
+				shapes._box(surface, size, Vector3(x, -0.02, 0.21), Vector3(0.07, 0.88, 0.13))
+			shapes._box(surface, size, Vector3(0, 0.39, 0.21), Vector3(1, 0.17, 0.11))
+		"mini_starting_blocks":
+			shapes._box(surface, size, Vector3(0, -0.4, 0), Vector3(0.98, 0.18, 0.21))
+			for offset in [Vector3(-0.23, -0.01, -0.28), Vector3(0.17, -0.01, 0.28)]:
+				shapes._append(surface, BoxMesh.new(), size, offset, Vector3(0.27, 0.21, 0.41), Basis(Vector3.BACK, -0.8))
+				shapes._box(surface, size, offset - Vector3(0.05, 0.25, 0), Vector3(0.2, 0.33, 0.28))
+		"toy_bowling_ball":
+			var ball := SphereMesh.new()
+			ball.radial_segments = 12
+			ball.rings = 8
+			shapes._append(surface, ball, size, Vector3(0, -0.025, 0), Vector3(0.95, 0.95, 0.95))
+			for center in [Vector3(-0.15, 0.41, 0.04), Vector3(0.14, 0.41, 0.03), Vector3(0, 0.36, -0.20)]:
+				_hoop(surface, size, shapes, center, Vector3(0.18, 0.13, 0.16), 0.31)
+		"croquet_wicket":
+			for x in [-0.43, 0.43]:
+				shapes._cylinder(surface, size, Vector3(x, -0.07, 0), Vector3(0.068, 0.8, 0.78), 8)
+				shapes._cylinder(surface, size, Vector3(x, 0.20, 0), Vector3(0.091, 0.13, 0.88), 8)
+			_beam(surface, size, shapes, Vector3(-0.43, 0.29, 0), Vector3(-0.29, 0.44, 0), 0.075, 0.75)
+			_beam(surface, size, shapes, Vector3(-0.29, 0.44, 0), Vector3(0.29, 0.44, 0), 0.07, 0.75)
+			_beam(surface, size, shapes, Vector3(0.29, 0.44, 0), Vector3(0.43, 0.29, 0), 0.075, 0.75)
+		"mini_balance_board":
+			_oval(surface, size, shapes, Vector3(0, 0.30, 0), Vector3(1, 0.26, 0.99))
+			shapes._cylinder(surface, size, Vector3(0, -0.13, 0), Vector3(0.35, 0.68, 0.79), 10, false, true)
+			for x in [-0.28, 0.28]:
+				shapes._box(surface, size, Vector3(x, 0.39, 0), Vector3(0.22, 0.1, 0.57))
+		"toy_field_hockey_stick":
+			_beam(surface, size, shapes, Vector3(-0.28, 0.46, 0), Vector3(-0.22, -0.31, 0), 0.19, 0.53)
+			_beam(surface, size, shapes, Vector3(-0.22, -0.31, 0), Vector3(0.02, -0.37, 0), 0.18, 0.69)
+			_beam(surface, size, shapes, Vector3(0.02, -0.37, 0), Vector3(0.33, -0.33, 0), 0.17, 0.71)
+			_beam(surface, size, shapes, Vector3(0.33, -0.33, 0), Vector3(0.40, -0.26, 0), 0.15, 0.72)
+		"mini_basketball_hoop":
+			shapes._box(surface, size, Vector3(0, 0.22, -0.42), Vector3(0.99, 0.53, 0.13))
+			shapes._box(surface, size, Vector3(0, 0.07, -0.28), Vector3(0.29, 0.11, 0.26))
+			_hoop(surface, size, shapes, Vector3(0, 0.05, 0.09), Vector3(0.71, 0.16, 0.79), 0.41)
+			for side in [-1, 1]:
+				_beam(surface, size, shapes, Vector3(side * 0.32, 0.02, 0.10), Vector3(side * 0.18, -0.37, 0.10), 0.04)
+			_hoop(surface, size, shapes, Vector3(0, -0.37, 0.09), Vector3(0.37, 0.09, 0.44), 0.44)
+		"mini_table_tennis_net":
+			for side in [-1, 1]:
+				shapes._box(surface, size, Vector3(side * 0.44, -0.38, 0), Vector3(0.12, 0.22, 0.98))
+				shapes._cylinder(surface, size, Vector3(side * 0.44, 0.08, 0), Vector3(0.048, 0.81, 0.22), 6)
+			for y in [-0.15, 0.03, 0.21, 0.39]:
+				shapes._box(surface, size, Vector3(0, y, 0), Vector3(0.88, 0.045, 0.1))
+			for x in [-0.35, -0.21, -0.07, 0.07, 0.21, 0.35]:
+				shapes._box(surface, size, Vector3(x, 0.12, 0), Vector3(0.014, 0.58, 0.08))
+		"sports_agility_cone":
+			shapes._box(surface, size, Vector3(0, -0.43, 0), Vector3(1, 0.13, 1))
+			_taper(surface, size, shapes, Vector3.ZERO, Vector3(0.83, 0.83, 0.83), 0.08, 0.5, 10)
+			shapes._cylinder(surface, size, Vector3(0, -0.31, 0), Vector3(0.79, 0.065, 0.79), 10)
 		_:
 			return false
 	return true

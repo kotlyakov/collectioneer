@@ -174,3 +174,7 @@ PASS — [прогон 35](https://github.com/kotlyakov/collectioneer/actions/ru
 PASS — `godot --headless --path game --fixed-fps 60 --quit-after 180` запустил комнату с игровыми вещами напрямую. Весь headless-набор из `.github/workflows/android.yml` прошёл, включая новый smoke-тест стартовой сцены, лабораторию, сохранения и полный сеанс. `bash -n ci/android-smoke.sh` прошёл.
 
 PASS — [прогон 36](https://github.com/kotlyakov/collectioneer/actions/runs/47526066884), коммит 0a60559. На Android API 35 подтвердились старт непосредственно в игровой комнате, сдача предмета жестом, открытие лаборатории, восстановление прогресса при возврате и после force-stop. Подписанный отладочный arm64 APK экспортирован и проверен. Замеры на физическом Pixel 5a открыты.
+
+## T10/P05 · 482 типа
+
+PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. Проверены уникальность типов и геометрии, коллизии и габариты, 100 укладок, жесты, восстановление и полное прохождение. В игровой куче сверху перекрыты 195 предметов.

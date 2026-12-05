@@ -17,7 +17,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var order: Dictionary = game._session.orders[0]
-	if not require(game.Session.CATALOG.size() >= 470, "The playable catalog must include all 470 modeled types"):
+	if not require(game.Session.CATALOG.size() >= 482, "The playable catalog must include all 482 modeled types"):
 		return
 	var types := {}
 	var names := {}
