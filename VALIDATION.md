@@ -172,3 +172,5 @@ PASS — [прогон 35](https://github.com/kotlyakov/collectioneer/actions/ru
 ## P06 · прямой вход в комнату
 
 PASS — `godot --headless --path game --fixed-fps 60 --quit-after 180` запустил комнату с игровыми вещами напрямую. Весь headless-набор из `.github/workflows/android.yml` прошёл, включая новый smoke-тест стартовой сцены, лабораторию, сохранения и полный сеанс. `bash -n ci/android-smoke.sh` прошёл.
+
+PASS — [прогон 36](https://github.com/kotlyakov/collectioneer/actions/runs/47526066884), коммит 0a60559. На Android API 35 подтвердились старт непосредственно в игровой комнате, сдача предмета жестом, открытие лаборатории, восстановление прогресса при возврате и после force-stop. Подписанный отладочный arm64 APK экспортирован и проверен. Замеры на физическом Pixel 5a открыты.
