@@ -23,6 +23,12 @@ const ITEMS := [
 	{"type": "binder_clip_press", "name": "Мини-пресс для книжного переплёта", "size_m": Vector3(0.147, 0.18, 0.055), "mass_kg": 0.18},
 	{"type": "screen_print_frame", "name": "Рама для трафаретной печати", "size_m": Vector3(0.29, 0.23, 0.035), "mass_kg": 0.27},
 	{"type": "clay_extruder", "name": "Ручной экструдер для глины", "size_m": Vector3(0.071, 0.192, 0.053), "mass_kg": 0.23},
+	{"type": "wire_clay_cutter", "name": "Струна с ручками для резки глины", "size_m": Vector3(0.22, 0.045, 0.034), "mass_kg": 0.051},
+	{"type": "loop_sculpture_tool", "name": "Петлевая стека", "size_m": Vector3(0.052, 0.165, 0.029), "mass_kg": 0.031},
+	{"type": "pottery_rib", "name": "Скребок-почка для гончарного круга", "size_m": Vector3(0.122, 0.073, 0.018), "mass_kg": 0.032},
+	{"type": "ceramic_kiln_model", "name": "Миниатюра муфельной печи", "size_m": Vector3(0.23, 0.21, 0.20), "mass_kg": 0.71},
+	{"type": "adjustable_clay_caliper", "name": "Гончарный кронциркуль", "size_m": Vector3(0.145, 0.22, 0.028), "mass_kg": 0.089},
+	{"type": "texture_stamp", "name": "Штамп с крестовым рельефом для глины", "size_m": Vector3(0.075, 0.085, 0.077), "mass_kg": 0.054},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -156,6 +162,36 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._cone(surface, size, Vector3(0, -0.42, 0), Vector3(0.51, 0.12, 0.75))
 			shapes._cylinder(surface, size, Vector3(0, 0.24, 0), Vector3(0.14, 0.24, 0.21), 6)
 			shapes._box(surface, size, Vector3(0, 0.39, 0), Vector3(0.94, 0.11, 0.35))
+		"wire_clay_cutter":
+			for side in [-1, 1]:
+				shapes._cylinder(surface, size, Vector3(side * 0.43, 0, 0), Vector3(0.13, 0.94, 0.92), 8)
+			shapes._box(surface, size, Vector3(0, -0.07, 0), Vector3(0.86, 0.04, 0.04))
+		"loop_sculpture_tool":
+			shapes._cylinder(surface, size, Vector3(0, -0.23, 0), Vector3(0.36, 0.50, 0.83), 8)
+			shapes._cylinder(surface, size, Vector3(0, 0.06, 0), Vector3(0.15, 0.15, 0.22), 6)
+			_upright_ring(surface, size, shapes, Vector3(0, 0.30, 0), Vector3(0.92, 0.39, 0.21))
+		"pottery_rib":
+			shapes._append(surface, sphere, size, Vector3(-0.15, -0.04, 0), Vector3(0.68, 0.85, 0.76))
+			shapes._append(surface, sphere, size, Vector3(0.15, 0.06, 0), Vector3(0.68, 0.69, 0.76))
+			shapes._box(surface, size, Vector3(0.02, -0.12, 0), Vector3(0.58, 0.35, 0.68))
+		"ceramic_kiln_model":
+			shapes._box(surface, size, Vector3(0, -0.02, -0.18), Vector3(0.95, 0.79, 0.62))
+			shapes._box(surface, size, Vector3(0, -0.32, 0.10), Vector3(0.95, 0.21, 0.61))
+			shapes._box(surface, size, Vector3(0, 0.29, 0.10), Vector3(0.95, 0.20, 0.61))
+			for side in [-1, 1]:
+				shapes._box(surface, size, Vector3(side * 0.37, 0, 0.10), Vector3(0.20, 0.57, 0.61))
+			shapes._box(surface, size, Vector3(0.35, 0.06, 0.45), Vector3(0.22, 0.24, 0.09))
+		"adjustable_clay_caliper":
+			_upright_ring(surface, size, shapes, Vector3(0, 0.37, 0), Vector3(0.30, 0.23, 0.71))
+			for side in [-1, 1]:
+				shapes._append(surface, BoxMesh.new(), size, Vector3(side * 0.23, 0.13, 0), Vector3(0.075, 0.50, 0.43), Basis(Vector3.BACK, side * 0.30))
+				shapes._box(surface, size, Vector3(side * 0.32, -0.16, 0), Vector3(0.081, 0.23, 0.43))
+				shapes._append(surface, BoxMesh.new(), size, Vector3(side * 0.24, -0.35, 0), Vector3(0.076, 0.25, 0.43), Basis(Vector3.BACK, -side * 0.53))
+		"texture_stamp":
+			shapes._cylinder(surface, size, Vector3(0, 0.25, 0), Vector3(0.48, 0.43, 0.48), 8)
+			shapes._box(surface, size, Vector3(0, -0.16, 0), Vector3(0.88, 0.36, 0.88))
+			shapes._box(surface, size, Vector3(0, -0.39, 0), Vector3(0.72, 0.15, 0.21))
+			shapes._box(surface, size, Vector3(0, -0.39, 0), Vector3(0.21, 0.15, 0.72))
 		_:
 			return false
 	return true

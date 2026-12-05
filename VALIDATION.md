@@ -261,3 +261,7 @@ PASS — [прогон 47](https://github.com/kotlyakov/collectioneer/actions/ru
 PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. Проверены уникальность геометрии, укладка и прохождение всех 100 заказов, жесты и восстановление. В игровой куче перекрыты 179 предметов. В покое 118 130 треугольников при бюджете 120 000.
 
 PASS — [прогон 48](https://github.com/kotlyakov/collectioneer/actions/runs/47563012194), коммит 1014cfc. Проверены экспорт и подпись APK, запуск, успешная и отклонённая сдача, диагностика и восстановление после force-stop на эмуляторе API 35.
+
+## T10/P05 · 538 типов
+
+PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. Пройдены все 100 заказов, проверены жесты и восстановление. В игровой куче перекрыты 204 предмета. В покое 118 192 треугольника при бюджете 120 000.
