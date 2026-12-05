@@ -211,3 +211,5 @@ PASS — [прогон 39](https://github.com/kotlyakov/collectioneer/actions/ru
 ## T10/P05 · 490 типов
 
 PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. Проверены уникальность геометрии, укладка, жесты, восстановление и полный сеанс. В игровой куче сверху перекрыты 199 предметов.
+
+PASS — [прогон 40](https://github.com/kotlyakov/collectioneer/actions/runs/47537829606), коммит 09fc85a. Проверены экспорт и подпись arm64 APK, прямой запуск, сдача предмета жестом, диагностика и восстановление прогресса на эмуляторе API 35. Приёмка на физическом Pixel 5a открыта.
