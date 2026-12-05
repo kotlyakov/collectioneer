@@ -25,6 +25,14 @@ const ITEMS := [
 	{"type": "suction_hook", "name": "Крючок на присоске", "size_m": Vector3(0.048, 0.071, 0.031), "mass_kg": 0.026},
 	{"type": "toy_laundry_basket", "name": "Игрушечная корзина для белья", "size_m": Vector3(0.16, 0.14, 0.123), "mass_kg": 0.066},
 	{"type": "fish_bath_thermometer", "name": "Термометр-рыбка для ванны", "size_m": Vector3(0.126, 0.020, 0.063), "mass_kg": 0.035},
+	{"type": "toothpaste_tube", "name": "Тюбик зубной пасты", "size_m": Vector3(0.147, 0.036, 0.053), "mass_kg": 0.085},
+	{"type": "safety_razor", "name": "Т-образная безопасная бритва", "size_m": Vector3(0.051, 0.109, 0.031), "mass_kg": 0.064},
+	{"type": "scalp_shampoo_brush", "name": "Щётка-массажёр для кожи головы", "size_m": Vector3(0.079, 0.063, 0.073), "mass_kg": 0.041},
+	{"type": "vented_hair_roller", "name": "Бигуди с прорезями", "size_m": Vector3(0.043, 0.071, 0.042), "mass_kg": 0.012},
+	{"type": "mini_bathroom_scale", "name": "Мини-весы для ванной с циферблатом", "size_m": Vector3(0.163, 0.039, 0.155), "mass_kg": 0.14},
+	{"type": "toy_water_tap", "name": "Игрушечный однорычажный кран", "size_m": Vector3(0.081, 0.13, 0.104), "mass_kg": 0.092},
+	{"type": "square_drain_grate", "name": "Квадратная решётка для слива", "size_m": Vector3(0.084, 0.013, 0.086), "mass_kg": 0.043},
+	{"type": "cordless_water_flosser", "name": "Беспроводной ирригатор", "size_m": Vector3(0.071, 0.21, 0.059), "mass_kg": 0.19},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -157,6 +165,54 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 				shapes._box(surface, size, Vector3(-0.375, -0.03, side * 0.13), Vector3(0.20, 0.53, 0.17), side * 0.35)
 			shapes._box(surface, size, Vector3(0.06, 0.40, 0), Vector3(0.47, 0.17, 0.20))
 			shapes._cylinder(surface, size, Vector3(0.35, 0.37, -0.18), Vector3(0.10, 0.17, 0.12), 6)
+		"toothpaste_tube":
+			_profile(surface, size, shapes, [Vector2(0, -0.5), Vector2(0.39, -0.49), Vector2(0.5, -0.24), Vector2(0.46, 0.23), Vector2(0.21, 0.33), Vector2(0, 0.33)], 10, Vector3.ZERO, Vector3(1, 0.97, 0.99), Basis(Vector3.FORWARD, PI / 2))
+			shapes._box(surface, size, Vector3(-0.445, 0, 0), Vector3(0.09, 0.27, 0.93))
+			shapes._cylinder(surface, size, Vector3(0.39, 0, 0), Vector3(0.20, 0.65, 0.51), 8, true)
+		"safety_razor":
+			shapes._cylinder(surface, size, Vector3(0, -0.08, 0), Vector3(0.20, 0.8, 0.38), 8)
+			for y in [-0.39, -0.29, -0.19, -0.09]:
+				shapes._cylinder(surface, size, Vector3(0, y, 0), Vector3(0.24, 0.045, 0.45), 8)
+			shapes._box(surface, size, Vector3(0, 0.34, 0.08), Vector3(0.98, 0.13, 0.82))
+			shapes._append(surface, BoxMesh.new(), size, Vector3(0, 0.40, 0.04), Vector3(0.91, 0.085, 0.78), Basis(Vector3.RIGHT, 0.12))
+		"scalp_shampoo_brush":
+			shapes._cylinder(surface, size, Vector3(0, 0.02, 0), Vector3(0.98, 0.23, 0.98), 12)
+			shapes._box(surface, size, Vector3(0, 0.23, 0), Vector3(0.41, 0.23, 0.24))
+			shapes._box(surface, size, Vector3(0, 0.39, 0), Vector3(0.56, 0.17, 0.36))
+			for x in [-0.26, 0.0, 0.26]:
+				for z in [-0.24, 0.0, 0.24]:
+					shapes._cone(surface, size, Vector3(x, -0.27, z), Vector3(0.16, 0.38, 0.15), false, true)
+		"vented_hair_roller":
+			_profile(surface, size, shapes, [Vector2(0.37, -0.40), Vector2(0.48, -0.49), Vector2(0.49, -0.33), Vector2(0.36, -0.31)], 12, Vector3.ZERO, Vector3.ONE)
+			_profile(surface, size, shapes, [Vector2(0.36, 0.31), Vector2(0.49, 0.33), Vector2(0.48, 0.49), Vector2(0.37, 0.40)], 12, Vector3.ZERO, Vector3.ONE)
+			for index in range(8):
+				var angle := TAU * index / 8.0
+				shapes._box(surface, size, Vector3(cos(angle) * 0.40, 0, sin(angle) * 0.40), Vector3(0.10, 0.73, 0.10))
+		"mini_bathroom_scale":
+			shapes._box(surface, size, Vector3(0, -0.08, 0), Vector3(0.98, 0.72, 0.97))
+			for x in [-0.29, 0.29]:
+				shapes._box(surface, size, Vector3(x, 0.31, 0.13), Vector3(0.23, 0.22, 0.55))
+			shapes._cylinder(surface, size, Vector3(0, 0.33, -0.25), Vector3(0.34, 0.13, 0.34), 12)
+			shapes._append(surface, BoxMesh.new(), size, Vector3(0.03, 0.43, -0.26), Vector3(0.035, 0.046, 0.18), Basis(Vector3.UP, -0.4))
+		"toy_water_tap":
+			shapes._cylinder(surface, size, Vector3(0, -0.39, -0.18), Vector3(0.76, 0.19, 0.59), 10)
+			shapes._cylinder(surface, size, Vector3(0, -0.095, -0.18), Vector3(0.57, 0.55, 0.42), 10)
+			_bar(surface, size, shapes, Vector3(0, 0.03, -0.19), Vector3(0, 0.09, 0.36), 0.38, 0.18)
+			shapes._cylinder(surface, size, Vector3(0, -0.015, 0.35), Vector3(0.30, 0.17, 0.23), 8)
+			shapes._box(surface, size, Vector3(0, 0.36, 0.01), Vector3(0.3, 0.13, 0.63))
+			shapes._box(surface, size, Vector3(0, 0.24, -0.18), Vector3(0.19, 0.21, 0.22))
+		"square_drain_grate":
+			for side in [-1, 1]:
+				shapes._box(surface, size, Vector3(side * 0.44, 0, 0), Vector3(0.12, 0.74, 0.99))
+				shapes._box(surface, size, Vector3(0, 0, side * 0.44), Vector3(0.81, 0.74, 0.12))
+			for x in [-0.29, -0.15, 0, 0.15, 0.29]:
+				shapes._box(surface, size, Vector3(x, 0.08, 0), Vector3(0.052, 0.65, 0.82))
+			shapes._box(surface, size, Vector3(0, -0.35, 0), Vector3(0.89, 0.18, 0.09))
+		"cordless_water_flosser":
+			_profile(surface, size, shapes, [Vector2(0, -0.48), Vector2(0.43, -0.48), Vector2(0.49, -0.40), Vector2(0.42, 0.04), Vector2(0.30, 0.20), Vector2(0, 0.21)], 10, Vector3.ZERO, Vector3(0.94, 1, 0.96))
+			shapes._box(surface, size, Vector3(0, -0.04, 0.41), Vector3(0.25, 0.09, 0.09))
+			shapes._cylinder(surface, size, Vector3(0, 0.29, 0), Vector3(0.11, 0.21, 0.11), 6)
+			_bar(surface, size, shapes, Vector3(0, 0.37, 0), Vector3(0, 0.44, 0.29), 0.09, 0.06)
 		_:
 			return false
 	return true
