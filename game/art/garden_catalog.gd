@@ -385,7 +385,17 @@ static func _rod(surface: SurfaceTool, shapes: Script, size: Vector3, start: Vec
 static func _leaf(surface: SurfaceTool, shapes: Script, size: Vector3, start: Vector3, tip: Vector3, width: float) -> void:
 	var axis := tip - start
 	var rotation := Basis(Quaternion(Vector3.RIGHT, axis.normalized()))
-	_oval(surface, shapes, size, (start + tip) * 0.5, Vector3(axis.length(), 0.049, width * 2), rotation)
+	var contour := [Vector3(-0.5, 0, 0), Vector3(-0.08, 0, 0.5), Vector3(0.5, 0, 0), Vector3(-0.08, 0, -0.5)]
+	var blade := SurfaceTool.new()
+	blade.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in contour.size():
+		var a: Vector3 = contour[index]
+		var b: Vector3 = contour[(index + 1) % contour.size()]
+		_face(blade, a, Vector3(-0.08, 0.5, 0), b)
+		_face(blade, a, b, Vector3(-0.08, -0.5, 0))
+	blade.generate_normals()
+	blade.index()
+	shapes._append(surface, blade.commit(), size, (start + tip) * 0.5, Vector3(axis.length(), 0.049, width * 2), rotation)
 
 static func _roof(surface: SurfaceTool, shapes: Script, size: Vector3, half_width: float, half_depth: float, eave: float) -> void:
 	var gable_height := 0.45 - eave
