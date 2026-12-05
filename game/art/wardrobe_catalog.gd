@@ -52,7 +52,7 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._append(surface, PrismMesh.new(), size, Vector3(0, 0, 0.04), Vector3(0.98, 0.62, 0.89), Basis(Vector3.RIGHT, -PI / 2))
 			shapes._box(surface, size, Vector3(0, 0, -0.35), Vector3(0.49, 0.90, 0.18))
 			for fold in [-2, -1, 0, 1, 2]:
-				shapes._box(surface, size, Vector3(fold * 0.14, 0.33, 0.16), Vector3(0.078, 0.28, 0.49), -fold * 0.17)
+				shapes._box(surface, size, Vector3(fold * 0.12, 0.36, 0.21), Vector3(0.056, 0.12, 0.33), -fold * 0.10)
 		"overalls":
 			shapes._box(surface, size, Vector3(0, 0, -0.10), Vector3(0.75, 0.70, 0.32))
 			shapes._box(surface, size, Vector3(0, 0.39, -0.11), Vector3(0.34, 0.17, 0.16))
@@ -118,12 +118,13 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._cylinder(surface, size, Vector3(0, -0.29, 0), Vector3(0.83, 0.29, 0.31), 6, true)
 		"badge_lanyard":
 			shapes._ring(surface, size, Vector3(-0.16, 0, 0), Vector3(0.68, 0.64, 0.86))
-			shapes._box(surface, size, Vector3(0.34, 0, 0), Vector3(0.31, 0.58, 0.63))
-			shapes._box(surface, size, Vector3(0.34, 0.31, 0), Vector3(0.23, 0.23, 0.47))
+			shapes._box(surface, size, Vector3(0.30, 0, 0), Vector3(0.31, 0.58, 0.63))
+			shapes._box(surface, size, Vector3(0.30, 0.31, 0), Vector3(0.23, 0.23, 0.47))
 		"clothes_hanger":
 			for side in [-1, 1]:
-				shapes._box(surface, size, Vector3(side * 0.24, 0, 0.03), Vector3(0.48, 0.44, 0.082), -side * 0.29)
-			shapes._box(surface, size, Vector3(0, 0, 0.31), Vector3(0.91, 0.46, 0.059))
+				shapes._box(surface, size, Vector3(side * 0.22, 0, 0.07), Vector3(0.62, 0.44, 0.082), -side * 0.80)
+			shapes._box(surface, size, Vector3(0, 0, 0.29), Vector3(0.91, 0.46, 0.059))
+			shapes._box(surface, size, Vector3(0, 0, -0.22), Vector3(0.026, 0.45, 0.18))
 			for piece in range(5):
 				var angle := piece * 0.64
 				shapes._box(surface, size, Vector3(cos(angle) * 0.072, 0, -0.27 - sin(angle) * 0.13), Vector3(0.035, 0.48, 0.09), angle)

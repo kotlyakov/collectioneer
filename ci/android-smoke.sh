@@ -18,6 +18,10 @@ wait_for_log() {
   return 1
 }
 
+# Resolve a reachable item for the actual catalog and baked room in this commit.
+fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd)
+read -r _ pick_x pick_y drop_x drop_y item_type <<< "$(grep '^ANDROID_DROP ' <<< "$fixture")"
+
 adb shell wm size 960x540
 adb shell wm density 160
 adb shell input keyevent 82
@@ -34,8 +38,9 @@ adb shell input tap 220 40
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 sleep 3
 adb exec-out screencap -p > build/android-packing.png
-adb shell input swipe 480 268 590 268 900
+adb shell input swipe "$pick_x" "$pick_y" "$drop_x" "$drop_y" 1000
 wait_for_log "COLLECTIONEER_ITEM_GRABBED"
+wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"
 adb shell input swipe 500 450 390 450 600
 wait_for_log "COLLECTIONEER_CAROUSEL_CHANGED"
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
@@ -48,7 +53,7 @@ adb shell am force-stop "$package"
 adb shell am start -W -n "$launcher"
 sleep 2
 adb shell input tap 220 40
-wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 0'
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 adb logcat -d > build/android-logcat.txt
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1

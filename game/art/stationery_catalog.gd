@@ -328,6 +328,7 @@ static func _prism(surface: SurfaceTool, size: Vector3, shapes: Script, outline:
 		var outward := Vector3(edge.y, 0, -edge.x) * orientation
 		_triangle(part, _on_plane(a, bottom), _on_plane(b, bottom), _on_plane(b, top), outward)
 		_triangle(part, _on_plane(a, bottom), _on_plane(b, top), _on_plane(a, top), outward)
+	part.index()
 	shapes._append(surface, part.commit(), size, Vector3.ZERO, Vector3.ONE)
 
 static func _on_plane(point: Vector2, height: float) -> Vector3:

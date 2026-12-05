@@ -484,7 +484,7 @@ func refresh_manifest() -> void:
 
 func _swatch(item_index: int) -> ColorRect:
 	var rect := ColorRect.new()
-	rect.color = item_color(item_index)
+	rect.color = Session.CATALOG[item_index].get("color", item_color(item_index))
 	rect.custom_minimum_size = Vector2(12, 12)
 	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE

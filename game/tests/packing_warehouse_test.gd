@@ -17,7 +17,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var order: Dictionary = game._session.orders[0]
-	if not require(game.Session.CATALOG.size() >= 300, "The playable catalog must include all 300 modeled types"):
+	if not require(game.Session.CATALOG.size() >= 444, "The playable catalog must include all 444 modeled types"):
 		return
 	var types := {}
 	var names := {}
@@ -30,9 +30,19 @@ func _run() -> void:
 		var bounds := mesh.get_aabb()
 		if not require(bounds.has_volume(), "Empty geometry: " + entry.type):
 			return
+		var arrays := mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var normalized := PackedVector3Array()
-		for vertex: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		for vertex: Vector3 in vertices:
 			normalized.append(((vertex - bounds.position) / bounds.size).snapped(Vector3.ONE * 0.0001))
+		if not indices.is_empty():
+			var rendered_positions := {}
+			for index in indices:
+				rendered_positions[normalized[index]] = true
+			for position in normalized:
+				if not require(rendered_positions.has(position), "Unindexed geometry part is invisible: " + entry.type):
+					return
 		var outline := hash(normalized)
 		if not require(not types.has(entry.type) and not names.has(entry.name), "Duplicate catalog identity: " + entry.type):
 			return
