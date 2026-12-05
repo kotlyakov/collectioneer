@@ -17,7 +17,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var order: Dictionary = game._session.orders[0]
-	if not require(game.Session.CATALOG.size() >= 572, "The playable catalog must include all 572 modeled types"):
+	if not require(game.Session.CATALOG.size() >= 586, "The playable catalog must include all 586 modeled types"):
 		return
 	var types := {}
 	var names := {}
@@ -94,7 +94,7 @@ func _run() -> void:
 	game.item_released.emit(bad, drop)
 	if not require(not bad.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial, "Wrong type must stay on the floor"):
 		return
-	game.item_released.emit(wanted, Vector2(572, 200))
+	game.item_released.emit(wanted, Vector2(586, 200))
 	if not require(not wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial, "Dropping outside the box must leave the item on the floor"):
 		return
 	wanted.freeze = true
