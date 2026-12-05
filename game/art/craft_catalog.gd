@@ -11,6 +11,12 @@ const ITEMS := [
 	{"type": "open_ink_pad", "name": "Открытая штемпельная подушка", "size_m": Vector3(0.109, 0.021, 0.128), "mass_kg": 0.058},
 	{"type": "paper_scoring_board", "name": "Доска для биговки бумаги", "size_m": Vector3(0.29, 0.023, 0.26), "mass_kg": 0.32},
 	{"type": "paper_guillotine_trimmer", "name": "Сабельный резак для бумаги", "size_m": Vector3(0.25, 0.16, 0.29), "mass_kg": 0.69},
+	{"type": "lucet_fork", "name": "Вилка для плетения шнура", "size_m": Vector3(0.083, 0.145, 0.027), "mass_kg": 0.039},
+	{"type": "darning_mushroom", "name": "Грибок для штопки", "size_m": Vector3(0.076, 0.11, 0.077), "mass_kg": 0.054},
+	{"type": "knitting_dolly", "name": "Куколка для кругового вязания", "size_m": Vector3(0.047, 0.101, 0.047), "mass_kg": 0.038},
+	{"type": "sock_blocker", "name": "Форма для сушки носка", "size_m": Vector3(0.141, 0.22, 0.014), "mass_kg": 0.053},
+	{"type": "yarn_swift_model", "name": "Миниатюра зонта для пряжи", "size_m": Vector3(0.159, 0.175, 0.152), "mass_kg": 0.09},
+	{"type": "pom_pom_maker", "name": "Устройство для намотки помпонов", "size_m": Vector3(0.115, 0.093, 0.029), "mass_kg": 0.029},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -81,6 +87,38 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._append(surface, BoxMesh.new(), size, Vector3(0.38, 0.06, 0), Vector3(0.07, 0.13, 0.79), Basis(Vector3.RIGHT, 0.64))
 			shapes._box(surface, size, Vector3(0.38, 0.36, -0.38), Vector3(0.2, 0.17, 0.21))
 			shapes._box(surface, size, Vector3(-0.09, -0.24, 0.39), Vector3(0.75, 0.08, 0.11))
+		"lucet_fork":
+			shapes._box(surface, size, Vector3(0, -0.27, 0), Vector3(0.28, 0.45, 0.64))
+			shapes._box(surface, size, Vector3(0, -0.02, 0), Vector3(0.68, 0.15, 0.67))
+			for side in [-1, 1]:
+				shapes._append(surface, BoxMesh.new(), size, Vector3(side * 0.32, 0.23, 0), Vector3(0.21, 0.46, 0.7), Basis(Vector3.BACK, -side * 0.23))
+		"darning_mushroom":
+			shapes._cylinder(surface, size, Vector3(0, -0.20, 0), Vector3(0.28, 0.56, 0.28), 8)
+			shapes._append(surface, sphere, size, Vector3(0, 0.29, 0), Vector3(0.98, 0.36, 0.98))
+			shapes._cylinder(surface, size, Vector3(0, 0.13, 0), Vector3(0.86, 0.09, 0.86), 10)
+		"knitting_dolly":
+			shapes._cylinder(surface, size, Vector3(0, -0.14, 0), Vector3(0.71, 0.69, 0.71), 8)
+			shapes._cylinder(surface, size, Vector3(0, 0.20, 0), Vector3(0.95, 0.18, 0.95), 8)
+			for index in range(4):
+				var angle := index * PI / 2.0
+				shapes._box(surface, size, Vector3(cos(angle) * 0.34, 0.36, sin(angle) * 0.34), Vector3(0.11, 0.25, 0.11))
+		"sock_blocker":
+			shapes._box(surface, size, Vector3(-0.19, 0.08, 0), Vector3(0.49, 0.65, 0.65))
+			shapes._box(surface, size, Vector3(0.02, -0.30, 0), Vector3(0.82, 0.32, 0.65))
+			shapes._append(surface, sphere, size, Vector3(0.33, -0.30, 0), Vector3(0.32, 0.32, 0.65))
+			_upright_ring(surface, size, shapes, Vector3(-0.19, 0.37, 0), Vector3(0.35, 0.23, 0.65))
+		"yarn_swift_model":
+			shapes._cylinder(surface, size, Vector3(0, -0.43, 0), Vector3(0.59, 0.12, 0.59), 6)
+			shapes._cylinder(surface, size, Vector3(0, -0.01, 0), Vector3(0.11, 0.85, 0.11), 6)
+			for index in range(4):
+				var angle := index * PI / 2.0
+				var spin := Basis(Vector3.UP, angle)
+				shapes._append(surface, BoxMesh.new(), size, spin * Vector3(0.22, 0.16, 0), Vector3(0.045, 0.54, 0.045), spin * Basis(Vector3.BACK, -0.87))
+				shapes._append(surface, BoxMesh.new(), size, spin * Vector3(0.39, 0.17, 0), Vector3(0.054, 0.27, 0.054), spin)
+		"pom_pom_maker":
+			_upright_ring(surface, size, shapes, Vector3(-0.04, 0.01, -0.135), Vector3(0.79, 0.91, 0.40))
+			_upright_ring(surface, size, shapes, Vector3(-0.04, 0.01, 0.135), Vector3(0.79, 0.91, 0.40))
+			shapes._box(surface, size, Vector3(0.37, 0.01, 0), Vector3(0.25, 0.23, 0.83))
 		_:
 			return false
 	return true

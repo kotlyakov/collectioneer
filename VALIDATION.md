@@ -249,3 +249,7 @@ PASS — [прогон 45](https://github.com/kotlyakov/collectioneer/actions/ru
 PASS — весь headless-набор из `.github/workflows/android.yml`, `bash -n ci/android-smoke.sh` и `android_drop_fixture.gd`. Сценарий находит фен для первого заказа и доступную модель амфитеатра, которая в первом заказе отсутствует.
 
 PASS — [прогон 46](https://github.com/kotlyakov/collectioneer/actions/runs/47553611267), коммит f9637e4. На эмуляторе API 35 фен принят жестом в ящик 1, амфитеатр отклонён, повторной приёмки не было. После возврата из лаборатории и после force-stop восстановилась одна сдача.
+
+## T10/P05 · 526 типов
+
+PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. Проверены уникальность геометрии, укладки, жесты, восстановление и полное прохождение 100 заказов. В игровой куче перекрыты 193 предмета. В покое 118 068 треугольников при бюджете 120 000.
