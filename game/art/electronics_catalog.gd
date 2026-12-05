@@ -25,6 +25,16 @@ const ITEMS := [
 	{"type": "digital_multimeter", "name": "Цифровой мультиметр", "size_m": Vector3(0.079, 0.035, 0.149), "mass_kg": 0.18, "color": Color("#d79b45")},
 	{"type": "game_cartridge", "name": "Картридж для приставки", "size_m": Vector3(0.106, 0.018, 0.077), "mass_kg": 0.037, "color": Color("#8e7770")},
 	{"type": "hard_disk", "name": "Открытый жёсткий диск", "size_m": Vector3(0.070, 0.013, 0.099), "mass_kg": 0.089, "color": Color("#9eaeb7")},
+	{"type": "belt_pager", "name": "Пейджер с поясным зажимом", "size_m": Vector3(0.075, 0.049, 0.025), "mass_kg": 0.052, "color": Color("#737e86")},
+	{"type": "desktop_trackball", "name": "Настольный трекбол", "size_m": Vector3(0.128, 0.057, 0.101), "mass_kg": 0.143, "color": Color("#857c9f")},
+	{"type": "toy_cash_register", "name": "Игрушечный кассовый аппарат", "size_m": Vector3(0.159, 0.119, 0.145), "mass_kg": 0.21, "color": Color("#a77d57")},
+	{"type": "handheld_barcode_reader", "name": "Ручной сканер штрихкодов", "size_m": Vector3(0.081, 0.153, 0.094), "mass_kg": 0.11, "color": Color("#60597b")},
+	{"type": "desktop_card_terminal", "name": "Платёжный терминал", "size_m": Vector3(0.078, 0.042, 0.154), "mass_kg": 0.123, "color": Color("#697b83")},
+	{"type": "memory_module", "name": "Планка оперативной памяти", "size_m": Vector3(0.133, 0.036, 0.009), "mass_kg": 0.029, "color": Color("#73926c")},
+	{"type": "dip_integrated_circuit", "name": "Микросхема с выводами", "size_m": Vector3(0.044, 0.012, 0.024), "mass_kg": 0.01, "color": Color("#87766b")},
+	{"type": "desktop_power_adapter", "name": "Сетевой блок питания с вилкой", "size_m": Vector3(0.083, 0.044, 0.052), "mass_kg": 0.105, "color": Color("#9e9c92")},
+	{"type": "mini_satellite_dish", "name": "Модель спутниковой тарелки", "size_m": Vector3(0.123, 0.16, 0.131), "mass_kg": 0.12, "color": Color("#9ca4b4")},
+	{"type": "telephone_splitter", "name": "Телефонный разветвитель", "size_m": Vector3(0.052, 0.025, 0.049), "mass_kg": 0.022, "color": Color("#b4a58c")},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -205,6 +215,72 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._cylinder(surface, size, Vector3(0.33, 0.17, 0.34), Vector3(0.25, 0.36, 0.18), 6)
 			shapes._box(surface, size, Vector3(0.24, 0.30, 0.23), Vector3(0.09, 0.19, 0.32), 0.65)
 			shapes._box(surface, size, Vector3(-0.26, 0.05, 0.47), Vector3(0.33, 0.20, 0.054))
+		"belt_pager":
+			shapes._box(surface, size, Vector3(0, 0, 0.08), Vector3(0.99, 0.85, 0.71))
+			shapes._box(surface, size, Vector3(-0.02, 0.12, 0.445), Vector3(0.69, 0.26, 0.10))
+			shapes._box(surface, size, Vector3(0.24, -0.22, 0.43), Vector3(0.21, 0.18, 0.13))
+			shapes._box(surface, size, Vector3(0, -0.04, -0.37), Vector3(0.55, 0.67, 0.18))
+			shapes._box(surface, size, Vector3(0.27, 0.44, 0.12), Vector3(0.24, 0.08, 0.43))
+		"desktop_trackball":
+			shapes._box(surface, size, Vector3(0, -0.28, 0), Vector3(0.96, 0.42, 0.98))
+			var ball := SphereMesh.new()
+			ball.radial_segments = 8
+			ball.rings = 3
+			shapes._append(surface, ball, size, Vector3(-0.14, 0.11, 0.02), Vector3(0.61, 0.76, 0.77))
+			shapes._box(surface, size, Vector3(0.36, 0.01, 0.22), Vector3(0.21, 0.17, 0.38))
+			shapes._box(surface, size, Vector3(0.36, 0.02, -0.23), Vector3(0.21, 0.19, 0.35))
+		"toy_cash_register":
+			shapes._box(surface, size, Vector3(0, -0.31, 0), Vector3(1, 0.35, 0.98))
+			shapes._box(surface, size, Vector3(0, -0.29, 0.455), Vector3(0.76, 0.20, 0.08))
+			shapes._append(surface, BoxMesh.new(), size, Vector3(0, -0.05, 0.06), Vector3(0.91, 0.30, 0.74), Basis(Vector3.RIGHT, 0.18))
+			shapes._box(surface, size, Vector3(0.24, 0.16, -0.27), Vector3(0.09, 0.37, 0.13))
+			shapes._box(surface, size, Vector3(0.20, 0.37, -0.25), Vector3(0.57, 0.23, 0.24))
+			shapes._box(surface, size, Vector3(-0.22, 0.09, 0.22), Vector3(0.30, 0.08, 0.31))
+		"handheld_barcode_reader":
+			shapes._append(surface, BoxMesh.new(), size, Vector3(0, -0.10, -0.04), Vector3(0.43, 0.73, 0.39), Basis(Vector3.RIGHT, 0.29))
+			shapes._box(surface, size, Vector3(0, 0.29, 0.07), Vector3(0.97, 0.38, 0.84))
+			shapes._box(surface, size, Vector3(0, 0.32, 0.44), Vector3(0.77, 0.24, 0.085))
+			shapes._box(surface, size, Vector3(0, 0.03, 0.22), Vector3(0.25, 0.16, 0.14))
+		"desktop_card_terminal":
+			shapes._box(surface, size, Vector3(0, -0.13, 0), Vector3(0.98, 0.61, 1))
+			shapes._append(surface, BoxMesh.new(), size, Vector3(0, 0.11, -0.13), Vector3(0.92, 0.48, 0.63), Basis(Vector3.RIGHT, 0.20))
+			shapes._box(surface, size, Vector3(0, 0.37, -0.24), Vector3(0.72, 0.08, 0.29))
+			for x in [-0.24, 0.0, 0.24]:
+				shapes._box(surface, size, Vector3(x, 0.195, 0.26), Vector3(0.18, 0.1, 0.22))
+		"memory_module":
+			shapes._box(surface, size, Vector3(0, 0.03, 0), Vector3(0.99, 0.80, 0.45))
+			for x in [-0.32, -0.11, 0.11, 0.32]:
+				shapes._box(surface, size, Vector3(x, 0.08, 0.29), Vector3(0.17, 0.45, 0.40))
+			shapes._box(surface, size, Vector3(-0.277, -0.40, 0), Vector3(0.44, 0.15, 0.39))
+			shapes._box(surface, size, Vector3(0.245, -0.40, 0), Vector3(0.49, 0.15, 0.39))
+		"dip_integrated_circuit":
+			shapes._box(surface, size, Vector3(0, 0.16, 0), Vector3(0.97, 0.60, 0.59))
+			for side in [-1, 1]:
+				for x in [-0.38, -0.19, 0, 0.19, 0.38]:
+					shapes._append(surface, BoxMesh.new(), size, Vector3(x, -0.08, side * 0.36), Vector3(0.043, 0.64, 0.22), Basis(Vector3.RIGHT, side * 0.22))
+		"desktop_power_adapter":
+			shapes._box(surface, size, Vector3(-0.16, -0.01, 0), Vector3(0.64, 0.93, 0.94))
+			for z in [-0.23, 0.23]:
+				shapes._cylinder(surface, size, Vector3(0.33, 0, z), Vector3(0.30, 0.17, 0.11), 6, true)
+			shapes._box(surface, size, Vector3(-0.46, 0.06, 0), Vector3(0.06, 0.40, 0.37))
+		"mini_satellite_dish":
+			shapes._box(surface, size, Vector3(0, -0.43, 0), Vector3(0.83, 0.12, 0.93))
+			shapes._cylinder(surface, size, Vector3(0, -0.18, -0.11), Vector3(0.15, 0.52, 0.15), 6)
+			var dish := CylinderMesh.new()
+			dish.height = 1.0
+			dish.top_radius = 0.50
+			dish.bottom_radius = 0.31
+			dish.radial_segments = 9
+			dish.rings = 0
+			shapes._append(surface, dish, size, Vector3(0, 0.12, -0.14), Vector3(1, 0.21, 0.8), Basis(Vector3.RIGHT, 0.93))
+			shapes._append(surface, BoxMesh.new(), size, Vector3(0, 0.12, 0.23), Vector3(0.063, 0.076, 0.44), Basis(Vector3.RIGHT, -0.36))
+			shapes._box(surface, size, Vector3(0, 0.23, 0.39), Vector3(0.18, 0.16, 0.18))
+		"telephone_splitter":
+			shapes._box(surface, size, Vector3(0, -0.02, -0.07), Vector3(0.96, 0.86, 0.84))
+			shapes._box(surface, size, Vector3(0, 0.07, 0.43), Vector3(0.057, 0.70, 0.13))
+			for x in [-0.26, 0.26]:
+				shapes._box(surface, size, Vector3(x, 0.34, 0.41), Vector3(0.35, 0.19, 0.17))
+			shapes._box(surface, size, Vector3(0, 0.10, -0.44), Vector3(0.33, 0.41, 0.11))
 		_:
 			return false
 	return true
