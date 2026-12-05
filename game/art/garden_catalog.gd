@@ -205,7 +205,7 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 					var angle := TAU * (scale_index + row * 0.5) / 6
 					var turn := Basis(Vector3.UP, -angle) * Basis(Vector3.BACK, 0.45)
 					var center := Vector3(cos(angle) * radius, -0.30 + row * 0.19, sin(angle) * radius)
-					_oval(surface, shapes, size, center, Vector3(0.28, 0.21, 0.27), turn)
+					_oval(surface, shapes, size, center, Vector3(0.28, 0.21, 0.27), turn, true)
 			_oval(surface, shapes, size, Vector3(0, 0.39, 0), Vector3(0.30, 0.20, 0.31))
 		"acorn":
 			_oval(surface, shapes, size, Vector3(0, -0.12, 0), Vector3(0.78, 0.75, 0.78))
@@ -352,7 +352,7 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 				var top := 0.43 - absf(x) * 0.34
 				_rod(surface, shapes, size, Vector3(x * 0.25, -0.45, 0), Vector3(x, top, x * 0.35), 0.021)
 				for n in range(3):
-					_oval(surface, shapes, size, Vector3(x + (n % 2 - 0.5) * 0.045, top - n * 0.054, x * 0.35), Vector3(0.12, 0.088, 0.16))
+					_oval(surface, shapes, size, Vector3(x + (n % 2 - 0.5) * 0.045, top - n * 0.054, x * 0.35), Vector3(0.12, 0.088, 0.16), Basis.IDENTITY, true)
 			shapes._cylinder(surface, size, Vector3(0, -0.27, 0), Vector3(0.33, 0.054, 0.28), 8)
 		"cattail_reeds":
 			for tip in [Vector3(-0.23, 0.34, 0), Vector3(0.20, 0.30, 0.15), Vector3(0.03, 0.39, -0.2)]:
@@ -364,10 +364,10 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			return false
 	return true
 
-static func _oval(surface: SurfaceTool, shapes: Script, size: Vector3, center: Vector3, scale: Vector3, rotation := Basis.IDENTITY) -> void:
+static func _oval(surface: SurfaceTool, shapes: Script, size: Vector3, center: Vector3, scale: Vector3, rotation := Basis.IDENTITY, small_detail := false) -> void:
 	var mesh := SphereMesh.new()
-	mesh.radial_segments = 7
-	mesh.rings = 2
+	mesh.radial_segments = 5 if small_detail else 7
+	mesh.rings = 1 if small_detail else 2
 	shapes._append(surface, mesh, size, center, scale, rotation)
 
 static func _rod(surface: SurfaceTool, shapes: Script, size: Vector3, start: Vector3, finish: Vector3, radius: float) -> void:
