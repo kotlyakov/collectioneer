@@ -31,6 +31,16 @@ const ITEMS := [
 	{"type": "document_wallet", "name": "Папка на резинке", "size_m": Vector3(0.218, 0.038, 0.154), "mass_kg": 0.091},
 	{"type": "rocker_blotter", "name": "Пресс-папье с промокашкой", "size_m": Vector3(0.114, 0.064, 0.056), "mass_kg": 0.13},
 	{"type": "desktop_file_sorter", "name": "Подставка для документов", "size_m": Vector3(0.166, 0.114, 0.111), "mass_kg": 0.20},
+	{"type": "school_abacus", "name": "Деревянные счёты", "size_m": Vector3(0.176, 0.145, 0.032), "mass_kg": 0.128},
+	{"type": "mini_school_globe", "name": "Настольный мини-глобус", "size_m": Vector3(0.104, 0.158, 0.106), "mass_kg": 0.107},
+	{"type": "mini_newton_cradle", "name": "Маятник Ньютона", "size_m": Vector3(0.133, 0.131, 0.086), "mass_kg": 0.135},
+	{"type": "classroom_hourglass", "name": "Школьные песочные часы", "size_m": Vector3(0.078, 0.122, 0.079), "mass_kg": 0.093},
+	{"type": "classroom_optical_prism", "name": "Оптическая учебная призма", "size_m": Vector3(0.082, 0.071, 0.059), "mass_kg": 0.112},
+	{"type": "test_tube_rack_model", "name": "Учебный штатив с пробирками", "size_m": Vector3(0.149, 0.124, 0.062), "mass_kg": 0.096},
+	{"type": "graduated_measuring_cylinder", "name": "Мензурка на подставке", "size_m": Vector3(0.059, 0.147, 0.057), "mass_kg": 0.07},
+	{"type": "two_pan_balance_model", "name": "Модель равноплечих весов", "size_m": Vector3(0.184, 0.135, 0.083), "mass_kg": 0.15},
+	{"type": "physics_tuning_fork", "name": "Камертон для опытов", "size_m": Vector3(0.067, 0.141, 0.028), "mass_kg": 0.044},
+	{"type": "classroom_horseshoe_magnet", "name": "Учебный подковообразный магнит", "size_m": Vector3(0.094, 0.105, 0.026), "mass_kg": 0.076},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -288,6 +298,90 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 				for side in [-1, 1]:
 					_beam(surface, size, shapes, Vector3(side * 0.44, -0.39, z), Vector3(side * 0.35, y, z - 0.08), 0.05)
 				shapes._box(surface, size, Vector3(0, y, z - 0.08), Vector3(0.71, 0.059, 0.06))
+		"school_abacus":
+			for side in [-1, 1]:
+				shapes._box(surface, size, Vector3(side * 0.44, 0, 0), Vector3(0.12, 1, 0.99))
+				shapes._box(surface, size, Vector3(0, side * 0.44, 0), Vector3(0.86, 0.12, 0.87))
+			for row in range(5):
+				var y := (row - 2) * 0.145
+				shapes._cylinder(surface, size, Vector3(0, y, 0), Vector3(0.84, 0.024, 0.19), 6, true)
+				for index in range(5):
+					var x := -0.29 + index * 0.113 + (row % 3) * 0.04
+					shapes._cylinder(surface, size, Vector3(x, y, 0), Vector3(0.079, 0.12, 0.63), 6, true)
+		"mini_school_globe":
+			var globe := SphereMesh.new()
+			globe.radial_segments = 12
+			globe.rings = 6
+			shapes._append(surface, globe, size, Vector3(0, 0.10, 0), Vector3(0.73, 0.59, 0.73))
+			shapes._cylinder(surface, size, Vector3(0, -0.43, 0), Vector3(0.83, 0.11, 0.77), 10)
+			shapes._cylinder(surface, size, Vector3(0, -0.31, 0), Vector3(0.19, 0.21, 0.16), 8)
+			var meridian := TorusMesh.new()
+			meridian.inner_radius = 0.44
+			meridian.outer_radius = 0.5
+			meridian.rings = 14
+			meridian.ring_segments = 4
+			shapes._append(surface, meridian, size, Vector3(0, 0.09, 0), Vector3(0.91, 0.14, 0.81), Basis(Vector3.BACK, -0.25) * Basis(Vector3.RIGHT, PI / 2))
+		"mini_newton_cradle":
+			shapes._box(surface, size, Vector3(0, -0.43, 0), Vector3(1, 0.12, 0.99))
+			for side in [-1, 1]:
+				shapes._box(surface, size, Vector3(0, 0.44, side * 0.34), Vector3(0.94, 0.075, 0.08))
+				for end in [-1, 1]:
+					shapes._box(surface, size, Vector3(end * 0.44, 0.02, side * 0.34), Vector3(0.06, 0.86, 0.075))
+			var ball := SphereMesh.new()
+			ball.radial_segments = 8
+			ball.rings = 4
+			for i in range(5):
+				var x := (i - 2) * 0.142
+				shapes._append(surface, ball, size, Vector3(x, -0.22, 0), Vector3(0.142, 0.15, 0.22))
+				for side in [-1, 1]:
+					_beam(surface, size, shapes, Vector3(x, 0.41, side * 0.34), Vector3(x, -0.16, 0), 0.014)
+		"classroom_hourglass":
+			for side in [-1, 1]:
+				shapes._cylinder(surface, size, Vector3(0, side * 0.45, 0), Vector3(0.98, 0.095, 0.98), 10)
+				shapes._cone(surface, size, Vector3(0, side * 0.21, 0), Vector3(0.70, 0.42, 0.70), false, side > 0)
+			for index in range(3):
+				var angle := TAU * index / 3.0
+				shapes._cylinder(surface, size, Vector3(cos(angle) * 0.4, 0, sin(angle) * 0.4), Vector3(0.085, 0.9, 0.085), 6)
+		"classroom_optical_prism":
+			var prism := PrismMesh.new()
+			shapes._append(surface, prism, size, Vector3(0, 0.02, 0), Vector3(0.95, 0.86, 0.95))
+			shapes._box(surface, size, Vector3(0, -0.44, -0.04), Vector3(0.81, 0.1, 0.82))
+		"test_tube_rack_model":
+			shapes._box(surface, size, Vector3(0, -0.43, 0), Vector3(0.98, 0.13, 0.99))
+			for side in [-1, 1]:
+				shapes._box(surface, size, Vector3(side * 0.44, -0.19, 0), Vector3(0.1, 0.46, 0.87))
+				shapes._box(surface, size, Vector3(0, 0.04, side * 0.38), Vector3(0.99, 0.08, 0.13))
+			for x in [-0.28, 0, 0.28]:
+				shapes._cylinder(surface, size, Vector3(x, 0.025 + x * 0.22, 0), Vector3(0.15, 0.72, 0.46), 8)
+				shapes._cylinder(surface, size, Vector3(x, 0.39 + x * 0.22, 0), Vector3(0.18, 0.055, 0.51), 8)
+		"graduated_measuring_cylinder":
+			shapes._cylinder(surface, size, Vector3(0, -0.44, 0), Vector3(0.98, 0.1, 0.98), 6)
+			shapes._cylinder(surface, size, Vector3(0, 0.02, 0), Vector3(0.62, 0.84, 0.62), 12)
+			shapes._cylinder(surface, size, Vector3(0, 0.43, 0), Vector3(0.68, 0.07, 0.68), 12)
+			shapes._box(surface, size, Vector3(0.31, 0.425, 0), Vector3(0.18, 0.065, 0.2))
+			for index in range(6):
+				shapes._box(surface, size, Vector3(0, -0.26 + index * 0.111, 0.30), Vector3(0.20 + (index % 2) * 0.13, 0.017, 0.06))
+		"two_pan_balance_model":
+			shapes._box(surface, size, Vector3(0, -0.44, 0), Vector3(0.57, 0.11, 1))
+			shapes._cylinder(surface, size, Vector3(0, -0.035, 0), Vector3(0.1, 0.73, 0.23), 8)
+			shapes._box(surface, size, Vector3(0, 0.34, 0), Vector3(0.75, 0.075, 0.12))
+			for side in [-1, 1]:
+				shapes._cylinder(surface, size, Vector3(side * 0.31, -0.16, 0), Vector3(0.36, 0.09, 0.81), 10)
+				for z in [-0.29, 0.29]:
+					_beam(surface, size, shapes, Vector3(side * 0.31, 0.34, 0), Vector3(side * 0.31, -0.11, z), 0.022)
+		"physics_tuning_fork":
+			shapes._cylinder(surface, size, Vector3(0, -0.34, 0), Vector3(0.17, 0.3, 0.76), 8)
+			shapes._box(surface, size, Vector3(0, -0.16, 0), Vector3(0.40, 0.16, 0.67))
+			for side in [-1, 1]:
+				_beam(surface, size, shapes, Vector3(side * 0.15, -0.17, 0), Vector3(side * 0.35, 0.01, 0), 0.17)
+				shapes._box(surface, size, Vector3(side * 0.35, 0.22, 0), Vector3(0.16, 0.52, 0.68))
+		"classroom_horseshoe_magnet":
+			var curve := [Vector3(-0.4, 0.09, 0), Vector3(-0.31, -0.26, 0), Vector3(-0.17, -0.38, 0), Vector3(0.17, -0.38, 0), Vector3(0.31, -0.26, 0), Vector3(0.4, 0.09, 0)]
+			for index in range(1, curve.size()):
+				_beam(surface, size, shapes, curve[index - 1], curve[index], 0.16)
+			for side in [-1, 1]:
+				shapes._box(surface, size, Vector3(side * 0.4, 0.24, 0), Vector3(0.16, 0.42, 0.16))
+				shapes._box(surface, size, Vector3(side * 0.4, 0.42, 0), Vector3(0.19, 0.13, 0.24))
 		_:
 			return false
 	return true
