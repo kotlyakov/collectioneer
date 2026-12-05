@@ -122,3 +122,5 @@ PASS — игровой тест проверяет геометрию, имен
 PASS — [прогон 27](https://github.com/kotlyakov/collectioneer/actions/runs/47381856232), сборка 2c850ea. Android-эмулятор установил APK, открыл комнату, принял захват, переключился на ящик 2 и восстановил его после force-stop. Кадр подтверждает новые модели и миниатюры. Нагрузочный замер эмулятора не используется для допуска Pixel 5a.
 
 P03 — локально PASS: packing_warehouse_test, profile_drag, session_checkpoint_test, full_session_test. Пик активных тел 48. Ускорение FPS на устройстве этим прогоном не подтверждено.
+
+PASS — [прогон 28](https://github.com/kotlyakov/collectioneer/actions/runs/47489246120), 7f3b7b9. Сборка и автотесты, захват и свайп в Android-эмуляторе, восстановление после остановки. Замер на Pixel 5a открыт.
