@@ -246,4 +246,6 @@ PASS — [прогон 45](https://github.com/kotlyakov/collectioneer/actions/ru
 
 ## T08 · отказ неподходящей сдачи на Android
 
-PASS — весь headless-набор из `.github/workflows/android.yml`, `bash -n ci/android-smoke.sh` и `android_drop_fixture.gd`. Сценарий находит фен для первого заказа и доступную модель амфитеатра, которая в первом заказе отсутствует. Прогон жестов на Android ожидается.
+PASS — весь headless-набор из `.github/workflows/android.yml`, `bash -n ci/android-smoke.sh` и `android_drop_fixture.gd`. Сценарий находит фен для первого заказа и доступную модель амфитеатра, которая в первом заказе отсутствует.
+
+PASS — [прогон 46](https://github.com/kotlyakov/collectioneer/actions/runs/47553611267), коммит f9637e4. На эмуляторе API 35 фен принят жестом в ящик 1, амфитеатр отклонён, повторной приёмки не было. После возврата из лаборатории и после force-stop восстановилась одна сдача.
