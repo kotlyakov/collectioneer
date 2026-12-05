@@ -3,14 +3,20 @@ set -euo pipefail
 
 apk=build/collectioneer-debug.apk
 package="com.shippingbox.preview.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
-trap 'adb logcat -d > build/android-logcat.txt' EXIT
+capture_log() {
+  adb logcat -d > build/android-logcat.txt
+  if [[ -f build/android-before-restart.log ]]; then
+    cat build/android-logcat.txt >> build/android-before-restart.log
+    mv build/android-before-restart.log build/android-logcat.txt
+  fi
+}
+trap capture_log EXIT
 
 wait_for_log() {
   local marker=$1
-  local expected=${2:-1}
   for ((attempt=0; attempt<30; attempt++)); do
     adb logcat -d > build/android-logcat.txt
-    if [[ $(grep -Fc "$marker" build/android-logcat.txt) -ge "$expected" ]]; then
+    if grep -Fq "$marker" build/android-logcat.txt; then
       grep -F "$marker" build/android-logcat.txt
       return 0
     fi
@@ -44,7 +50,9 @@ wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"
 adb shell input swipe "$wrong_x" "$wrong_y" "$drop_x" "$drop_y" 1000
 wait_for_log "COLLECTIONEER_ITEM_REJECTED 1 $wrong_type"
 adb shell input swipe 500 450 390 450 600
-wait_for_log "COLLECTIONEER_CAROUSEL_CHANGED"
+wait_for_log 'COLLECTIONEER_CAROUSEL_CHANGED '
+selected_order=$(awk '/COLLECTIONEER_CAROUSEL_CHANGED / { selected = $NF } END { print selected }' build/android-logcat.txt)
+[[ "$selected_order" =~ ^[0-9]+$ && "$selected_order" -gt 1 && "$selected_order" -le 100 ]]
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi
@@ -70,11 +78,21 @@ grep -E 'COLLECTIONEER_(GAMEPLAY|PHYSICS)_RESULT ' build/android-logcat.txt > bu
 adb shell input tap 40 40
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 adb shell am force-stop "$package"
-adb shell am start -W -n "$launcher"
-wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1' 2
-adb logcat -d > build/android-logcat.txt
 [[ $(grep -Fc 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt) -eq 1 ]]
-if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
+# Only the restarted process can satisfy the assertions below.
+cp build/android-logcat.txt build/android-before-restart.log
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+restored_order=$(awk '/COLLECTIONEER_CAROUSEL_CHANGED / { selected = $NF } END { print selected }' build/android-logcat.txt)
+if [[ "$restored_order" != "$selected_order" ]]; then
+  printf 'Expected active order %s after restart, got %s\n' "$selected_order" "${restored_order:-missing}" >&2
+  exit 1
+fi
+if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
+  exit 1
+fi
+if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-before-restart.log build/android-logcat.txt; then
   exit 1
 fi
 if cmp -s build/android-physics.png build/android-packing.png; then
