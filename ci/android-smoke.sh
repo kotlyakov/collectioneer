@@ -46,8 +46,15 @@ if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' bu
   exit 1
 fi
 adb shell input tap 60 40
-wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT'
+wait_for_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=100'
+sleep 2
 adb exec-out screencap -p > build/android-gameplay-measure.png
+wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
+adb shell input tap 800 40
+wait_for_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=75'
+sleep 2
+adb exec-out screencap -p > build/android-gameplay-measure-75.png
+wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=75'
 adb shell input tap 190 40
 wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
 sleep 2

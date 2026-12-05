@@ -106,6 +106,7 @@ jobs:
             build/android-logcat.txt
             build/android-frame-times.txt
             build/android-gameplay-measure.png
+            build/android-gameplay-measure-75.png
             build/android-physics.png
             build/android-packing.png
           if-no-files-found: ignore

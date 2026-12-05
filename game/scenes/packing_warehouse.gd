@@ -25,6 +25,7 @@ var _quiet_origin: Dictionary[int, Vector3] = {}
 var _frame_samples: Array[float] = []
 var _measure_start := 0
 var _previous_frame := 0
+var _previous_render_scale := 1.0
 var _stats: Label
 var _dock: CanvasLayer
 var _item_render: Node3D
@@ -211,27 +212,35 @@ func _physics_process(delta: float) -> void:
 	for body: RigidBody3D in _moving.values():
 		_stabilize_floor_contact(body)
 
-func measure_gameplay() -> void:
+func measure_gameplay(scale_3d := 1.0) -> void:
+	if is_processing():
+		return
+	_previous_render_scale = get_viewport().scaling_3d_scale
+	get_viewport().scaling_3d_scale = scale_3d
 	_frame_samples.clear()
-	_measure_start = Time.get_ticks_usec()
+	_measure_start = Time.get_ticks_usec() + 1_000_000
 	_previous_frame = _measure_start
-	_stats.text = "Замер игровой комнаты…"
+	_stats.text = "Замер игровой комнаты · 3D %d%%" % roundi(scale_3d * 100)
 	set_process(true)
-	print("COLLECTIONEER_GAMEPLAY_MEASURE")
+	print("COLLECTIONEER_GAMEPLAY_MEASURE scale=", roundi(scale_3d * 100))
 
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
+	if now < _measure_start:
+		return
 	_frame_samples.append((now - _previous_frame) / 1000.0)
 	_previous_frame = now
 	if now - _measure_start < 10_000_000:
 		return
 	set_process(false)
+	var percent := roundi(get_viewport().scaling_3d_scale * 100)
+	get_viewport().scaling_3d_scale = _previous_render_scale
 	_frame_samples.sort()
 	var count := _frame_samples.size()
 	_stats.text = "p95 %.1f мс  ·  p99 %.1f мс  ·  %d кадров" % [
 		_frame_samples[ceili(count * 0.95) - 1], _frame_samples[ceili(count * 0.99) - 1], count
 	]
-	print("COLLECTIONEER_GAMEPLAY_RESULT ", _stats.text)
+	print("COLLECTIONEER_GAMEPLAY_RESULT scale=", percent, " ", _stats.text)
 
 func _stabilize_floor_contact(body: RigidBody3D) -> void:
 	if has_meta("bake_heap") or not is_instance_valid(body) or body.is_queued_for_deletion():
@@ -405,6 +414,8 @@ func _notification(what: int) -> void:
 		save_checkpoint()
 
 func _exit_tree() -> void:
+	if is_processing():
+		get_viewport().scaling_3d_scale = _previous_render_scale
 	save_checkpoint()
 
 func save_checkpoint() -> Error:

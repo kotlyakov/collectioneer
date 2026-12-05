@@ -164,6 +164,12 @@ func _ready() -> void:
 		measure.custom_minimum_size.y = 48
 		measure.pressed.connect(func(): get_parent().measure_gameplay())
 		add_child(measure)
+		var reduced := Button.new()
+		reduced.text = "Замер 3D · 75%"
+		reduced.position = Vector2(740, 16)
+		reduced.custom_minimum_size.y = 48
+		reduced.pressed.connect(func(): get_parent().measure_gameplay(0.75))
+		add_child(reduced)
 		var lab := Button.new()
 		lab.text = "Физика · 1000"
 		lab.position = Vector2(146, 16)
