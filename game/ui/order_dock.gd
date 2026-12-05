@@ -206,6 +206,7 @@ func _ready() -> void:
 	_manifest_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	summary.add_child(_manifest_scroll)
 	_manifest = VBoxContainer.new()
+	_manifest.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_manifest_scroll.add_child(_manifest)
 
 	_queue = ScrollContainer.new()
@@ -471,6 +472,8 @@ func refresh_manifest() -> void:
 		else:
 			row.add_child(_swatch(item_index))
 		var label := Label.new()
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if fulfillment == null:
 			label.text = "%s × %d" % [item.name, count]
 		else:

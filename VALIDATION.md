@@ -124,3 +124,9 @@ PASS — [прогон 27](https://github.com/kotlyakov/collectioneer/actions/ru
 P03 — локально PASS: packing_warehouse_test, profile_drag, session_checkpoint_test, full_session_test. Пик активных тел 48. Ускорение FPS на устройстве этим прогоном не подтверждено.
 
 PASS — [прогон 28](https://github.com/kotlyakov/collectioneer/actions/runs/47489246120), 7f3b7b9. Сборка и автотесты, захват и свайп в Android-эмуляторе, восстановление после остановки. Замер на Pixel 5a открыт.
+
+## T10/P05 · 300 типов
+
+PASS — Godot 4.7.2 headless. Автотесты из Android CI проверили 300 уникальных типов, имён и нормализованных мешей, габариты, 100 укладок, захват и сдачу через касание, 100 заказов в игровой комнате, атомарное сохранение и восстановление. У каждого заказа после переключения проверена позиция активного ящика на экране. Базовая куча обновлена командой `godot --headless --path game --fixed-fps 60 --script res://tests/bake_pile.gd`.
+
+PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/profile_drag.gd`. Детальная геометрия используется в списке и при переносе. Для сложных мешей в комнате применяется упрощённый вариант той же модели. Лимит 120 000 треугольников и пик 48 активных тел выдержаны. Замер кадров Pixel 5a остаётся открытым.

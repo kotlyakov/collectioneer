@@ -1,6 +1,6 @@
 extends RefCounted
 
-const VERSION := 3
+const VERSION := 4
 const MAX_BYTES := 160_000
 
 static func write(path: String, data: Dictionary) -> Error:

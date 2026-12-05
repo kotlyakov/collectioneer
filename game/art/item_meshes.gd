@@ -1,8 +1,6 @@
 extends RefCounted
 
-const Accessories = preload("res://art/accessories_catalog.gd")
-const Household = preload("res://art/household_catalog.gd")
-const Toys = preload("res://art/toy_catalog.gd")
+const Session = preload("res://session/order_session.gd")
 
 # Primitive parts use normalized dimensions, scaled to the catalog envelope.
 static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
@@ -140,13 +138,40 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 			_cylinder(surface, size, Vector3(0, 0.01, 0), Vector3(0.69, 0.79, 0.67), 10)
 		_:
 			var shapes := load("res://art/item_meshes.gd") as Script
-			if not Accessories.append(surface, type, size, shapes) and not Household.append(surface, type, size, shapes) and not Toys.append(surface, type, size, shapes):
+			var found := false
+			for catalog: Script in Session.MODEL_CATALOGS:
+				if catalog.append(surface, type, size, shapes):
+					found = true
+					break
+			if not found:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	surface.set_material(material)
 	return surface.commit()
+
+# Keep the detailed mesh for the manifest and held-object preview. An
+# item in the room occupies fewer pixels and can use the first simplified mesh.
+static func make_room_mesh(detail: ArrayMesh) -> ArrayMesh:
+	const DETAIL_TRIANGLE_THRESHOLD := 200
+	var arrays := detail.surface_get_arrays(0)
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	if indices.size() <= DETAIL_TRIANGLE_THRESHOLD * 3:
+		return detail
+
+	var importer := ImporterMesh.new()
+	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	importer.generate_lods(60.0, 25.0, [])
+	if importer.get_surface_lod_count(0) == 0:
+		return detail
+
+	var simplified := importer.get_surface_arrays(0)
+	simplified[Mesh.ARRAY_INDEX] = importer.get_surface_lod_indices(0, 0)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, simplified)
+	mesh.surface_set_material(0, detail.surface_get_material(0))
+	return mesh
 
 static func _box(surface: SurfaceTool, envelope: Vector3, center: Vector3, scale: Vector3, yaw := 0.0) -> void:
 	_append(surface, BoxMesh.new(), envelope, center, scale, Basis(Vector3.UP, yaw))

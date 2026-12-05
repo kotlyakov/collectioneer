@@ -17,6 +17,9 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var order: Dictionary = game._session.orders[0]
+	if not require(game.Session.CATALOG.size() >= 300, "The playable catalog must include all 300 modeled types"):
+		return
+	var types := {}
 	var names := {}
 	var silhouettes := {}
 	for entry: Dictionary in game.Session.CATALOG:
@@ -24,11 +27,20 @@ func _run() -> void:
 		var envelope := AABB(-entry.size_m * 0.5, entry.size_m).grow(0.001)
 		if not require(envelope.encloses(mesh.get_aabb()), "Model must fit catalog dimensions: " + entry.type):
 			return
-		var outline := hash(mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
-		if not require(not names.has(entry.name) and not silhouettes.has(outline), "Catalog entries need distinct names and geometry"):
+		var bounds := mesh.get_aabb()
+		if not require(bounds.has_volume(), "Empty geometry: " + entry.type):
 			return
+		var normalized := PackedVector3Array()
+		for vertex: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			normalized.append(((vertex - bounds.position) / bounds.size).snapped(Vector3.ONE * 0.0001))
+		var outline := hash(normalized)
+		if not require(not types.has(entry.type) and not names.has(entry.name), "Duplicate catalog identity: " + entry.type):
+			return
+		if not require(not silhouettes.has(outline), "Identical normalized geometry: %s and %s" % [entry.type, silhouettes.get(outline)]):
+			return
+		types[entry.type] = true
 		names[entry.name] = true
-		silhouettes[outline] = true
+		silhouettes[outline] = entry.type
 	var wanted: RigidBody3D
 	var wanted_type := ""
 	var bad: RigidBody3D
@@ -104,7 +116,6 @@ func _run() -> void:
 	var release := InputEventScreenTouch.new()
 	release.position = drop
 	root.push_input(release)
-	game.item_released.emit(wanted, drop)
 	if not require(wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial - 1 and game._packed[1].size() == 1 and game._packed[1][0].type == wanted_type, "Valid item must be placed in one slot exactly once"):
 		return
 	var slot: AABB = game._packed[1][0].slot

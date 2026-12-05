@@ -29,7 +29,8 @@ func _run() -> void:
 		if not require(dock.selected_order == order_id and dock._buttons.has(order_id), "Expected next open order %d" % order_id):
 			return
 		var point: Vector2 = dock._buttons[order_id].get_global_rect().get_center()
-		if not require(dock.accepts_drop(point), "Centered card must accept drops for order %d" % order_id):
+		var center := root.get_visible_rect().get_center().x
+		if not require(absf(point.x - center) <= 2 and dock.accepts_drop(point), "Centered card must accept drops for order %d" % order_id):
 			return
 		for id: int in orders[order_id]:
 			room.item_released.emit(initial[id], point)

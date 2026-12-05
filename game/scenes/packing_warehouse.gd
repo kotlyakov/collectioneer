@@ -62,7 +62,7 @@ func _ready() -> void:
 		_catalog[entry.type] = entry
 		var collision := BoxShape3D.new()
 		collision.size = Vector3(entry.size_m.x, maxf(entry.size_m.y, 0.008), entry.size_m.z)
-		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, Dock.item_color(index)), collision]
+		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, entry.get("color", Dock.item_color(index))), collision]
 	_room = Room.new()
 	add_child(_room)
 	_build_orders()
@@ -126,7 +126,7 @@ func _spawn_heap() -> void:
 	for type: String in counts:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = _geometry[type][0]
+		batch.mesh = ItemMeshes.make_room_mesh(_geometry[type][0])
 		batch.instance_count = counts[type]
 		var visual := MultiMeshInstance3D.new()
 		visual.multimesh = batch
