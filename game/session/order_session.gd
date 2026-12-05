@@ -24,6 +24,7 @@ const Astronomy = preload("res://art/astronomy_catalog.gd")
 const Picnic = preload("res://art/picnic_catalog.gd")
 const Travel = preload("res://art/travel_catalog.gd")
 const Aquarium = preload("res://art/aquarium_catalog.gd")
+const PetCare = preload("res://art/pet_care_catalog.gd")
 const BASE_CATALOG := [
 	{"type": "bolt", "name": "Болт", "size_m": Vector3(0.06, 0.02, 0.02), "mass_kg": 0.03},
 	{"type": "driver", "name": "Отвёртка", "size_m": Vector3(0.23, 0.04, 0.04), "mass_kg": 0.18},
@@ -62,10 +63,10 @@ const BASE_CATALOG := [
 const CATALOG := (BASE_CATALOG + Accessories.ITEMS + Household.ITEMS + Toys.ITEMS
 	+ Kitchen.ITEMS + Stationery.ITEMS + Music.ITEMS + Garden.ITEMS
 	+ Food.ITEMS + Sports.ITEMS + Wardrobe.ITEMS + Vehicle.ITEMS + Workshop.ITEMS
-	+ Electronics.ITEMS + Architecture.ITEMS + Animal.ITEMS + Cleaning.ITEMS + Field.ITEMS + Craft.ITEMS + Astronomy.ITEMS + Picnic.ITEMS + Travel.ITEMS + Aquarium.ITEMS)
+	+ Electronics.ITEMS + Architecture.ITEMS + Animal.ITEMS + Cleaning.ITEMS + Field.ITEMS + Craft.ITEMS + Astronomy.ITEMS + Picnic.ITEMS + Travel.ITEMS + Aquarium.ITEMS + PetCare.ITEMS)
 
 const MODEL_CATALOGS := [Accessories, Household, Toys, Kitchen, Stationery, Music, Garden, Food, Sports, Wardrobe,
-	Vehicle, Workshop, Electronics, Architecture, Animal, Cleaning, Field, Craft, Astronomy, Picnic, Travel, Aquarium]
+	Vehicle, Workshop, Electronics, Architecture, Animal, Cleaning, Field, Craft, Astronomy, Picnic, Travel, Aquarium, PetCare]
 
 static func generate(seed_value: int, catalog: Array = CATALOG) -> Dictionary:
 	var random := RandomNumberGenerator.new()
