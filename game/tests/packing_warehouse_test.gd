@@ -82,6 +82,7 @@ func _run() -> void:
 		await physics_frame
 	var neighbor := bad
 	neighbor.position = wanted.position + Vector3(0.45, 0, 0)
+	game._index_resting(neighbor)
 	var point := camera.unproject_position(wanted.position)
 	var press := InputEventScreenTouch.new()
 	press.position = point

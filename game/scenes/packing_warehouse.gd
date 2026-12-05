@@ -28,6 +28,7 @@ var _stats: Label
 var _dock: CanvasLayer
 var _batches: Dictionary[String, MultiMesh] = {}
 var _heap_bodies: Array[RigidBody3D] = []
+var _rest_cells: Dictionary[Vector3i, Dictionary] = {}
 var _moving: Dictionary[int, RigidBody3D] = {}
 var _last_wake_point := Vector3.INF
 var save_path := "user://room-checkpoint.dat"
@@ -163,6 +164,8 @@ func _spawn_heap() -> void:
 		body.add_child(collision)
 		add_child(body)
 		_heap_bodies.append(body)
+		if body.freeze:
+			_index_resting(body)
 		body.sleeping_state_changed.connect(_sync_sleep_state.bind(body))
 		if not body.freeze and not body.sleeping and not settling:
 			_moving[body.get_instance_id()] = body
@@ -264,6 +267,7 @@ func _stabilize_floor_contact(body: RigidBody3D) -> void:
 		body.linear_velocity = Vector3.ZERO
 		body.angular_velocity = Vector3.ZERO
 		body.position.y = vertical_extent + 0.002
+		_index_resting(body)
 		_sync_render(body)
 		_quiet_ticks.erase(id)
 		_quiet_origin.erase(id)
@@ -281,9 +285,31 @@ func _wake_item(body: RigidBody3D) -> void:
 		print("COLLECTIONEER_ITEM_GRABBED")
 
 func _activate(body: RigidBody3D) -> void:
+	_unindex_resting(body)
 	body.freeze = false
 	body.sleeping = false
 	_moving[body.get_instance_id()] = body
+
+func _rest_cell(point: Vector3) -> Vector3i:
+	return Vector3i(floori(point.x / 0.8), floori(point.y / 0.8), floori(point.z / 0.8))
+
+func _index_resting(body: RigidBody3D) -> void:
+	_unindex_resting(body)
+	var cell := _rest_cell(body.position)
+	if not _rest_cells.has(cell):
+		_rest_cells[cell] = {}
+	_rest_cells[cell][body.get_instance_id()] = body
+	body.set_meta("rest_cell", cell)
+
+func _unindex_resting(body: RigidBody3D) -> void:
+	if not body.has_meta("rest_cell"):
+		return
+	var cell: Vector3i = body.get_meta("rest_cell")
+	var bucket := _rest_cells[cell]
+	bucket.erase(body.get_instance_id())
+	if bucket.is_empty():
+		_rest_cells.erase(cell)
+	body.remove_meta("rest_cell")
 
 func _wake_near(body: RigidBody3D) -> void:
 	_last_wake_point = body.position
@@ -291,9 +317,16 @@ func _wake_near(body: RigidBody3D) -> void:
 	if available <= 0:
 		return
 	var nearby: Array[RigidBody3D] = []
-	for neighbor: RigidBody3D in _heap_bodies:
-		if neighbor.freeze and not neighbor.is_queued_for_deletion() and neighbor.position.distance_squared_to(_last_wake_point) <= 0.64:
-			nearby.append(neighbor)
+	var center := _rest_cell(_last_wake_point)
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			for z in range(-1, 2):
+				var cell := center + Vector3i(x, y, z)
+				if not _rest_cells.has(cell):
+					continue
+				for neighbor: RigidBody3D in _rest_cells[cell].values():
+					if neighbor.freeze and not neighbor.is_queued_for_deletion() and neighbor.position.distance_squared_to(_last_wake_point) <= 0.64:
+						nearby.append(neighbor)
 	nearby.sort_custom(func(a: RigidBody3D, b: RigidBody3D):
 		return a.position.distance_squared_to(_last_wake_point) < b.position.distance_squared_to(_last_wake_point)
 	)
@@ -303,6 +336,7 @@ func _wake_near(body: RigidBody3D) -> void:
 func _freeze_settled(body: RigidBody3D) -> void:
 	if is_instance_valid(body) and not body.is_queued_for_deletion() and body.sleeping and body != _grabbed:
 		body.freeze = true
+		_index_resting(body)
 
 func _sync_sleep_state(body: RigidBody3D) -> void:
 	if body.is_queued_for_deletion():
@@ -354,6 +388,7 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 		_moving.erase(body.get_instance_id())
 		_quiet_ticks.erase(body.get_instance_id())
 		_quiet_origin.erase(body.get_instance_id())
+		_unindex_resting(body)
 		_heap_bodies.erase(body)
 		_batches[type].set_instance_transform(body.get_meta("render_slot"), Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 		body.queue_free()
@@ -433,6 +468,7 @@ func _restore_checkpoint() -> void:
 	for id: int in poses:
 		var body := bodies[id]
 		body.transform = poses[id]
+		_index_resting(body)
 		_sync_render(body)
 	_dock.restore_selection(selected)
 	print("COLLECTIONEER_PROGRESS_RESTORED ", deliveries.size())
