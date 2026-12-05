@@ -29,6 +29,16 @@ const ITEMS := [
 	{"type": "insect_hotel", "name": "Домик для насекомых", "size_m": Vector3(0.13, 0.155, 0.069), "mass_kg": 0.23},
 	{"type": "rain_gauge", "name": "Дождемер", "size_m": Vector3(0.065, 0.22, 0.067), "mass_kg": 0.061},
 	{"type": "mini_sundial", "name": "Миниатюра солнечных часов", "size_m": Vector3(0.12, 0.055, 0.12), "mass_kg": 0.14},
+	{"type": "mini_wheelbarrow", "name": "Игрушечная садовая тачка", "size_m": Vector3(0.225, 0.091, 0.107), "mass_kg": 0.1},
+	{"type": "oscillating_sprinkler", "name": "Качающийся разбрызгиватель", "size_m": Vector3(0.195, 0.061, 0.087), "mass_kg": 0.14},
+	{"type": "hanging_bird_feeder", "name": "Подвесная кормушка для птиц", "size_m": Vector3(0.116, 0.166, 0.105), "mass_kg": 0.13},
+	{"type": "garden_scarecrow", "name": "Фигурка огородного пугала", "size_m": Vector3(0.155, 0.217, 0.059), "mass_kg": 0.067},
+	{"type": "soil_sieve", "name": "Сито для грунта", "size_m": Vector3(0.169, 0.059, 0.162), "mass_kg": 0.086},
+	{"type": "draw_garden_hoe", "name": "Садовая тяпка", "size_m": Vector3(0.245, 0.077, 0.081), "mass_kg": 0.13},
+	{"type": "vented_plant_cloche", "name": "Колпак для рассады с ручкой", "size_m": Vector3(0.112, 0.128, 0.107), "mass_kg": 0.069},
+	{"type": "potted_bamboo", "name": "Бамбук в кашпо", "size_m": Vector3(0.124, 0.233, 0.104), "mass_kg": 0.18},
+	{"type": "lavender_bundle", "name": "Пучок лаванды", "size_m": Vector3(0.097, 0.186, 0.064), "mass_kg": 0.036},
+	{"type": "cattail_reeds", "name": "Связка рогоза", "size_m": Vector3(0.109, 0.225, 0.062), "mass_kg": 0.051},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -270,6 +280,87 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 				var angle := PI * index / 6
 				var center := Vector3(0.40 * cos(angle), -0.025, -0.40 * sin(angle))
 				shapes._box(surface, size, center, Vector3(0.075, 0.055, 0.026), angle)
+		"mini_wheelbarrow":
+			shapes._box(surface, size, Vector3(-0.09, 0.02, 0), Vector3(0.52, 0.08, 0.69))
+			for z in [-0.38, 0.38]:
+				shapes._append(surface, BoxMesh.new(), size, Vector3(-0.09, 0.19, z), Vector3(0.55, 0.33, 0.14), Basis(Vector3.RIGHT, signf(z) * 0.3))
+				_rod(surface, shapes, size, Vector3(-0.28, -0.07, z * 0.75), Vector3(0.47, 0.05, z), 0.032)
+				_rod(surface, shapes, size, Vector3(0.19, -0.02, z * 0.8), Vector3(0.12, -0.36, z), 0.032)
+			for x in [-0.36, 0.17]:
+				shapes._box(surface, size, Vector3(x, 0.19, 0), Vector3(0.08, 0.31, 0.77))
+			shapes._cylinder(surface, size, Vector3(-0.35, -0.24, 0), Vector3(0.25, 0.48, 0.19), 12, false, true)
+		"oscillating_sprinkler":
+			for z in [-0.37, 0.37]:
+				shapes._box(surface, size, Vector3(0, -0.41, z), Vector3(0.97, 0.15, 0.2))
+			shapes._box(surface, size, Vector3(-0.37, -0.10, 0), Vector3(0.22, 0.62, 0.74))
+			shapes._box(surface, size, Vector3(0.38, -0.12, 0), Vector3(0.16, 0.58, 0.72))
+			shapes._cylinder(surface, size, Vector3(0, 0.17, 0), Vector3(0.73, 0.17, 0.18), 8, true)
+			for i in range(7):
+				shapes._cylinder(surface, size, Vector3((i - 3) * 0.092, 0.30, 0), Vector3(0.032, 0.19, 0.075), 6)
+		"hanging_bird_feeder":
+			shapes._box(surface, size, Vector3(0, -0.39, 0), Vector3(0.95, 0.10, 0.95))
+			for x in [-0.35, 0.35]:
+				for z in [-0.32, 0.32]:
+					shapes._box(surface, size, Vector3(x, -0.09, z), Vector3(0.075, 0.58, 0.085))
+			_roof(surface, shapes, size, 0.47, 0.47, 0.17)
+			_rod(surface, shapes, size, Vector3(-0.10, 0.42, 0), Vector3(0.10, 0.42, 0), 0.024)
+		"garden_scarecrow":
+			_rod(surface, shapes, size, Vector3(0, -0.48, 0), Vector3(0, 0.25, 0), 0.043)
+			_rod(surface, shapes, size, Vector3(-0.46, 0.14, 0), Vector3(0.45, 0.12, 0), 0.06)
+			shapes._box(surface, size, Vector3(0, -0.04, 0), Vector3(0.42, 0.32, 0.75))
+			_oval(surface, shapes, size, Vector3(0, 0.29, 0), Vector3(0.34, 0.23, 0.68))
+			shapes._cylinder(surface, size, Vector3(0, 0.38, 0), Vector3(0.57, 0.047, 0.92), 8)
+			shapes._cone(surface, size, Vector3(0, 0.43, 0), Vector3(0.38, 0.13, 0.67))
+		"soil_sieve":
+			var rim := TorusMesh.new()
+			rim.inner_radius = 0.424
+			rim.outer_radius = 0.5
+			rim.rings = 14
+			rim.ring_segments = 5
+			shapes._append(surface, rim, size, Vector3(0, -0.12, 0), Vector3(1, 0.88, 1))
+			for i in range(-3, 4):
+				var offset := i * 0.105
+				var span := 2.0 * sqrt(0.45 * 0.45 - offset * offset)
+				shapes._box(surface, size, Vector3(offset, -0.15, 0), Vector3(0.019, 0.09, span))
+				shapes._box(surface, size, Vector3(0, -0.15, offset), Vector3(span, 0.09, 0.019))
+			for x in [-0.41, 0.41]:
+				shapes._box(surface, size, Vector3(x, 0.17, 0), Vector3(0.17, 0.24, 0.33))
+		"draw_garden_hoe":
+			shapes._cylinder(surface, size, Vector3(-0.12, 0.27, 0), Vector3(0.73, 0.22, 0.26), 8, true)
+			_rod(surface, shapes, size, Vector3(0.23, 0.26, 0), Vector3(0.39, -0.19, 0), 0.055)
+			shapes._append(surface, BoxMesh.new(), size, Vector3(0.365, -0.23, 0), Vector3(0.095, 0.52, 0.99), Basis(Vector3.BACK, -0.18))
+		"vented_plant_cloche":
+			var dome := SphereMesh.new()
+			dome.is_hemisphere = true
+			dome.radial_segments = 10
+			dome.rings = 4
+			shapes._append(surface, dome, size, Vector3(0, -0.39, 0), Vector3(0.95, 0.74, 0.93))
+			shapes._cylinder(surface, size, Vector3(0, -0.41, 0), Vector3(1, 0.10, 0.97), 12)
+			shapes._cylinder(surface, size, Vector3(0, 0.34, 0), Vector3(0.38, 0.07, 0.39), 8)
+			shapes._box(surface, size, Vector3(0, 0.43, 0), Vector3(0.32, 0.13, 0.09))
+		"potted_bamboo":
+			_bowl(surface, shapes, size, Vector3(0, -0.34, 0), Vector3(0.9, 0.31, 0.86), 0.76)
+			for x in [-0.22, 0, 0.19]:
+				var top: float = 0.40 - absf(x) * 0.7
+				_rod(surface, shapes, size, Vector3(x, -0.26, 0), Vector3(x, top, 0), 0.035)
+				for y in [-0.15, 0.02, 0.17]:
+					shapes._cylinder(surface, size, Vector3(x, y, 0), Vector3(0.10, 0.027, 0.09), 5)
+				_leaf(surface, shapes, size, Vector3(x, top - 0.05, 0), Vector3(x + 0.17, top + 0.04, 0.22), 0.055)
+				_leaf(surface, shapes, size, Vector3(x, top - 0.12, 0), Vector3(x - 0.17, top - 0.07, -0.30), 0.072)
+		"lavender_bundle":
+			for i in range(5):
+				var x := (i - 2) * 0.16
+				var top := 0.43 - absf(x) * 0.34
+				_rod(surface, shapes, size, Vector3(x * 0.25, -0.45, 0), Vector3(x, top, x * 0.35), 0.021)
+				for n in range(3):
+					_oval(surface, shapes, size, Vector3(x + (n % 2 - 0.5) * 0.045, top - n * 0.054, x * 0.35), Vector3(0.12, 0.088, 0.16))
+			shapes._cylinder(surface, size, Vector3(0, -0.27, 0), Vector3(0.33, 0.054, 0.28), 8)
+		"cattail_reeds":
+			for tip in [Vector3(-0.23, 0.34, 0), Vector3(0.20, 0.30, 0.15), Vector3(0.03, 0.39, -0.2)]:
+				_rod(surface, shapes, size, Vector3(tip.x * 0.22, -0.46, 0), tip, 0.029)
+				shapes._cylinder(surface, size, tip - Vector3(0, 0.12, 0), Vector3(0.15, 0.22, 0.22), 8)
+			_leaf(surface, shapes, size, Vector3(0, -0.31, 0), Vector3(-0.45, 0.19, 0.21), 0.075)
+			_leaf(surface, shapes, size, Vector3(0.03, -0.35, 0), Vector3(0.43, 0.11, -0.30), 0.087)
 		_:
 			return false
 	return true
