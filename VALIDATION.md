@@ -277,3 +277,5 @@ PASS — [прогон 50](https://github.com/kotlyakov/collectioneer/actions/ru
 ## T09 · активный ящик после force-stop
 
 PASS — `bash -n ci/android-smoke.sh`. В локальной имитации adb сценарий проходит при восстановлении того же номера и завершается ошибкой при подмене номера. Проверка на Android выполняется в CI.
+
+PASS — [прогон 51](https://github.com/kotlyakov/collectioneer/actions/runs/47566324224), коммит 5ce6e48. В logcat эмулятора API 35 свайп выбрал ящик 2. После force-stop новый процесс восстановил ящик 2 и одну принятую вещь.
