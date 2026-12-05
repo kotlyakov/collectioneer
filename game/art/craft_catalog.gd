@@ -17,6 +17,12 @@ const ITEMS := [
 	{"type": "sock_blocker", "name": "Форма для сушки носка", "size_m": Vector3(0.141, 0.22, 0.014), "mass_kg": 0.053},
 	{"type": "yarn_swift_model", "name": "Миниатюра зонта для пряжи", "size_m": Vector3(0.159, 0.175, 0.152), "mass_kg": 0.09},
 	{"type": "pom_pom_maker", "name": "Устройство для намотки помпонов", "size_m": Vector3(0.115, 0.093, 0.029), "mass_kg": 0.029},
+	{"type": "pottery_turntable", "name": "Поворотный столик для лепки", "size_m": Vector3(0.19, 0.075, 0.19), "mass_kg": 0.66},
+	{"type": "sponge_on_handle", "name": "Губка на ручке для лепки", "size_m": Vector3(0.055, 0.18, 0.037), "mass_kg": 0.027},
+	{"type": "clay_texture_comb", "name": "Фактурный гребень для глины", "size_m": Vector3(0.102, 0.086, 0.014), "mass_kg": 0.028},
+	{"type": "binder_clip_press", "name": "Мини-пресс для книжного переплёта", "size_m": Vector3(0.147, 0.18, 0.055), "mass_kg": 0.18},
+	{"type": "screen_print_frame", "name": "Рама для трафаретной печати", "size_m": Vector3(0.29, 0.23, 0.035), "mass_kg": 0.27},
+	{"type": "clay_extruder", "name": "Ручной экструдер для глины", "size_m": Vector3(0.071, 0.192, 0.053), "mass_kg": 0.23},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -119,6 +125,37 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			_upright_ring(surface, size, shapes, Vector3(-0.04, 0.01, -0.135), Vector3(0.79, 0.91, 0.40))
 			_upright_ring(surface, size, shapes, Vector3(-0.04, 0.01, 0.135), Vector3(0.79, 0.91, 0.40))
 			shapes._box(surface, size, Vector3(0.37, 0.01, 0), Vector3(0.25, 0.23, 0.83))
+		"pottery_turntable":
+			shapes._cylinder(surface, size, Vector3(0, -0.37, 0), Vector3(0.69, 0.24, 0.69), 12)
+			shapes._cylinder(surface, size, Vector3(0, -0.04, 0), Vector3(0.44, 0.57, 0.44), 8)
+			shapes._cylinder(surface, size, Vector3(0, 0.30, 0), Vector3(1, 0.23, 1), 16)
+			shapes._cylinder(surface, size, Vector3(0, 0.43, 0), Vector3(0.82, 0.08, 0.82), 16)
+		"sponge_on_handle":
+			shapes._cylinder(surface, size, Vector3(0, -0.16, 0), Vector3(0.19, 0.65, 0.24), 8)
+			shapes._append(surface, sphere, size, Vector3(0, 0.26, 0), Vector3(1, 0.43, 0.94))
+		"clay_texture_comb":
+			shapes._append(surface, sphere, size, Vector3(0, 0.13, 0), Vector3(0.98, 0.68, 0.94))
+			shapes._box(surface, size, Vector3(0, -0.16, 0), Vector3(0.87, 0.22, 0.83))
+			for index in range(7):
+				shapes._box(surface, size, Vector3(-0.39 + 0.13 * index, -0.36, 0), Vector3(0.059, 0.23, 0.67))
+		"binder_clip_press":
+			shapes._box(surface, size, Vector3(0, -0.37, 0), Vector3(1, 0.21, 0.96))
+			for side in [-1, 1]:
+				shapes._box(surface, size, Vector3(side * 0.43, -0.14, 0), Vector3(0.13, 0.35, 0.68))
+			shapes._box(surface, size, Vector3(0, -0.04, 0), Vector3(0.73, 0.12, 0.67))
+			shapes._cylinder(surface, size, Vector3(0, 0.20, 0), Vector3(0.19, 0.44, 0.30), 8)
+			shapes._cylinder(surface, size, Vector3(0, 0.43, 0), Vector3(0.57, 0.12, 0.83), 10)
+		"screen_print_frame":
+			for side in [-1, 1]:
+				shapes._box(surface, size, Vector3(side * 0.44, 0, 0), Vector3(0.12, 1, 0.84))
+				shapes._box(surface, size, Vector3(0, side * 0.43, 0), Vector3(0.80, 0.14, 0.84))
+			shapes._box(surface, size, Vector3(0, 0, -0.17), Vector3(0.81, 0.74, 0.10))
+			shapes._box(surface, size, Vector3(0, -0.28, 0.13), Vector3(0.71, 0.07, 0.28))
+		"clay_extruder":
+			shapes._cylinder(surface, size, Vector3(0, -0.12, 0), Vector3(0.67, 0.56, 0.95), 10)
+			shapes._cone(surface, size, Vector3(0, -0.42, 0), Vector3(0.51, 0.12, 0.75))
+			shapes._cylinder(surface, size, Vector3(0, 0.24, 0), Vector3(0.14, 0.24, 0.21), 6)
+			shapes._box(surface, size, Vector3(0, 0.39, 0), Vector3(0.94, 0.11, 0.35))
 		_:
 			return false
 	return true
