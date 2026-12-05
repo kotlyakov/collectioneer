@@ -364,6 +364,8 @@ func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 		return
 	if not _fulfillment.can_deliver(body.get_meta("item_id"), _dock.selected_order):
 		_dock.show_status("%s не требуется в этом ящике" % _catalog[type].name)
+		if OS.is_debug_build():
+			print("COLLECTIONEER_ITEM_REJECTED ", _dock.selected_order, " ", type)
 		return
 	if _pack(body, _dock.selected_order):
 		_dock.finish_carry(point)
