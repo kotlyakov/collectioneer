@@ -15,13 +15,16 @@ func _init(session: Dictionary) -> void:
 		_items[id] = item
 		_remaining[order_id] = _remaining.get(order_id, 0) + 1
 
+func can_deliver(item_id: int, order_id: int) -> bool:
+	if not _items.has(item_id) or _accepted.has(item_id):
+		return false
+	return required_count(order_id, _items[item_id].type) > 0
+
 func deliver(item_id: int, order_id: int) -> bool:
-	if not _items.has(item_id) or _accepted.has(item_id) or not _required.has(order_id):
+	if not can_deliver(item_id, order_id):
 		return false
 	var type: String = _items[item_id].type
 	var required := _required[order_id]
-	if required.get(type, 0) <= 0:
-		return false
 	required[type] -= 1
 	_accepted[item_id] = true
 	_remaining[order_id] -= 1

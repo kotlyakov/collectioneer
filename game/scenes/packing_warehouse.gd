@@ -362,21 +362,31 @@ func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 	if not _dock.accepts_drop(point):
 		_dock.show_status(_catalog[type].name)
 		return
+	if not _fulfillment.can_deliver(body.get_meta("item_id"), _dock.selected_order):
+		_dock.show_status("%s не требуется в этом ящике" % _catalog[type].name)
+		return
 	if _pack(body, _dock.selected_order):
 		_dock.finish_carry(point)
-	else:
-		_dock.show_status("%s не требуется в этом ящике" % _catalog[type].name)
 
 func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 	var packing: Dictionary = _packings.get(order_id, {})
 	if packing.is_empty() or not body.has_meta("item_id"):
 		return false
 	var type: String = body.get_meta("item_type")
+	var item_id: int = body.get_meta("item_id")
+	if not _fulfillment.can_deliver(item_id, order_id):
+		return false
 	for index in packing.types.size():
 		if packing.types[index] != type or packing.used.has(index):
 			continue
-		if not _fulfillment.deliver(body.get_meta("item_id"), order_id):
-			return false
+		var delivery := Vector2i(item_id, order_id)
+		if not restoring and not save_path.is_empty():
+			if _write_checkpoint(delivery) != OK:
+				_dock.show_status("Не удалось сохранить сдачу. Попробуйте ещё раз.")
+				return false
+			_save_dirty = false
+			_save_delay = 0.0
+		_fulfillment.deliver(item_id, order_id)
 		packing.used[index] = true
 		_packed[order_id].append({"type": type, "slot": packing.slots[index]})
 		if not restoring:
@@ -389,17 +399,13 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 		if _item_render != null:
 			_item_render.hide_item(body)
 		body.queue_free()
-		_deliveries.append(Vector2i(body.get_meta("item_id"), order_id))
+		_deliveries.append(delivery)
 		if restoring:
 			return true
-		_save_dirty = true
-		var save_error := save_checkpoint()
 		_dock.refresh_manifest()
 		var message := "%s в ящике %d · осталось %d" % [_catalog[type].name, order_id, _fulfillment.remaining(order_id)]
 		if _fulfillment.is_complete():
 			message = "Все 100 ящиков собраны"
-		if save_error != OK:
-			message += " · не удалось сохранить"
 		_dock.show_status(message)
 		if _fulfillment.remaining(order_id) == 0:
 			_dock.close_order(order_id)
@@ -421,23 +427,33 @@ func _exit_tree() -> void:
 func save_checkpoint() -> Error:
 	if not _save_dirty or save_path.is_empty() or not is_instance_valid(_dock) or has_meta("bake_heap"):
 		return OK
-	var poses := {}
-	for body: RigidBody3D in _heap_bodies:
-		if is_instance_valid(body):
-			var pose := body.transform
-			if not _valid_pose(pose):
-				pose = body.get_meta("spawn_pose")
-			poses[body.get_meta("item_id")] = pose
-	var error := Checkpoint.write(save_path, {
-		"version": Checkpoint.VERSION,
-		"seed": _session.seed,
-		"deliveries": _deliveries,
-		"poses": poses,
-		"selected": _dock.selected_order
-	})
+	var error := _write_checkpoint()
 	_save_delay = 0.0
 	_save_dirty = error != OK
 	return error
+
+func _write_checkpoint(pending_delivery := Vector2i.ZERO) -> Error:
+	var poses := {}
+	for body: RigidBody3D in _heap_bodies:
+		if not is_instance_valid(body):
+			continue
+		var item_id: int = body.get_meta("item_id")
+		if item_id == pending_delivery.x:
+			continue
+		var pose := body.transform
+		if not _valid_pose(pose):
+			pose = body.get_meta("spawn_pose")
+		poses[item_id] = pose
+	var deliveries := _deliveries.duplicate()
+	if pending_delivery != Vector2i.ZERO:
+		deliveries.append(pending_delivery)
+	return Checkpoint.write(save_path, {
+		"version": Checkpoint.VERSION,
+		"seed": _session.seed,
+		"deliveries": deliveries,
+		"poses": poses,
+		"selected": _dock.selected_order
+	})
 
 func _restore_checkpoint() -> void:
 	if save_path.is_empty() or has_meta("bake_heap"):

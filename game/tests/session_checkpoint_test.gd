@@ -22,6 +22,20 @@ func _run() -> void:
 	var room := _open_room()
 	var dock := room.get_node("OrderDock")
 	dock._show_order(3)
+	var first_body: RigidBody3D
+	for body: RigidBody3D in room._heap_bodies:
+		if room._fulfillment.required_count(1, body.get_meta("item_type")) > 0:
+			first_body = body
+			break
+	if not require(first_body != null, "The first order must have a matching body"):
+		return
+	var before: int = room._fulfillment.remaining(1)
+	room.save_path = _path + "-missing/room.dat"
+	if not require(not room._pack(first_body, 1), "A failed checkpoint must reject the delivery"):
+		return
+	if not require(room._heap_bodies.has(first_body) and not first_body.is_queued_for_deletion() and room._deliveries.is_empty() and room._packings[1].used.is_empty() and room._fulfillment.remaining(1) == before, "A failed checkpoint must leave the item and order intact"):
+		return
+	room.save_path = _path
 	var accepted: Array[int] = []
 	for body: RigidBody3D in room._heap_bodies.duplicate():
 		if room._fulfillment.required_count(1, body.get_meta("item_type")) > 0:
