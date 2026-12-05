@@ -29,6 +29,14 @@ const ITEMS := [
 	{"type": "mini_trumpet", "name": "Мини-труба", "size_m": Vector3(0.22, 0.096, 0.064), "mass_kg": 0.15},
 	{"type": "mini_harp", "name": "Мини-арфа", "size_m": Vector3(0.13, 0.19, 0.045), "mass_kg": 0.12},
 	{"type": "music_box", "name": "Музыкальная шкатулка", "size_m": Vector3(0.10, 0.11, 0.081), "mass_kg": 0.15},
+	{"type": "mini_bongos", "name": "Парные мини-бонго", "size_m": Vector3(0.21, 0.095, 0.125), "mass_kg": 0.23},
+	{"type": "mini_cajon", "name": "Мини-кахон", "size_m": Vector3(0.11, 0.18, 0.11), "mass_kg": 0.16},
+	{"type": "guiro", "name": "Гуиро со скребком", "size_m": Vector3(0.14, 0.063, 0.071), "mass_kg": 0.075},
+	{"type": "rainstick", "name": "Посох дождя", "size_m": Vector3(0.064, 0.24, 0.061), "mass_kg": 0.13},
+	{"type": "double_agogo", "name": "Двойной колокол агого", "size_m": Vector3(0.14, 0.15, 0.055), "mass_kg": 0.15},
+	{"type": "claves", "name": "Парные палочки клавес", "size_m": Vector3(0.18, 0.029, 0.082), "mass_kg": 0.078},
+	{"type": "vibraslap", "name": "Вибраслэп", "size_m": Vector3(0.17, 0.11, 0.063), "mass_kg": 0.12},
+	{"type": "woodblock", "name": "Щелевой вуд-блок", "size_m": Vector3(0.103, 0.066, 0.083), "mass_kg": 0.12},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -234,6 +242,65 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._cylinder(surface, size, Vector3(0, -0.08, -0.19), Vector3(0.69, 0.22, 0.28), 8, true)
 			for tooth in range(5):
 				shapes._box(surface, size, Vector3(-0.25 + tooth * 0.125, -0.07, 0.13), Vector3(0.06, 0.08, 0.32))
+		"mini_bongos":
+			_taper(surface, size, shapes, Vector3(-0.25, -0.07, 0), Vector3(0.47, 0.83, 0.84), 10, 1.05)
+			_taper(surface, size, shapes, Vector3(0.26, -0.13, 0), Vector3(0.39, 0.68, 0.6), 10, 1.05)
+			shapes._cylinder(surface, size, Vector3(-0.25, 0.39, 0), Vector3(0.5, 0.17, 0.91), 10)
+			shapes._cylinder(surface, size, Vector3(0.26, 0.24, 0), Vector3(0.42, 0.16, 0.66), 10)
+			shapes._box(surface, size, Vector3(0, -0.18, 0), Vector3(0.27, 0.22, 0.32))
+		"mini_cajon":
+			shapes._box(surface, size, Vector3(0, 0.04, -0.025), Vector3(0.92, 0.86, 0.87))
+			shapes._box(surface, size, Vector3(0, 0.04, 0.445), Vector3(0.97, 0.88, 0.09))
+			for x in [-0.32, 0.32]:
+				for z in [-0.32, 0.32]:
+					shapes._box(surface, size, Vector3(x, -0.44, z), Vector3(0.17, 0.1, 0.17))
+			var port := TorusMesh.new()
+			port.inner_radius = 0.38
+			port.outer_radius = 0.5
+			port.rings = 12
+			port.ring_segments = 4
+			shapes._append(surface, port, size, Vector3(0, 0.18, -0.45), Vector3(0.37, 0.09, 0.37), Basis(Vector3.RIGHT, PI / 2))
+		"guiro":
+			_sphere(surface, size, shapes, Vector3(-0.07, -0.06, -0.11), Vector3(0.82, 0.68, 0.73))
+			for x in [-0.31, -0.22, -0.13, -0.04, 0.05, 0.14]:
+				shapes._box(surface, size, Vector3(x, 0.25, -0.1), Vector3(0.039, 0.12, 0.4))
+			shapes._cylinder(surface, size, Vector3(0.04, -0.19, 0.4), Vector3(0.85, 0.09, 0.09), 6, true)
+		"rainstick":
+			shapes._cylinder(surface, size, Vector3.ZERO, Vector3(0.77, 0.92, 0.77), 10)
+			for y in [-0.45, 0.45]:
+				shapes._cylinder(surface, size, Vector3(0, y, 0), Vector3(1, 0.09, 1), 10)
+			for index in range(10):
+				var angle := index * 0.81
+				var pin := Vector3(cos(angle) * 0.38, -0.32 + index * 0.07, sin(angle) * 0.38)
+				_sphere(surface, size, shapes, pin, Vector3(0.11, 0.029, 0.11))
+		"double_agogo":
+			for bell in [Vector3(-0.23, -0.13, 0), Vector3(0.24, 0.015, 0)]:
+				var tall := 0.63 if bell.x < 0 else 0.45
+				_taper(surface, size, shapes, bell, Vector3(0.43, tall, 0.89), 5, 0.45)
+				shapes._cylinder(surface, size, bell - Vector3(0, tall * 0.48, 0), Vector3(0.47, 0.045, 0.98), 5)
+			_beam(surface, size, shapes, Vector3(-0.23, 0.14, 0), Vector3(0.0, 0.46, 0), 0.06, 0.2)
+			_beam(surface, size, shapes, Vector3(0.0, 0.46, 0), Vector3(0.24, 0.22, 0), 0.06, 0.2)
+		"claves":
+			shapes._cylinder(surface, size, Vector3(-0.04, 0, -0.28), Vector3(0.88, 0.85, 0.27), 10, true)
+			var stick := CylinderMesh.new()
+			stick.height = 1.0
+			stick.radial_segments = 8
+			stick.rings = 0
+			shapes._append(surface, stick, size, Vector3(0.035, 0, 0.25), Vector3(0.83, 0.88, 0.26), Basis(Vector3.UP, 0.19) * Basis(Vector3.FORWARD, PI / 2))
+		"vibraslap":
+			_sphere(surface, size, shapes, Vector3(-0.32, 0.25, 0), Vector3(0.33, 0.44, 0.81))
+			_beam(surface, size, shapes, Vector3(-0.32, 0.14, 0), Vector3(-0.4, -0.3, 0), 0.05, 0.11)
+			_beam(surface, size, shapes, Vector3(-0.4, -0.3, 0), Vector3(0.29, -0.3, 0), 0.045, 0.11)
+			shapes._box(surface, size, Vector3(0.26, -0.14, 0), Vector3(0.46, 0.22, 0.99))
+			shapes._box(surface, size, Vector3(0.26, 0.08, 0), Vector3(0.42, 0.12, 0.91))
+			shapes._box(surface, size, Vector3(0.44, -0.02, 0), Vector3(0.09, 0.2, 0.86))
+		"woodblock":
+			shapes._box(surface, size, Vector3(0, -0.31, 0), Vector3(0.96, 0.33, 0.98))
+			shapes._box(surface, size, Vector3(0, 0.31, -0.06), Vector3(0.9, 0.31, 0.86))
+			shapes._box(surface, size, Vector3(0, 0, -0.37), Vector3(0.92, 0.62, 0.24))
+			for x in [-0.41, 0.41]:
+				shapes._box(surface, size, Vector3(x, 0, -0.09), Vector3(0.13, 0.56, 0.67))
+			shapes._box(surface, size, Vector3(0, 0.08, 0.35), Vector3(0.72, 0.09, 0.25))
 		_:
 			return false
 	return true
