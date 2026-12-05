@@ -53,7 +53,7 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			loop.inner_radius = 0.29
 			loop.outer_radius = 0.5
 			loop.rings = 8
-			loop.ring_segments = 5
+			loop.ring_segments = 4
 			for binding in 6:
 				shapes._append(surface, loop, size, Vector3(-0.4 + binding * 0.16, 0.045, -0.345), Vector3(0.87, 0.18, 0.30), Basis(Vector3.BACK, PI / 2))
 		"clipboard":
@@ -307,7 +307,7 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 				shapes._cylinder(surface, size, Vector3(0, y, 0), Vector3(0.84, 0.024, 0.19), 6, true)
 				for index in range(5):
 					var x := -0.29 + index * 0.113 + (row % 3) * 0.04
-					shapes._cylinder(surface, size, Vector3(x, y, 0), Vector3(0.079, 0.12, 0.63), 6, true)
+					shapes._cylinder(surface, size, Vector3(x, y, 0), Vector3(0.079, 0.12, 0.63), 5, true)
 		"mini_school_globe":
 			var globe := SphereMesh.new()
 			globe.radial_segments = 12
@@ -329,7 +329,7 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 					shapes._box(surface, size, Vector3(end * 0.44, 0.02, side * 0.34), Vector3(0.06, 0.86, 0.075))
 			var ball := SphereMesh.new()
 			ball.radial_segments = 8
-			ball.rings = 4
+			ball.rings = 2
 			for i in range(5):
 				var x := (i - 2) * 0.142
 				shapes._append(surface, ball, size, Vector3(x, -0.22, 0), Vector3(0.142, 0.15, 0.22))
