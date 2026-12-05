@@ -7,6 +7,10 @@ const ITEMS := [
 	{"type": "embroidery_hoop", "name": "Пяльцы с винтовым зажимом", "size_m": Vector3(0.15, 0.16, 0.026), "mass_kg": 0.043},
 	{"type": "seam_ripper", "name": "Распарыватель швов", "size_m": Vector3(0.033, 0.13, 0.024), "mass_kg": 0.023},
 	{"type": "knitting_needle_gauge", "name": "Калибр вязальных спиц", "size_m": Vector3(0.085, 0.12, 0.016), "mass_kg": 0.021},
+	{"type": "lever_hole_punch", "name": "Рычажный дырокол", "size_m": Vector3(0.106, 0.079, 0.098), "mass_kg": 0.25},
+	{"type": "open_ink_pad", "name": "Открытая штемпельная подушка", "size_m": Vector3(0.109, 0.021, 0.128), "mass_kg": 0.058},
+	{"type": "paper_scoring_board", "name": "Доска для биговки бумаги", "size_m": Vector3(0.29, 0.023, 0.26), "mass_kg": 0.32},
+	{"type": "paper_guillotine_trimmer", "name": "Сабельный резак для бумаги", "size_m": Vector3(0.25, 0.16, 0.29), "mass_kg": 0.69},
 ]
 
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
@@ -53,6 +57,30 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			_upright_ring(surface, size, shapes, Vector3(-0.21, 0.19, 0), Vector3(0.34, 0.26, 0.88))
 			_upright_ring(surface, size, shapes, Vector3(0.17, 0.14, 0), Vector3(0.4, 0.31, 0.89))
 			_upright_ring(surface, size, shapes, Vector3(0, -0.22, 0), Vector3(0.55, 0.34, 0.92))
+		"lever_hole_punch":
+			shapes._box(surface, size, Vector3(0, -0.39, 0), Vector3(1, 0.2, 1))
+			shapes._box(surface, size, Vector3(0, -0.11, 0.27), Vector3(0.83, 0.51, 0.37))
+			shapes._append(surface, BoxMesh.new(), size, Vector3(0, 0.24, -0.04), Vector3(0.89, 0.21, 0.87), Basis(Vector3.RIGHT, 0.24))
+			for x in [-0.27, 0.27]:
+				shapes._cylinder(surface, size, Vector3(x, -0.13, -0.15), Vector3(0.13, 0.38, 0.13), 8)
+		"open_ink_pad":
+			shapes._box(surface, size, Vector3(0, -0.26, -0.24), Vector3(1, 0.44, 0.5))
+			shapes._box(surface, size, Vector3(0, 0.02, -0.24), Vector3(0.86, 0.34, 0.4))
+			shapes._box(surface, size, Vector3(0, -0.32, 0.27), Vector3(1, 0.29, 0.46))
+			shapes._box(surface, size, Vector3(0, -0.17, 0), Vector3(0.45, 0.29, 0.08))
+			shapes._box(surface, size, Vector3(0, -0.09, 0.45), Vector3(0.9, 0.19, 0.09))
+		"paper_scoring_board":
+			shapes._box(surface, size, Vector3(0, -0.29, 0), Vector3(1, 0.4, 1))
+			shapes._box(surface, size, Vector3(0, 0.01, -0.43), Vector3(1, 0.45, 0.14))
+			for index in range(12):
+				shapes._box(surface, size, Vector3(-0.45 + index * 0.075, -0.04, 0.06), Vector3(0.027, 0.13, 0.81))
+			shapes._box(surface, size, Vector3(0.45, 0.14, 0.15), Vector3(0.07, 0.43, 0.53))
+		"paper_guillotine_trimmer":
+			shapes._box(surface, size, Vector3(-0.075, -0.38, 0), Vector3(0.85, 0.2, 1))
+			shapes._box(surface, size, Vector3(0.33, -0.19, 0.36), Vector3(0.17, 0.22, 0.19))
+			shapes._append(surface, BoxMesh.new(), size, Vector3(0.38, 0.06, 0), Vector3(0.07, 0.13, 0.79), Basis(Vector3.RIGHT, 0.64))
+			shapes._box(surface, size, Vector3(0.38, 0.36, -0.38), Vector3(0.2, 0.17, 0.21))
+			shapes._box(surface, size, Vector3(-0.09, -0.24, 0.39), Vector3(0.75, 0.08, 0.11))
 		_:
 			return false
 	return true

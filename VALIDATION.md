@@ -156,3 +156,7 @@ PASS — [прогон 32](https://github.com/kotlyakov/collectioneer/actions/ru
 PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. Проверены все 100 заказов, сдача и восстановление. В комнате 196 перекрытых предметов, 113 408 треугольников, до 48 активных тел. Headless p95 шага при перетаскивании 4,45 мс.
 
 PASS — [прогон 33](https://github.com/kotlyakov/collectioneer/actions/runs/47517622551), коммит 4bcd7c3. Android workflow прошёл, включая экспорт и проверку arm64 APK, Android smoke со сдачей и восстановлением после остановки процесса. Приёмка Pixel 5a открыта.
+
+## T10/P05 · 462 типа
+
+PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. Проверены 100 укладок, жесты, восстановление и полное прохождение 100 заказов. В игровой куче перекрыты 178 вещей. Android CI и замеры на Pixel 5a ожидаются.
