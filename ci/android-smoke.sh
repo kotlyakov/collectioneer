@@ -52,6 +52,11 @@ adb shell input tap 190 40
 wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
 sleep 2
 adb exec-out screencap -p > build/android-physics.png
+adb shell input tap 115 40
+wait_for_log 'COLLECTIONEER_PHYSICS_RESULT rest'
+adb shell input tap 240 40
+wait_for_log 'COLLECTIONEER_PHYSICS_RESULT collision'
+grep -E 'COLLECTIONEER_(GAMEPLAY|PHYSICS)_RESULT ' build/android-logcat.txt > build/android-frame-times.txt
 adb shell input tap 40 40
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 adb shell am force-stop "$package"

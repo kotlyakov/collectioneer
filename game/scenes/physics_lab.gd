@@ -16,6 +16,7 @@ var _camera: Camera3D
 var _frame_times: Array[float] = []
 var _measuring := false
 var _measure_start := 0
+var _measurement := ""
 var _previous_frame := 0
 
 func _ready() -> void:
@@ -47,7 +48,7 @@ func _ready() -> void:
 	controls_row.position = Vector2(16, 16)
 	hud.add_child(controls_row)
 	_add_button(controls_row, "Назад", func(): get_tree().change_scene_to_file("res://scenes/packing_warehouse.tscn"))
-	_add_button(controls_row, "Покой · 10 с", _begin_measurement)
+	_add_button(controls_row, "Покой · 10 с", func(): _begin_measurement("rest"))
 	_add_button(controls_row, "Столкновение · 10 с", _disturb_and_measure)
 	_label = Label.new()
 	controls_row.add_child(_label)
@@ -142,9 +143,10 @@ func _disturb_and_measure() -> void:
 	for index in range(0, ITEM_COUNT, 5):
 		var body := items[index]
 		body.apply_central_impulse(Vector3(0.8, 1.0, 0.6) * body.mass)
-	_begin_measurement()
+	_begin_measurement("collision")
 
-func _begin_measurement() -> void:
+func _begin_measurement(scenario: String) -> void:
+	_measurement = scenario
 	_frame_times.clear()
 	_measure_start = Time.get_ticks_usec()
 	_previous_frame = _measure_start
@@ -162,5 +164,5 @@ func _process(_delta: float) -> void:
 		_frame_times.sort()
 		var p95 := _frame_times[ceili(_frame_times.size() * 0.95) - 1]
 		var p99 := _frame_times[ceili(_frame_times.size() * 0.99) - 1]
-		_label.text = "p95 %.1f мс  ·  p99 %.1f мс" % [p95, p99]
-		print(_label.text)
+		_label.text = "p95 %.1f мс  ·  p99 %.1f мс  ·  %d кадров" % [p95, p99, _frame_times.size()]
+		print("COLLECTIONEER_PHYSICS_RESULT ", _measurement, " ", _label.text)

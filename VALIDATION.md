@@ -180,3 +180,7 @@ PASS — [прогон 36](https://github.com/kotlyakov/collectioneer/actions/ru
 PASS — Godot 4.7.2, весь headless-набор из `.github/workflows/android.yml`, `bake_pile.gd` и `android_drop_fixture.gd`. Проверены уникальность типов и геометрии, коллизии и габариты, 100 укладок, жесты, восстановление и полное прохождение. В игровой куче сверху перекрыты 195 предметов.
 
 PASS — [прогон 37](https://github.com/kotlyakov/collectioneer/actions/runs/47529456145), коммит a7da3c4. Проверены экспорт и подпись arm64 APK, прямой запуск игры, сдача жестом, переход в лабораторию и восстановление прогресса при возврате и после force-stop на эмуляторе API 35. Замеры на физическом Pixel 5a открыты.
+
+## P01 · раздельная диагностика Android
+
+PASS — весь headless-набор из `.github/workflows/android.yml` и `bash -n ci/android-smoke.sh`. В Godot также проверены координаты кнопок лаборатории в размере экрана сценария CI. Замеры Android ожидаются.
