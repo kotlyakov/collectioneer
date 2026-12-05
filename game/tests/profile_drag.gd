@@ -9,11 +9,17 @@ func _run() -> void:
 	game.save_path = ""
 	root.add_child(game)
 	await physics_frame
+	await process_frame
+	var rest_meshes: Dictionary = game._item_render._cell_meshes
+	print("Room item draw instances at rest: ", rest_meshes.size())
+	if rest_meshes.size() > 120 or game._item_render._body_cells.size() != game.Session.ITEM_COUNT:
+		push_error("A resting room must batch every distinct item mesh")
+		quit(1)
+		return
 	var triangles := 0
-	for batch: MultiMesh in game._batches.values():
-		var mesh := batch.mesh
-		var indices := mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array
-		triangles += (indices.size() if not indices.is_empty() else mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()) / 3 * batch.instance_count
+	for batch: MeshInstance3D in rest_meshes.values():
+		var indices: PackedInt32Array = batch.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+		triangles += indices.size() / 3
 	print("Heap triangles: ", triangles)
 	var press := InputEventScreenTouch.new()
 	press.pressed = true

@@ -5,6 +5,7 @@ const Fulfillment = preload("res://session/order_fulfillment.gd")
 const Layout = preload("res://session/packing_layout.gd")
 const Lab = preload("res://scenes/physics_lab.gd")
 const Dock = preload("res://ui/order_dock.gd")
+const ItemRender = preload("res://scenes/room_item_render.gd")
 const ItemMeshes = preload("res://art/item_meshes.gd")
 const SettledHeap = preload("res://scenes/settled_heap.gd")
 const MAX_ACTIVE_BODIES := 48
@@ -26,7 +27,7 @@ var _measure_start := 0
 var _previous_frame := 0
 var _stats: Label
 var _dock: CanvasLayer
-var _batches: Dictionary[String, MultiMesh] = {}
+var _item_render: Node3D
 var _heap_bodies: Array[RigidBody3D] = []
 var _rest_cells: Dictionary[Vector3i, Dictionary] = {}
 var _moving: Dictionary[int, RigidBody3D] = {}
@@ -66,6 +67,10 @@ func _ready() -> void:
 	_room = Room.new()
 	add_child(_room)
 	_build_orders()
+	if not has_meta("bake_heap"):
+		_item_render = ItemRender.new()
+		_item_render.configure(_geometry)
+		add_child(_item_render)
 	_spawn_heap()
 	_dock.set_item_thumbnails(_geometry)
 	_dock.refresh_manifest()
@@ -120,19 +125,6 @@ func _spawn_heap() -> void:
 	if not settling:
 		transforms = Marshalls.base64_to_raw(SettledHeap.DATA).decompress(_session.items.size() * 28, FileAccess.COMPRESSION_GZIP)
 		assert(transforms.size() == _session.items.size() * 28, "Invalid settled heap data")
-	var counts: Dictionary[String, int] = {}
-	for item: Dictionary in _session.items:
-		counts[item.type] = counts.get(item.type, 0) + 1
-	for type: String in counts:
-		var batch := MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = ItemMeshes.make_room_mesh(_geometry[type][0])
-		batch.instance_count = counts[type]
-		var visual := MultiMeshInstance3D.new()
-		visual.multimesh = batch
-		add_child(visual)
-		_batches[type] = batch
-		counts[type] = 0
 
 	var anchors: Array[Dictionary] = _room.item_anchors()
 	for index in indices.size():
@@ -155,10 +147,6 @@ func _spawn_heap() -> void:
 			_place_in_room(body, item.type, entry.size_m, anchors)
 			body.freeze = true
 		body.set_meta("spawn_pose", body.transform)
-		var slot: int = counts[item.type]
-		counts[item.type] += 1
-		body.set_meta("render_slot", slot)
-		_batches[item.type].set_instance_transform(slot, body.transform)
 		var collision := CollisionShape3D.new()
 		collision.shape = geometry[1]
 		body.add_child(collision)
@@ -221,7 +209,6 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(_room):
 		_room.update_view(camera.global_position)
 	for body: RigidBody3D in _moving.values():
-		_sync_render(body)
 		_stabilize_floor_contact(body)
 
 func measure_gameplay() -> void:
@@ -268,7 +255,6 @@ func _stabilize_floor_contact(body: RigidBody3D) -> void:
 		body.angular_velocity = Vector3.ZERO
 		body.position.y = vertical_extent + 0.002
 		_index_resting(body)
-		_sync_render(body)
 		_quiet_ticks.erase(id)
 		_quiet_origin.erase(id)
 		_moving.erase(id)
@@ -289,6 +275,8 @@ func _activate(body: RigidBody3D) -> void:
 	body.freeze = false
 	body.sleeping = false
 	_moving[body.get_instance_id()] = body
+	if _item_render != null:
+		_item_render.show_moving(body)
 
 func _rest_cell(point: Vector3) -> Vector3i:
 	return Vector3i(floori(point.x / 0.8), floori(point.y / 0.8), floori(point.z / 0.8))
@@ -300,6 +288,8 @@ func _index_resting(body: RigidBody3D) -> void:
 		_rest_cells[cell] = {}
 	_rest_cells[cell][body.get_instance_id()] = body
 	body.set_meta("rest_cell", cell)
+	if _item_render != null:
+		_item_render.show_resting(body)
 
 func _unindex_resting(body: RigidBody3D) -> void:
 	if not body.has_meta("rest_cell"):
@@ -342,16 +332,13 @@ func _sync_sleep_state(body: RigidBody3D) -> void:
 	if body.is_queued_for_deletion():
 		return
 	if body.sleeping:
-		_sync_render(body)
 		_moving.erase(body.get_instance_id())
 		if not has_meta("bake_heap"):
 			_freeze_settled.call_deferred(body)
 	else:
 		_moving[body.get_instance_id()] = body
-
-func _sync_render(body: RigidBody3D) -> void:
-	if is_instance_valid(body) and not body.is_queued_for_deletion():
-		_batches[body.get_meta("item_type")].set_instance_transform(body.get_meta("render_slot"), body.transform)
+		if _item_render != null and not body.freeze:
+			_item_render.show_moving(body)
 
 func _release() -> void:
 	super._release()
@@ -390,7 +377,8 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 		_quiet_origin.erase(body.get_instance_id())
 		_unindex_resting(body)
 		_heap_bodies.erase(body)
-		_batches[type].set_instance_transform(body.get_meta("render_slot"), Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+		if _item_render != null:
+			_item_render.hide_item(body)
 		body.queue_free()
 		_deliveries.append(Vector2i(body.get_meta("item_id"), order_id))
 		if restoring:
@@ -469,7 +457,6 @@ func _restore_checkpoint() -> void:
 		var body := bodies[id]
 		body.transform = poses[id]
 		_index_resting(body)
-		_sync_render(body)
 	_dock.restore_selection(selected)
 	print("COLLECTIONEER_PROGRESS_RESTORED ", deliveries.size())
 

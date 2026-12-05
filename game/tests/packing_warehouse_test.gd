@@ -119,14 +119,16 @@ func _run() -> void:
 	root.push_input(moving)
 	for frame in range(12):
 		await physics_frame
-	var batch: MultiMesh = game._batches[wanted_type]
-	var rendered := batch.get_instance_transform(wanted.get_meta("render_slot"))
-	if not require(DisplayServer.get_name() == "headless" or rendered.origin.distance_to(wanted.position) < 0.15, "Batched render must follow active body"):
+	var id := wanted.get_instance_id()
+	var moving_mesh := game._item_render._moving_meshes.get(id) as MeshInstance3D
+	if not require(moving_mesh != null and moving_mesh.get_parent() == wanted and not game._item_render._body_cells.has(id), "Moving mesh must follow its body and leave the resting batch"):
 		return
 	var release := InputEventScreenTouch.new()
 	release.position = drop
 	root.push_input(release)
 	if not require(wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial - 1 and game._packed[1].size() == 1 and game._packed[1][0].type == wanted_type, "Valid item must be placed in one slot exactly once"):
+		return
+	if not require(not game._item_render._body_cells.has(id) and not game._item_render._moving_meshes.has(id), "Packed object must leave both render paths"):
 		return
 	var slot: AABB = game._packed[1][0].slot
 	if not require(slot.size == game._catalog[wanted_type].size_m and game._room.get_node("Table") is StaticBody3D and game._room.get_node("Chair") is StaticBody3D and game._room.get_node("OpenCabinet") is StaticBody3D, "Packed slot dimensions and immovable furniture"):
@@ -163,6 +165,9 @@ func _run() -> void:
 	neighbor.angular_velocity = Vector3(2.0, 0.0, 0.0)
 	game._stabilize_floor_contact(neighbor)
 	if not require(neighbor.freeze and neighbor.linear_velocity.is_zero_approx(), "A near-stationary floor contact must settle"):
+		return
+	var neighbor_id := neighbor.get_instance_id()
+	if not require(game._item_render._body_cells.has(neighbor_id) and not game._item_render._moving_meshes.has(neighbor_id), "A stabilized body must return to the resting batch"):
 		return
 	print("PASS: heap, delivery, carousel snap, auto-close and removal, static room furniture")
 	quit(0)
