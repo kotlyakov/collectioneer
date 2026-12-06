@@ -20,10 +20,24 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 			_box(surface, size, Vector3.ZERO, Vector3(1, 0.7, 1))
 			_box(surface, size, Vector3(0, 0.39, 0), Vector3(0.89, 0.12, 0.80))
 		"jacket":
-			_box(surface, size, Vector3(0, -0.02, 0.04), Vector3(0.57, 0.84, 0.88))
+			var outline := PackedVector2Array([
+				Vector2(-0.10, -0.47), Vector2(0, -0.37), Vector2(0.10, -0.47),
+				Vector2(0.249, -0.414), Vector2(0.489, -0.025), Vector2(0.478, 0.052),
+				Vector2(0.373, 0.114), Vector2(0.246, -0.084), Vector2(0.252, 0.423),
+				Vector2(0.199, 0.47), Vector2(-0.199, 0.47), Vector2(-0.252, 0.423),
+				Vector2(-0.246, -0.084), Vector2(-0.373, 0.114), Vector2(-0.478, 0.052),
+				Vector2(-0.489, -0.025), Vector2(-0.249, -0.414),
+			])
+			_append_cloth_outline(surface, size, outline, 0.19)
 			for side in [-1, 1]:
-				_box(surface, size, Vector3(side * 0.32, -0.08, 0.04), Vector3(0.20, 0.63, 0.84), side * 0.14)
-				_box(surface, size, Vector3(side * 0.125, 0.38, -0.21), Vector3(0.15, 0.22, 0.34), side * 0.31)
+				var lapel := PackedVector2Array([
+					Vector2(side * 0.092, -0.417), Vector2(side * 0.17, -0.302),
+					Vector2(side * 0.119, -0.218), Vector2(side * 0.158, -0.18),
+					Vector2(side * 0.022, 0.035), Vector2(side * 0.060, -0.218),
+				])
+				_append_cloth_outline(surface, size, lapel, 0.04, 0.218)
+			for z in [0.072, 0.198, 0.324]:
+				_cylinder(surface, size, Vector3(0.017, 0.211, z), Vector3(0.032, 0.061, 0.039), 5)
 		"toy_car":
 			_box(surface, size, Vector3(0, -0.08, 0), Vector3(1, 0.40, 0.81))
 			_box(surface, size, Vector3(-0.12, 0.24, 0), Vector3(0.52, 0.48, 0.65))
@@ -172,6 +186,33 @@ static func make_room_mesh(detail: ArrayMesh) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, simplified)
 	mesh.surface_set_material(0, detail.surface_get_material(0))
 	return mesh
+
+# Extrude a flat garment outline in the XZ plane, leaving negative space around sleeves and cuffs.
+static func _append_cloth_outline(surface: SurfaceTool, envelope: Vector3, outline: PackedVector2Array, half_depth: float, lift := 0.0) -> void:
+	if Geometry2D.is_polygon_clockwise(outline):
+		outline.reverse()
+	var triangles := Geometry2D.triangulate_polygon(outline)
+	var builder := SurfaceTool.new()
+	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	builder.set_smooth_group(-1)
+	var upper := PackedVector3Array()
+	var lower := PackedVector3Array()
+	for point in outline:
+		upper.append(Vector3(point.x, lift + half_depth, point.y))
+		lower.append(Vector3(point.x, lift - half_depth, point.y))
+	for index in range(0, triangles.size(), 3):
+		var a := triangles[index]
+		var b := triangles[index + 1]
+		var c := triangles[index + 2]
+		for vertex in [upper[a], upper[b], upper[c], lower[a], lower[c], lower[b]]:
+			builder.add_vertex(vertex)
+	for index in range(outline.size()):
+		var next := (index + 1) % outline.size()
+		for vertex in [upper[index], lower[next], upper[next], upper[index], lower[index], lower[next]]:
+			builder.add_vertex(vertex)
+	builder.generate_normals()
+	builder.index()
+	_append(surface, builder.commit(), envelope, Vector3.ZERO, Vector3.ONE)
 
 static func _box(surface: SurfaceTool, envelope: Vector3, center: Vector3, scale: Vector3, yaw := 0.0) -> void:
 	_append(surface, BoxMesh.new(), envelope, center, scale, Basis(Vector3.UP, yaw))

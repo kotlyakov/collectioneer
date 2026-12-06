@@ -256,3 +256,13 @@
 
 - Подключить 76 моделей из `game/art/agriculture_catalog.gd`, `game/art/office_machine_catalog.gd`, `game/art/kitchen_service_catalog.gd`, `game/art/school_lab_catalog.gd` через `game/session/order_session.gd`. Пересчитать стартовые позы и обновить формат тестового сохранения.
 - Проверить уникальность, габариты, бюджет геометрии, укладку, жесты, восстановление и все 100 заказов локальным набором Godot и Android CI.
+
+### T11 · запуск без сети на Android
+
+- В `ci/android-smoke.sh` отключить мобильные данные и Wi-Fi на эмуляторе перед первым запуском. Проверить состояние Android и прогнать сценарий сдачи, перелистывания и восстановления после force-stop.
+- Проверки — `bash -n ci/android-smoke.sh` и Android CI.
+
+### T10/P05 · читаемость силуэтов
+
+- Уточнить силуэты носка, пиджака и формы для лунного пряника в `game/art/accessories_catalog.gd`, `item_meshes.gd` и `bakery_catalog.gd`. Сохранить идентификаторы, габариты, позы и формат сохранения.
+- Проверить геометрию, укладки, жесты и восстановление в Godot и Android CI.

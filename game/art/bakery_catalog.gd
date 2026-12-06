@@ -131,11 +131,14 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._cylinder(surface, size, Vector3(0, 0.205, 0), Vector3(0.45, 0.075, 0.45), 10)
 			shapes._append(surface, _round_mesh(), size, Vector3(0, 0.396, 0), Vector3(0.15, 0.18, 0.15))
 		"lever_mooncake_mold":
-			shapes._cylinder(surface, size, Vector3(0, -0.244, 0), Vector3(0.92, 0.46, 0.92), 8)
-			for angle in [0.0, PI / 3.0, PI * 2.0 / 3.0]:
-				shapes._box(surface, size, Vector3(0, -0.437, 0), Vector3(0.73, 0.11, 0.082), angle)
-			shapes._cylinder(surface, size, Vector3(0, 0.156, 0), Vector3(0.19, 0.37, 0.19), 8)
-			shapes._cylinder(surface, size, Vector3(0, 0.377, 0), Vector3(0.76, 0.14, 0.76), 8)
+			shapes._box(surface, size, Vector3(0, -0.307, 0), Vector3(0.94, 0.32, 0.94))
+			shapes._box(surface, size, Vector3(0, -0.129, 0), Vector3(0.80, 0.074, 0.80))
+			shapes._box(surface, size, Vector3(0, -0.474, 0), Vector3(0.57, 0.05, 0.093))
+			shapes._box(surface, size, Vector3(0, -0.474, 0), Vector3(0.093, 0.05, 0.57))
+			shapes._cylinder(surface, size, Vector3(0.073, 0.045, 0), Vector3(0.16, 0.33, 0.16), 6)
+			shapes._box(surface, size, Vector3(0.28, 0.117, 0), Vector3(0.27, 0.43, 0.42))
+			shapes._cylinder(surface, size, Vector3(0.28, 0.285, 0), Vector3(0.19, 0.12, 0.50), 6, false, true)
+			shapes._append(surface, BoxMesh.new(), size, Vector3(-0.027, 0.363, 0), Vector3(0.87, 0.101, 0.29), Basis(Vector3.BACK, -0.17))
 		"pastry_blending_tool":
 			shapes._cylinder(surface, size, Vector3(0, 0.323, 0), Vector3(0.76, 0.30, 0.51), 8, true)
 			for z in [-0.36, -0.18, 0.0, 0.18, 0.36]:

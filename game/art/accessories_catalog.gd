@@ -22,9 +22,14 @@ const ITEMS := [
 static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Script) -> bool:
 	match type:
 		"sock":
-			shapes._box(surface, size, Vector3(-0.2, 0, 0.02), Vector3(0.55, 0.75, 0.94))
-			shapes._box(surface, size, Vector3(0.16, 0, 0.3), Vector3(0.64, 0.8, 0.37))
-			shapes._box(surface, size, Vector3(-0.2, 0, -0.36), Vector3(0.58, 0.97, 0.2))
+			var outline := PackedVector2Array([
+				Vector2(-0.45, -0.48), Vector2(-0.01, -0.48), Vector2(-0.02, 0.014),
+				Vector2(0.13, 0.086), Vector2(0.39, 0.12), Vector2(0.48, 0.23),
+				Vector2(0.48, 0.36), Vector2(0.40, 0.45), Vector2(0.29, 0.48),
+				Vector2(-0.30, 0.48), Vector2(-0.42, 0.42), Vector2(-0.48, 0.28),
+			])
+			shapes._append_cloth_outline(surface, size, outline, 0.30)
+			shapes._box(surface, size, Vector3(-0.229, 0, -0.410), Vector3(0.45, 0.90, 0.139))
 		"mittens":
 			shapes._box(surface, size, Vector3(0.08, 0, 0.03), Vector3(0.75, 0.85, 0.62))
 			shapes._cylinder(surface, size, Vector3(0.2, 0, -0.33), Vector3(0.39, 0.82, 0.32), 8)

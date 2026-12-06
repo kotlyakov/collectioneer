@@ -36,6 +36,22 @@ adb shell wm density 160
 adb shell input keyevent 82
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb install "$apk"
+adb shell cmd connectivity airplane-mode enable
+adb shell svc wifi disable
+adb shell svc data disable
+for ((attempt=0; attempt<10; attempt++)); do
+  airplane=$(adb shell settings get global airplane_mode_on | tr -d '\r')
+  wifi=$(adb shell settings get global wifi_on | tr -d '\r')
+  if [[ "$airplane" == 1 && "$wifi" == 0 ]]; then
+    break
+  fi
+  sleep 1
+done
+if [[ "$airplane" != 1 || "$wifi" != 0 ]]; then
+  printf 'Android offline setup failed: airplane=%s wifi=%s\n' "$airplane" "$wifi" >&2
+  exit 1
+fi
+printf 'Android offline setup: airplane=%s wifi=%s\n' "$airplane" "$wifi"
 adb logcat -c
 launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$package" | tr -d "\r" | tail -n 1)
 [[ "$launcher" == "$package/"* ]]
