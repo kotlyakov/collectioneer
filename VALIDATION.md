@@ -377,3 +377,9 @@ PASS — `bash -n ci/android-smoke.sh`, Godot 4.7.2 и весь headless-наб�
 PASS — [прогон 67](https://github.com/kotlyakov/collectioneer/actions/runs/47606366718), коммит 4e258ac. На эмуляторе API 35 включён авиарежим и отключён Wi-Fi. Игра открылась, приняла фен в первый ящик, отклонила неподходящий предмет, после force-stop восстановила ящик 2 и одну сдачу. На android-packing.png видны комната, куча и центральный ящик.
 
 BLOCKED — T05/T11, проверка Google Pixel 5a. В доступной среде есть эмулятор CI, физическое устройство недоступно. Для приёмки нужны три прогона и проверка жестов по QA_RELEASE.md.
+
+## T11 · надёжность Android CI
+
+PASS — локальный импорт и все 11 headless-проверок Godot. Имитация SCRIPT ERROR при коде выхода 0 остановила проверку.
+
+PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/runs/47626323799), коммит 2f8ab61. Пройдены экспорт и проверка подписи APK, запуск, офлайн-сдача и восстановление прогресса на эмуляторе API 35.
