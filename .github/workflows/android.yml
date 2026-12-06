@@ -60,19 +60,28 @@ jobs:
           echo "BUILD_LABEL=$label" >> "$GITHUB_ENV"
       - name: Test the scene
         run: |
-          godot --headless --path game --editor --import --quit
-          godot --headless --path game --fixed-fps 60 --script res://tests/smoke_test.gd
-          godot --headless --path game --fixed-fps 60 --script res://tests/order_dock_test.gd
-          godot --headless --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd
-          godot --headless --path game --fixed-fps 60 --script res://tests/physics_lab_test.gd
-          godot --headless --path game --script res://tests/order_session_test.gd
-          godot --headless --path game --script res://tests/packing_layout_test.gd
-          godot --headless --path game --script res://tests/order_fulfillment_test.gd
-          godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd
-          godot --headless --path game --fixed-fps 60 --script res://tests/profile_drag.gd
-          godot --headless --path game --fixed-fps 60 --script res://tests/session_checkpoint_test.gd
-          godot --headless --path game --fixed-fps 60 --script res://tests/full_session_test.gd > "$RUNNER_TEMP/full-session.log" 2>&1 || (tail -80 "$RUNNER_TEMP/full-session.log"; exit 1)
-          tail -1 "$RUNNER_TEMP/full-session.log"
+          set -euo pipefail
+          run_godot() {
+            local log
+            log=$(mktemp "$RUNNER_TEMP/godot.XXXXXX")
+            if ! godot "$@" > "$log" 2>&1 || grep -Eq '^[[:space:]]*(SCRIPT ERROR|ERROR):' "$log"; then
+              cat "$log"
+              return 1
+            fi
+            tail -n 8 "$log"
+          }
+          run_godot --headless --path game --editor --import --quit
+          run_godot --headless --path game --fixed-fps 60 --script res://tests/smoke_test.gd
+          run_godot --headless --path game --fixed-fps 60 --script res://tests/order_dock_test.gd
+          run_godot --headless --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd
+          run_godot --headless --path game --fixed-fps 60 --script res://tests/physics_lab_test.gd
+          run_godot --headless --path game --script res://tests/order_session_test.gd
+          run_godot --headless --path game --script res://tests/packing_layout_test.gd
+          run_godot --headless --path game --script res://tests/order_fulfillment_test.gd
+          run_godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd
+          run_godot --headless --path game --fixed-fps 60 --script res://tests/profile_drag.gd
+          run_godot --headless --path game --fixed-fps 60 --script res://tests/session_checkpoint_test.gd
+          run_godot --headless --path game --fixed-fps 60 --script res://tests/full_session_test.gd
       - name: Export and verify arm64 APK
         run: |
           set -euo pipefail
