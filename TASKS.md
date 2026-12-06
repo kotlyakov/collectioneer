@@ -246,3 +246,8 @@
 
 - Подключить 66 моделей из `game/art/seaside_catalog.gd`, `game/art/winter_catalog.gd`, `game/art/wellness_catalog.gd` через `game/session/order_session.gd`. Пересчитать стартовые позы и обновить формат тестового сохранения.
 - Проверить уникальность, габариты, бюджет геометрии, укладку, жесты, восстановление и все 100 заказов локальным набором Godot и Android CI.
+
+### T10/P05 · предметы для освещения, столярного дела и ухода
+
+- Подключить 66 моделей из `game/art/lighting_catalog.gd`, `game/art/woodshop_catalog.gd`, `game/art/wellbeing_catalog.gd` через `game/session/order_session.gd`. Пересчитать стартовые позы и обновить формат тестового сохранения.
+- Проверить уникальность, габариты, бюджет геометрии, укладку, жесты, восстановление и все 100 заказов локальным набором Godot и Android CI.

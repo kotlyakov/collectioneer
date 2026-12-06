@@ -24,7 +24,7 @@ const ITEMS := [
 	{"type": "maple_leaf", "name": "Кленовый лист", "size_m": Vector3(0.13, 0.012, 0.13), "mass_kg": 0.002},
 	{"type": "scallop_shell", "name": "Раковина морского гребешка", "size_m": Vector3(0.093, 0.028, 0.085), "mass_kg": 0.044},
 	{"type": "sea_star_model", "name": "Модель морской звезды", "size_m": Vector3(0.115, 0.026, 0.12), "mass_kg": 0.053},
-	{"type": "mushroom_figurine", "name": "Фигурка боровика", "size_m": Vector3(0.082, 0.099, 0.08), "mass_kg": 0.080},
+	{"type": "spiral_tomato_support_model", "name": "Миниатюра спиральной опоры для томатов", "size_m": Vector3(0.071, 0.23, 0.071), "mass_kg": 0.034},
 	{"type": "quartz_cluster", "name": "Сросток кварца", "size_m": Vector3(0.092, 0.088, 0.066), "mass_kg": 0.19},
 	{"type": "insect_hotel", "name": "Домик для насекомых", "size_m": Vector3(0.13, 0.155, 0.069), "mass_kg": 0.23},
 	{"type": "rain_gauge", "name": "Дождемер", "size_m": Vector3(0.065, 0.22, 0.067), "mass_kg": 0.061},
@@ -247,10 +247,15 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			for index in 5:
 				var angle := TAU * index / 5 - PI / 2
 				_oval(surface, shapes, size, Vector3(0.16 * cos(angle), 0.25, 0.16 * sin(angle)), Vector3(0.065, 0.18, 0.065))
-		"mushroom_figurine":
-			_oval(surface, shapes, size, Vector3(0, -0.18, 0), Vector3(0.48, 0.64, 0.45))
-			shapes._cylinder(surface, size, Vector3(0, 0.10, 0), Vector3(0.96, 0.13, 0.96), 10)
-			_oval(surface, shapes, size, Vector3(0, 0.19, 0), Vector3(1.0, 0.59, 0.98))
+		"spiral_tomato_support_model":
+			_rod(surface, shapes, size, Vector3(0, -0.46, 0), Vector3(0, -0.30, 0), 0.048)
+			_rod(surface, shapes, size, Vector3(0, -0.30, 0), Vector3(0.35, -0.30, 0), 0.048)
+			var start := Vector3(0.35, -0.30, 0)
+			for index in range(1, 11):
+				var angle := TAU * index / 5.0
+				var finish := Vector3(0.35 * cos(angle), -0.30 + index * 0.071, 0.35 * sin(angle))
+				_rod(surface, shapes, size, start, finish, 0.048)
+				start = finish
 		"quartz_cluster":
 			shapes._cylinder(surface, size, Vector3(0, -0.36, 0), Vector3(0.99, 0.25, 0.95), 7)
 			_crystal(surface, shapes, size, Vector3(-0.13, -0.29, 0.02), Vector3(-0.16, 0.32, 0.04), 0.16)

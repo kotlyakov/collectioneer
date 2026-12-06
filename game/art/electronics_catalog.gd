@@ -32,7 +32,7 @@ const ITEMS := [
 	{"type": "desktop_card_terminal", "name": "Платёжный терминал", "size_m": Vector3(0.078, 0.042, 0.154), "mass_kg": 0.123, "color": Color("#697b83")},
 	{"type": "memory_module", "name": "Планка оперативной памяти", "size_m": Vector3(0.133, 0.036, 0.009), "mass_kg": 0.029, "color": Color("#73926c")},
 	{"type": "dip_integrated_circuit", "name": "Микросхема с выводами", "size_m": Vector3(0.044, 0.012, 0.024), "mass_kg": 0.01, "color": Color("#87766b")},
-	{"type": "desktop_power_adapter", "name": "Сетевой блок питания с вилкой", "size_m": Vector3(0.083, 0.044, 0.052), "mass_kg": 0.105, "color": Color("#9e9c92")},
+	{"type": "rotary_resistance_decade_box", "name": "Магазин сопротивлений с поворотными ручками", "size_m": Vector3(0.178, 0.072, 0.115), "mass_kg": 0.24, "color": Color("#ad875d")},
 	{"type": "mini_satellite_dish", "name": "Модель спутниковой тарелки", "size_m": Vector3(0.123, 0.16, 0.131), "mass_kg": 0.12, "color": Color("#9ca4b4")},
 	{"type": "telephone_splitter", "name": "Телефонный разветвитель", "size_m": Vector3(0.052, 0.025, 0.049), "mass_kg": 0.022, "color": Color("#b4a58c")},
 ]
@@ -258,11 +258,14 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			for side in [-1, 1]:
 				for x in [-0.38, -0.19, 0, 0.19, 0.38]:
 					shapes._append(surface, BoxMesh.new(), size, Vector3(x, -0.08, side * 0.36), Vector3(0.043, 0.64, 0.22), Basis(Vector3.RIGHT, side * 0.22))
-		"desktop_power_adapter":
-			shapes._box(surface, size, Vector3(-0.16, -0.01, 0), Vector3(0.64, 0.93, 0.94))
-			for z in [-0.23, 0.23]:
-				shapes._cylinder(surface, size, Vector3(0.33, 0, z), Vector3(0.30, 0.17, 0.11), 6, true)
-			shapes._box(surface, size, Vector3(-0.46, 0.06, 0), Vector3(0.06, 0.40, 0.37))
+		"rotary_resistance_decade_box":
+			shapes._box(surface, size, Vector3(0, -0.22, 0), Vector3(0.99, 0.55, 0.99))
+			shapes._box(surface, size, Vector3(0, 0.08, 0), Vector3(0.91, 0.12, 0.91))
+			for x in [-0.34, -0.115, 0.115, 0.34]:
+				shapes._cylinder(surface, size, Vector3(x, 0.21, 0.09), Vector3(0.16, 0.20, 0.27), 8)
+				shapes._box(surface, size, Vector3(x, 0.37, 0.09), Vector3(0.08, 0.14, 0.21), x * 2.8)
+			for x in [-0.31, 0.31]:
+				shapes._cylinder(surface, size, Vector3(x, 0.26, -0.30), Vector3(0.103, 0.29, 0.16), 6)
 		"mini_satellite_dish":
 			shapes._box(surface, size, Vector3(0, -0.43, 0), Vector3(0.83, 0.12, 0.93))
 			shapes._cylinder(surface, size, Vector3(0, -0.18, -0.11), Vector3(0.15, 0.52, 0.15), 6)
