@@ -373,3 +373,7 @@ PASS — [прогон 66](https://github.com/kotlyakov/collectioneer/actions/ru
 ## T10/P05, T11 · силуэты и офлайн
 
 PASS — `bash -n ci/android-smoke.sh`, Godot 4.7.2 и весь headless-набор из `.github/workflows/android.yml` с `android_drop_fixture.gd`. Проверены все 1000 моделей, 100 заказов, жесты и восстановление. В покое 118 374 треугольника, в куче перекрыто 208 предметов.
+
+PASS — [прогон 67](https://github.com/kotlyakov/collectioneer/actions/runs/47606366718), коммит 4e258ac. На эмуляторе API 35 включён авиарежим и отключён Wi-Fi. Игра открылась, приняла фен в первый ящик, отклонила неподходящий предмет, после force-stop восстановила ящик 2 и одну сдачу. На android-packing.png видны комната, куча и центральный ящик.
+
+BLOCKED — T05/T11, проверка Google Pixel 5a. В доступной среде есть эмулятор CI, физическое устройство недоступно. Для приёмки нужны три прогона и проверка жестов по QA_RELEASE.md.
