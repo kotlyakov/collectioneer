@@ -18,19 +18,22 @@ func _validate() -> bool:
 	var before := state.remaining(first.order_id)
 	if state.deliver(first.id, 101) or state.deliver(-1, first.order_id) or state.remaining(first.order_id) != before:
 		return false
-	var swapped_id := -1
-	var swapped_order := -1
-	for item: Dictionary in session.items:
-		if item.order_id != first.order_id and item.type == first.type:
-			swapped_id = item.id
-			swapped_order = item.order_id
-			break
-	if swapped_id < 0 or not state.deliver(swapped_id, first.order_id) or not state.deliver(first.id, swapped_order):
+	var other_order := 2 if first.order_id == 1 else 1
+	if state.deliver(first.id, other_order):
+		return false
+	if not _validate_equivalent_items():
 		return false
 	for index in range(session.items.size() - 1, -1, -1):
 		var item: Dictionary = session.items[index]
-		if item.id == swapped_id or item.id == first.id:
-			continue
 		if not state.deliver(item.id, item.order_id) or state.deliver(item.id, item.order_id):
 			return false
 	return state.is_complete() and state.completed_orders == 100
+
+
+# Keep the interchangeable-item rule covered without adding repeats to the room.
+func _validate_equivalent_items() -> bool:
+	var state := Fulfillment.new({
+		"orders": [{"id": 1, "required": {"fixture": 1}}, {"id": 2, "required": {"fixture": 1}}],
+		"items": [{"id": 1, "type": "fixture", "order_id": 1}, {"id": 2, "type": "fixture", "order_id": 2}],
+	})
+	return state.deliver(2, 1) and state.deliver(1, 2) and state.is_complete()

@@ -251,3 +251,8 @@
 
 - Подключить 66 моделей из `game/art/lighting_catalog.gd`, `game/art/woodshop_catalog.gd`, `game/art/wellbeing_catalog.gd` через `game/session/order_session.gd`. Пересчитать стартовые позы и обновить формат тестового сохранения.
 - Проверить уникальность, габариты, бюджет геометрии, укладку, жесты, восстановление и все 100 заказов локальным набором Godot и Android CI.
+
+### T10/P05 · полный каталог: ферма, офис, кафе и школьная лаборатория
+
+- Подключить 76 моделей из `game/art/agriculture_catalog.gd`, `game/art/office_machine_catalog.gd`, `game/art/kitchen_service_catalog.gd`, `game/art/school_lab_catalog.gd` через `game/session/order_session.gd`. Пересчитать стартовые позы и обновить формат тестового сохранения.
+- Проверить уникальность, габариты, бюджет геометрии, укладку, жесты, восстановление и все 100 заказов локальным набором Godot и Android CI.

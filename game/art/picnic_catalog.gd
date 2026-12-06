@@ -12,7 +12,7 @@ const ITEMS := [
 	{"type": "folding_picnic_table_model", "name": "Миниатюра складного стола для пикника", "size_m": Vector3(0.19, 0.12, 0.14), "mass_kg": 0.14},
 	{"type": "rolled_picnic_mat", "name": "Свёрнутый коврик для пикника", "size_m": Vector3(0.25, 0.11, 0.11), "mass_kg": 0.22},
 	{"type": "insulated_flask", "name": "Термос с крышкой-кружкой", "size_m": Vector3(0.087, 0.24, 0.087), "mass_kg": 0.34},
-	{"type": "handled_ice_bucket", "name": "Ведёрко для льда с дужкой", "size_m": Vector3(0.14, 0.20, 0.14), "mass_kg": 0.23},
+	{"type": "notched_barbecue_skewer_rack", "name": "Складная стойка с шампурами", "size_m": Vector3(0.224, 0.075, 0.165), "mass_kg": 0.155},
 ]
 
 
@@ -89,18 +89,17 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._cylinder(surface, size, Vector3(0, 0.106, 0), Vector3(0.63, 0.16, 0.63), 10)
 			shapes._cylinder(surface, size, Vector3(0, 0.308, 0), Vector3(0.99, 0.327, 0.99), 10)
 			shapes._cylinder(surface, size, Vector3(0, 0.12, 0), Vector3(0.99, 0.058, 0.99), 10)
-		"handled_ice_bucket":
-			var bucket := CylinderMesh.new()
-			bucket.height = 1.0
-			bucket.top_radius = 0.5
-			bucket.bottom_radius = 0.35
-			bucket.radial_segments = 10
-			bucket.cap_top = false
-			shapes._append(surface, bucket, size, Vector3(0, -0.22, 0), Vector3(0.96, 0.49, 0.96))
-			shapes._ring(surface, size, Vector3(0, 0.025, 0), Vector3(0.99, 0.12, 0.99))
-			for side in [-1, 1]:
-				shapes._append(surface, BoxMesh.new(), size, Vector3(side * 0.358, 0.22, 0), Vector3(0.039, 0.38, 0.045), Basis(Vector3.BACK, side * 0.35))
-			shapes._box(surface, size, Vector3(0, 0.395, 0), Vector3(0.64, 0.055, 0.066))
+		"notched_barbecue_skewer_rack":
+			for x in [-0.29, 0.29]:
+				shapes._box(surface, size, Vector3(x, -0.21, 0), Vector3(0.067, 0.45, 0.78))
+				for z in [-0.37, 0.37]:
+					shapes._box(surface, size, Vector3(x, -0.41, z), Vector3(0.25, 0.16, 0.093))
+				for z in [-0.33, -0.081, 0.163, 0.38]:
+					shapes._box(surface, size, Vector3(x, 0.075, z), Vector3(0.067, 0.12, 0.08))
+			for index in range(3):
+				var z := -0.212 + index * 0.246
+				shapes._box(surface, size, Vector3(-0.02, 0.104, z), Vector3(0.79, 0.046, 0.034))
+				shapes._box(surface, size, Vector3(0.394, 0.104, z), Vector3(0.186, 0.13, 0.116))
 		_:
 			return false
 	return true
