@@ -13,6 +13,7 @@ var _title: Label
 var _manifest: VBoxContainer
 var _manifest_scroll: ScrollContainer
 var _panel: PanelContainer
+var _status_panel: PanelContainer
 
 const CARD_MIN_WIDTH := 170.0
 const CARD_HEIGHT := 210.0
@@ -183,18 +184,21 @@ func finish_carry(point: Vector2) -> void:
 func _ready() -> void:
 	if fulfillment != null and OS.is_debug_build():
 		var measure := Button.new()
+		measure.name = "DebugMeasure"
 		measure.text = "Замер · 10 с"
 		measure.position = Vector2(16, 16)
 		measure.custom_minimum_size.y = 48
 		measure.pressed.connect(func(): get_parent().measure_gameplay())
 		add_child(measure)
 		var reduced := Button.new()
+		reduced.name = "DebugReducedMeasure"
 		reduced.text = "Замер 3D · 75%"
 		reduced.position = Vector2(740, 16)
 		reduced.custom_minimum_size.y = 48
 		reduced.pressed.connect(func(): get_parent().measure_gameplay(0.75))
 		add_child(reduced)
 		var lab := Button.new()
+		lab.name = "DebugPhysicsLab"
 		lab.text = "Физика · 1000"
 		lab.position = Vector2(146, 16)
 		lab.custom_minimum_size.y = 48
@@ -204,6 +208,7 @@ func _ready() -> void:
 		)
 		add_child(lab)
 	var version := Label.new()
+	version.name = "BuildVersion"
 	version.position = Vector2(16, 68)
 	version.text = str(ProjectSettings.get_setting("application/config/version")).strip_edges()
 	if version.text.is_empty():
@@ -215,14 +220,35 @@ func _ready() -> void:
 	add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_panel.offset_top = -232
+	_status_panel = PanelContainer.new()
+	_status_panel.name = "StatusToast"
+	_status_panel.anchor_left = 0.5
+	_status_panel.anchor_right = 0.5
+	_status_panel.offset_left = -280
+	_status_panel.offset_right = 280
+	_status_panel.offset_top = 78
+	_status_panel.offset_bottom = 136
+	_status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var status_style := StyleBoxFlat.new()
+	status_style.bg_color = Color("#28343A").darkened(0.08)
+	status_style.border_color = Color("#F1BD72")
+	status_style.set_border_width_all(2)
+	status_style.set_corner_radius_all(12)
+	status_style.set_content_margin_all(10)
+	_status_panel.add_theme_stylebox_override("panel", status_style)
+	add_child(_status_panel)
 	_status = Label.new()
-	_status.position = Vector2(18, 18)
+	_status.name = "StatusMessage"
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.custom_minimum_size = Vector2(540, 38)
 	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status.add_theme_font_size_override("font_size", 18)
 	_status.add_theme_color_override("font_color", Color("#fff7e8"))
 	_status.add_theme_color_override("font_outline_color", Color("#29221b"))
 	_status.add_theme_constant_override("outline_size", 5)
-	add_child(_status)
+	_status_panel.add_child(_status)
 	_queue = ScrollContainer.new()
 	_queue.name = "OrderQueue"
 	_queue.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

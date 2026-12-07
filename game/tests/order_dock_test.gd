@@ -1,15 +1,27 @@
 extends SceneTree
 
+const Session = preload("res://session/order_session.gd")
+const Fulfillment = preload("res://session/order_fulfillment.gd")
+
 func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	root.size = Vector2i(960, 540)
 	var scene := load("res://scenes/warehouse.tscn") as PackedScene
 	var warehouse := scene.instantiate()
+	warehouse.get_node("OrderDock").fulfillment = Fulfillment.new(Session.generate(4524))
 	root.add_child(warehouse)
 	await process_frame
 	await process_frame
 	var dock := warehouse.get_node("OrderDock")
+	var toast := dock.get_node("StatusToast") as Control
+	for node_name in ["DebugMeasure", "DebugPhysicsLab", "DebugReducedMeasure", "BuildVersion"]:
+		var control := dock.get_node(node_name) as Control
+		if toast.get_global_rect().intersects(control.get_global_rect()):
+			push_error("Status toast must not overlap build diagnostics or version labels")
+			quit(1)
+			return
 	var queue := dock.find_child("OrderQueue", true, false) as ScrollContainer
 	var cards: HBoxContainer = dock._cards as HBoxContainer
 	if dock._buttons.size() != 100 or dock._title.text != "Ящик 1 из 100":
@@ -17,9 +29,10 @@ func _run() -> void:
 		quit(1)
 		return
 	var first_thumb := dock._card_thumbnails[1] as TextureRect
+	var second_thumb := dock._card_thumbnails[2] as TextureRect
 	var last_thumb := dock._card_thumbnails[100] as TextureRect
-	if first_thumb == null or last_thumb == null or first_thumb.texture != last_thumb.texture or not first_thumb.texture is ViewportTexture:
-		push_error("All order cards must reuse the 3D box thumbnail")
+	if first_thumb == null or second_thumb == null or last_thumb == null or first_thumb.texture == second_thumb.texture or second_thumb.texture != last_thumb.texture or not first_thumb.texture is ViewportTexture or not second_thumb.texture is ViewportTexture:
+		push_error("Order cards must reuse the open and closed 3D box thumbnails")
 		quit(1)
 		return
 	var visible_count := 0
@@ -56,7 +69,7 @@ func _run() -> void:
 		visible_rows[label.text] = true
 	var catalog: Array = dock.Session.CATALOG
 	for item: Dictionary in catalog:
-		if expected.has(item.type) and not visible_rows.has("%s × %d" % [item.name, expected[item.type]]):
+		if expected.has(item.type) and not visible_rows.has("%s 0/%d" % [item.name, expected[item.type]]):
 			push_error("Manifest row must match the generated item type and quantity")
 			quit(1)
 			return

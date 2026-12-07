@@ -81,7 +81,8 @@ func _ready() -> void:
 	item_released.connect(_on_item_released)
 	item_grabbed.connect(_wake_item)
 	_stats = Label.new()
-	_stats.position = Vector2(250, 28)
+	_stats.name = "DebugFrameStats"
+	_stats.position = Vector2(320, 28)
 	_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dock.add_child(_stats)
 	set_process(false)
