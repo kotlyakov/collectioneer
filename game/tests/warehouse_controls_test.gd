@@ -55,10 +55,35 @@ func _run() -> void:
 		push_error("Two fingers must move the orbit camera")
 		quit(1)
 		return
+	var focus := camera.unproject_position(Vector3(box.position.x, 0.0, box.position.z))
+	var focus_before := camera.unproject_position(Vector3(box.position.x, 0.0, box.position.z))
+	var zoom_start: float = warehouse._distance
+	warehouse.zoom_by(0.5, focus)
+	var focus_after := camera.unproject_position(Vector3(box.position.x, 0.0, box.position.z))
+	if warehouse._distance >= zoom_start or focus_before.distance_to(focus_after) > 4.0:
+		push_error("Pinch zoom must magnify around its focal point")
+		quit(1)
+		return
+	warehouse.zoom_by(0.000001, focus)
+	if warehouse._distance < warehouse.MIN_CAMERA_DISTANCE or camera.fov > warehouse.MIN_CAMERA_FOV or camera.near > 0.005:
+		push_error("Small objects must fill the view while staying in front of the camera near plane")
+		quit(1)
+		return
+	var tiny_top := camera.unproject_position(Vector3(box.position.x, 0.008, box.position.z))
+	var tiny_bottom := camera.unproject_position(Vector3(box.position.x, 0.0, box.position.z))
+	if tiny_top.distance_to(tiny_bottom) < root.size.y * 0.6:
+		push_error("A 8 mm test object must fill at least 60% of the short screen side at max zoom")
+		quit(1)
+		return
+	warehouse.zoom_by(100.0)
+	if warehouse._distance > warehouse.MAX_CAMERA_DISTANCE:
+		push_error("Zoom out must stay within the camera range")
+		quit(1)
+		return
 	warehouse.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	if not warehouse._touches.is_empty():
 		push_error("Focus loss must clear tracked fingers")
 		quit(1)
 		return
-	print("PASS: screen touch picks, moves and releases the box, pinch orbits, focus loss cancels")
+	print("PASS: screen touch, focused zoom, close-up bounds, pinch orbit, and focus-loss cancellation")
 	quit(0)

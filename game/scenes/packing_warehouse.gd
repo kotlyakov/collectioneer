@@ -64,7 +64,7 @@ func _ready() -> void:
 		_catalog[entry.type] = entry
 		var collision := BoxShape3D.new()
 		collision.size = Vector3(entry.size_m.x, maxf(entry.size_m.y, 0.008), entry.size_m.z)
-		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, entry.get("color", Dock.item_color(index))), collision]
+		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, entry.get("color", Dock.realistic_item_color(entry.type, index))), collision]
 	_room = Room.new()
 	add_child(_room)
 	_build_orders()
@@ -363,12 +363,26 @@ func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 		_dock.show_status(_catalog[type].name)
 		return
 	if not _fulfillment.can_deliver(body.get_meta("item_id"), _dock.selected_order):
-		_dock.show_status("%s не требуется в этом ящике" % _catalog[type].name)
+		_dock.show_rejection("Эта вещь не нужна\nв ящике №%d" % _dock.selected_order)
+		_bounce_rejected_item(body)
 		if OS.is_debug_build():
 			print("COLLECTIONEER_ITEM_REJECTED ", _dock.selected_order, " ", type)
 		return
 	if _pack(body, _dock.selected_order):
 		_dock.finish_carry(point)
+
+func _bounce_rejected_item(body: RigidBody3D) -> void:
+	if not is_instance_valid(body) or body.is_queued_for_deletion():
+		return
+	_activate(body)
+	_wake_near(body)
+	var random := RandomNumberGenerator.new()
+	random.randomize()
+	var direction := Vector3(random.randf_range(-1.0, 1.0), 0.0, random.randf_range(-1.0, 1.0)).normalized()
+	if direction.is_zero_approx():
+		direction = Vector3.RIGHT
+	body.apply_central_impulse((direction * 0.85 + Vector3.UP * 1.15) * body.mass)
+	body.apply_torque_impulse(Vector3(random.randf_range(-0.2, 0.2), random.randf_range(-0.3, 0.3), random.randf_range(-0.2, 0.2)) * body.mass)
 
 func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 	var packing: Dictionary = _packings.get(order_id, {})

@@ -383,3 +383,11 @@ BLOCKED — T05/T11, проверка Google Pixel 5a. В доступной с�
 PASS — локальный импорт и все 11 headless-проверок Godot. Имитация SCRIPT ERROR при коде выхода 0 остановила проверку.
 
 PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/runs/47626323799), коммит 2f8ab61. Пройдены экспорт и проверка подписи APK, запуск, офлайн-сдача и восстановление прогресса на эмуляторе API 35.
+
+## Обновление интерфейса и визуала — 07.12.2026
+
+- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/order_dock_test.gd` (Godot 4.7.2). Одновременно видны три увеличенных ящика на экране 960×540; у всех 100 ящиков есть этикетка, первый/последний заказ и длинный список сверяются с сессией.
+- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd`. Pinch удерживает точку фокуса, разрешает крупный план до заданной границы, затем отдаляет и сохраняет поворот/панорамирование.
+- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`. Проверены все 1000 цветных материалов, неподходящая сдача без зачёта, положительный физический импульс возврата и исчезновение сообщения после анимации.
+- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/full_session_test.gd`. Все 100 ящиков закрылись, 1000 вещей приняты, показано завершение игры. Утечек объектов при выходе нет.
+- SKIP — визуальный осмотр Android APK и физического Pixel 5a; запуск workflow ожидает коммит этих изменений. Производительность Pixel 5a остаётся открытой по T05/T11.

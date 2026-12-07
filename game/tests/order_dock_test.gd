@@ -11,26 +11,37 @@ func _run() -> void:
 	await process_frame
 	var dock := warehouse.get_node("OrderDock")
 	var queue := dock.find_child("OrderQueue", true, false) as ScrollContainer
-	var cards := queue.get_child(0)
-	if cards.get_child_count() != 100 or dock._title.text != "Ящик 1 из 100":
+	var cards: HBoxContainer = dock._cards as HBoxContainer
+	if dock._buttons.size() != 100 or dock._title.text != "Ящик 1 из 100":
 		push_error("Expected 100 boxes with the first selected")
 		quit(1)
 		return
-	var first_thumb := cards.get_child(0).get_child(0) as TextureRect
-	var last_thumb := cards.get_child(99).get_child(0) as TextureRect
+	var first_thumb := dock._card_thumbnails[1] as TextureRect
+	var last_thumb := dock._card_thumbnails[100] as TextureRect
 	if first_thumb == null or last_thumb == null or first_thumb.texture != last_thumb.texture or not first_thumb.texture is ViewportTexture:
 		push_error("All order cards must reuse the 3D box thumbnail")
 		quit(1)
 		return
-	var initial_position: Vector2 = dock._title.global_position
+	var visible_count := 0
+	for order_id: int in dock._buttons:
+		if queue.get_global_rect().intersects(dock._buttons[order_id].get_global_rect()):
+			visible_count += 1
+		if dock._buttons[order_id].find_child("ShippingLabel", true, false) == null:
+			push_error("Every crate must carry its own readable shipping label")
+			quit(1)
+			return
+	if visible_count != 3:
+		push_error("Exactly three enlarged crates must fit in the bottom carousel")
+		quit(1)
+		return
 	queue.scroll_horizontal = int(queue.get_h_scroll_bar().max_value)
 	await process_frame
-	if queue.scroll_horizontal <= 0 or dock._title.global_position != initial_position:
-		push_error("Order manifest must stay fixed when the queue scrolls")
+	if queue.scroll_horizontal <= 0:
+		push_error("Crate carousel must scroll independently")
 		quit(1)
 		return
 	var expected: Dictionary = dock._orders[99].required
-	var last := cards.get_child(99) as Button
+	var last := dock._buttons[100] as Button
 	last.button_pressed = true
 	last.pressed.emit()
 	await process_frame
@@ -41,7 +52,7 @@ func _run() -> void:
 		return
 	var visible_rows := {}
 	for row in dock._manifest.get_children():
-		var label := row.get_child(1) as Label
+		var label := row as Label
 		visible_rows[label.text] = true
 	var catalog: Array = dock.Session.CATALOG
 	for item: Dictionary in catalog:
@@ -49,5 +60,5 @@ func _run() -> void:
 			push_error("Manifest row must match the generated item type and quantity")
 			quit(1)
 			return
-	print("PASS: 100 order cards, fixed manifest, and correct generated item quantities")
+	print("PASS: three visible large crates, shipping labels, scrolling, and correct item quantities")
 	quit(0)

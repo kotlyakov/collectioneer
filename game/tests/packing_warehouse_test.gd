@@ -22,6 +22,7 @@ func _run() -> void:
 	var types := {}
 	var names := {}
 	var silhouettes := {}
+	var material_colors := {}
 	for entry: Dictionary in game.Session.CATALOG:
 		var mesh: Mesh = game._geometry[entry.type][0]
 		var envelope := AABB(-entry.size_m * 0.5, entry.size_m).grow(0.001)
@@ -30,6 +31,10 @@ func _run() -> void:
 		var bounds := mesh.get_aabb()
 		if not require(bounds.has_volume(), "Empty geometry: " + entry.type):
 			return
+		var material := mesh.surface_get_material(0) as StandardMaterial3D
+		if not require(material != null, "Every item must use a visible physical-material color: " + entry.type):
+			return
+		material_colors[material.albedo_color.to_html()] = true
 		var arrays := mesh.surface_get_arrays(0)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -51,6 +56,8 @@ func _run() -> void:
 		types[entry.type] = true
 		names[entry.name] = true
 		silhouettes[outline] = entry.type
+	if not require(material_colors.size() >= 40, "Material palette must give the 1000 models varied natural colors"):
+		return
 	var wanted: RigidBody3D
 	var wanted_type := ""
 	var bad: RigidBody3D
@@ -92,7 +99,15 @@ func _run() -> void:
 	if not require(dock._buttons[1].size.x >= 150 and absf(drop.x - 480) <= 2, "Larger open box stays centered"):
 		return
 	game.item_released.emit(bad, drop)
-	if not require(not bad.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial, "Wrong type must stay on the floor"):
+	await physics_frame
+	var rejection: PanelContainer = dock._rejection_panel as PanelContainer
+	var rejection_text: Label = rejection.get_node("Message") as Label if rejection != null else null
+	if not require(not bad.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial, "Wrong type must stay in the warehouse without changing the order"):
+		return
+	if not require(rejection.visible and rejection_text.text.contains("не нужна") and not bad.freeze and bad.linear_velocity.y > 0.0 and game._moving.has(bad.get_instance_id()), "Wrong type must show a centered rejection and bounce back into active physics"):
+		return
+	await create_timer(1.45).timeout
+	if not require(not rejection.visible, "The outlined rejection message must dissolve after the bounce"):
 		return
 	game.item_released.emit(wanted, Vector2(638, 200))
 	if not require(not wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial, "Dropping outside the box must leave the item on the floor"):

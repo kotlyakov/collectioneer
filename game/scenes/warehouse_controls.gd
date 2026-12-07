@@ -16,8 +16,13 @@ var _pick_screen := Vector2.ZERO
 var _pick_pending := false
 var field_bounds := Vector2(4, 3)
 var grab_lift := 0.0
+const MIN_CAMERA_DISTANCE := 0.05
+const MAX_CAMERA_DISTANCE := 15.0
+const MIN_CAMERA_FOV := 1.0
+const MAX_CAMERA_FOV := 75.0
 
 func _ready() -> void:
+	camera.near = 0.005
 	_update_camera()
 
 func _input(event: InputEvent) -> void:
@@ -51,7 +56,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var before := previous - other
 			var after: Vector2 = event.position - other
 			if before.length() > 5.0 and after.length() > 5.0:
-				_distance = clampf(_distance * before.length() / after.length(), 2.8, 15.0)
+				_zoom_at((previous + other) * 0.5, before.length() / after.length())
 				_azimuth -= before.angle_to(after)
 				_update_camera()
 		elif _touches.size() == 1 and not _pick_pending and not is_instance_valid(_grabbed):
@@ -116,6 +121,27 @@ func _ray_hit(screen: Vector2) -> Dictionary:
 
 func _project(screen: Vector2, plane: Plane) -> Variant:
 	return plane.intersects_ray(camera.project_ray_origin(screen), camera.project_ray_normal(screen))
+
+func zoom_by(factor: float, screen_point := Vector2(-1.0, -1.0)) -> void:
+	var focus := get_viewport().get_visible_rect().get_center() if screen_point == Vector2(-1.0, -1.0) else screen_point
+	_zoom_at(focus, factor)
+
+func _zoom_at(screen_point: Vector2, factor: float) -> void:
+	if factor <= 0.0:
+		return
+	var ground := Plane(Vector3.UP, 0.0)
+	var focus_before: Variant = _project(screen_point, ground)
+	var scale_factor := sqrt(factor)
+	_distance = clampf(_distance * scale_factor, MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE)
+	camera.fov = clampf(camera.fov * scale_factor, MIN_CAMERA_FOV, MAX_CAMERA_FOV)
+	_update_camera()
+	var focus_after: Variant = _project(screen_point, ground)
+	if focus_before != null and focus_after != null:
+		var shift: Vector3 = focus_before - focus_after
+		_target += shift
+		_target.x = clampf(_target.x, -field_bounds.x, field_bounds.x)
+		_target.z = clampf(_target.z, -field_bounds.y, field_bounds.y)
+		_update_camera()
 
 func _update_camera() -> void:
 	var direction := Vector3(0, 0.64, 0.77).normalized().rotated(Vector3.UP, _azimuth)

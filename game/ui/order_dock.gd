@@ -4,12 +4,6 @@ const Session = preload("res://session/order_session.gd")
 signal order_selected(order_id: int)
 
 const SESSION_SEED := 4524
-const ITEM_COLORS := [
-	Color.SLATE_GRAY, Color.ORANGE_RED, Color.OLIVE, Color.SADDLE_BROWN,
-	Color.ROYAL_BLUE, Color.MAROON, Color.TEAL, Color.GOLD,
-	Color.CORAL, Color.SILVER, Color.DARK_ORANGE, Color.SEA_GREEN,
-]
-
 var _orders: Array[Dictionary] = Session.generate(SESSION_SEED).orders
 var selected_order := 1
 var fulfillment: RefCounted
@@ -20,10 +14,16 @@ var _manifest: VBoxContainer
 var _manifest_scroll: ScrollContainer
 var _panel: PanelContainer
 
-const CARD_WIDTH := 150.0
+const CARD_MIN_WIDTH := 170.0
+const CARD_HEIGHT := 210.0
 var _queue: ScrollContainer
 var _cards: HBoxContainer
 var _buttons: Dictionary[int, Button] = {}
+var _card_thumbnails: Dictionary[int, TextureRect] = {}
+var _card_captions: Dictionary[int, Label] = {}
+var _order_manifests: Dictionary[int, VBoxContainer] = {}
+var _manifest_panels: Dictionary[int, PanelContainer] = {}
+var _card_width := CARD_MIN_WIDTH
 var _leading: Control
 var _trailing: Control
 var _closed_box: Texture2D
@@ -33,10 +33,33 @@ var _closing := false
 var _carousel_finger := -1
 var _carousel_start := Vector2.ZERO
 var _carousel_scroll_start := 0
+var _manifest_finger := -1
+var _manifest_start := Vector2.ZERO
+var _rejection_panel: PanelContainer
+var _rejection_tween: Tween
 
 func _input(event: InputEvent) -> void:
 	if fulfillment == null or _queue == null:
 		return
+	if event is InputEventScreenTouch:
+		if event.pressed and _manifest_panels.has(selected_order) and _manifest_panels[selected_order].get_global_rect().has_point(event.position):
+			_manifest_finger = event.index
+			_manifest_start = event.position
+			return
+		if not event.pressed and event.index == _manifest_finger:
+			_manifest_finger = -1
+			return
+	if event is InputEventScreenDrag and event.index == _manifest_finger:
+		var drag: Vector2 = event.position - _manifest_start
+		if absf(drag.x) > 24.0 and absf(drag.x) > absf(drag.y) * 1.2:
+			_manifest_finger = -1
+			_carousel_finger = event.index
+			_carousel_start = _manifest_start
+			_carousel_scroll_start = _queue.scroll_horizontal
+			_queue.scroll_horizontal = _carousel_scroll_start - roundi(drag.x)
+			get_viewport().set_input_as_handled()
+		else:
+			return
 	if event is InputEventScreenTouch:
 		if event.pressed and _carousel_finger == -1 and _queue.get_global_rect().has_point(event.position):
 			_carousel_finger = event.index
@@ -51,8 +74,9 @@ func _input(event: InputEvent) -> void:
 				return
 			var distance: float = event.position.x - _carousel_start.x
 			if absf(distance) >= 24.0:
-				_queue.scroll_horizontal = _carousel_scroll_start - roundi(distance)
-				_snap_to_center()
+				var direction := 1 if distance < 0.0 else -1
+				var steps := maxi(1, roundi(absf(distance) / (_card_width + 10.0)))
+				_show_order(clampi(selected_order + direction * steps, 1, _orders.size()) - 1)
 			else:
 				for order_id: int in _buttons:
 					if _buttons[order_id].get_global_rect().has_point(event.position):
@@ -190,89 +214,92 @@ func _ready() -> void:
 	_panel = PanelContainer.new()
 	add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_panel.offset_top = -177
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	_panel.add_child(row)
-
-	var summary := VBoxContainer.new()
-	summary.custom_minimum_size.x = 200
-	row.add_child(summary)
+	_panel.offset_top = -232
 	_status = Label.new()
-	_status.position = Vector2(16, 96)
+	_status.position = Vector2(18, 18)
 	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status.add_theme_font_size_override("font_size", 18)
+	_status.add_theme_color_override("font_color", Color("#fff7e8"))
+	_status.add_theme_color_override("font_outline_color", Color("#29221b"))
+	_status.add_theme_constant_override("outline_size", 5)
 	add_child(_status)
-	_title = Label.new()
-	summary.add_child(_title)
-	_manifest_scroll = ScrollContainer.new()
-	_manifest_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_manifest_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	summary.add_child(_manifest_scroll)
-	_manifest = VBoxContainer.new()
-	_manifest.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_manifest_scroll.add_child(_manifest)
-
 	_queue = ScrollContainer.new()
-	var queue := _queue
-	queue.name = "OrderQueue"
-	queue.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	queue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	queue.follow_focus = true
-	row.add_child(queue)
-	var cards := HBoxContainer.new()
-	_cards = cards
-	queue.add_child(cards)
+	_queue.name = "OrderQueue"
+	_queue.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_queue.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_queue.offset_left = 12
+	_queue.offset_right = -12
+	_queue.offset_top = 8
+	_queue.offset_bottom = -8
+	_queue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_queue.follow_focus = true
+	_panel.add_child(_queue)
+	_cards = HBoxContainer.new()
+	_cards.add_theme_constant_override("separation", 10)
+	_queue.add_child(_cards)
 	_open_box = _make_box_thumbnail()
 	if fulfillment != null:
 		_closed_box = _make_box_thumbnail(true)
-		_leading = Control.new()
-		cards.add_child(_leading)
-		queue.resized.connect(_resize_carousel)
-
+	_leading = Control.new()
+	_cards.add_child(_leading)
 	for index in range(_orders.size()):
+		var order_id := index + 1
 		var button := Button.new()
-		var title := "Ящик %d" % (index + 1)
-		button.tooltip_text = title
-		button.custom_minimum_size = Vector2(CARD_WIDTH, 140)
+		button.tooltip_text = "Ящик %d" % order_id
+		button.custom_minimum_size = Vector2(CARD_MIN_WIDTH, CARD_HEIGHT)
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.toggle_mode = true
 		button.button_group = _selection
 		button.pressed.connect(_show_order.bind(index))
-		cards.add_child(button)
-		_buttons[index + 1] = button
+		_cards.add_child(button)
+		_buttons[order_id] = button
 		var thumbnail := TextureRect.new()
 		thumbnail.texture = _open_box if fulfillment == null or index == 0 else _closed_box
 		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		thumbnail.position = Vector2(15, 2)
-		thumbnail.size = Vector2(120, 94)
 		button.add_child(thumbnail)
+		_card_thumbnails[order_id] = thumbnail
+		var label_style := StyleBoxFlat.new()
+		label_style.bg_color = Color("#f5e6c6")
+		label_style.border_color = Color("#6e472b")
+		label_style.set_border_width_all(2)
+		label_style.set_corner_radius_all(4)
+		label_style.content_margin_left = 7
+		label_style.content_margin_right = 7
+		label_style.content_margin_top = 4
+		label_style.content_margin_bottom = 4
+		var label_panel := PanelContainer.new()
+		label_panel.name = "ShippingLabel"
+		label_panel.add_theme_stylebox_override("panel", label_style)
+		label_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.add_child(label_panel)
+		_manifest_panels[order_id] = label_panel
+		var scroll := ScrollContainer.new()
+		scroll.name = "ManifestLabel"
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label_panel.add_child(scroll)
+		var lines := VBoxContainer.new()
+		lines.name = "ManifestRows"
+		lines.add_theme_constant_override("separation", 0)
+		lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(lines)
+		_order_manifests[order_id] = lines
 		var caption := Label.new()
-		caption.text = title
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.position.y = 97
-		caption.size.x = CARD_WIDTH
+		caption.add_theme_font_size_override("font_size", 15)
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(caption)
-		var previews := HBoxContainer.new()
-		previews.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		button.add_child(previews)
-		previews.position = Vector2(53, 121)
-		var required: Dictionary = _orders[index].required
-		var preview_count := 0
-		for item_index in Session.CATALOG.size():
-			if required.has(Session.CATALOG[item_index].type):
-				previews.add_child(_swatch(item_index))
-				preview_count += 1
-				if preview_count == 3:
-					break
+		_card_captions[order_id] = caption
 		if index == 0:
 			button.set_pressed_no_signal(true)
+	_trailing = Control.new()
+	_cards.add_child(_trailing)
+	_queue.resized.connect(_resize_carousel)
+	_resize_carousel.call_deferred()
 	if fulfillment != null:
-		_trailing = Control.new()
-		cards.add_child(_trailing)
-		_resize_carousel.call_deferred()
+		_make_zoom_controls()
 	_show_order(0)
 
 var _item_icons: Dictionary[String, AtlasTexture] = {}
@@ -354,14 +381,15 @@ func _show_order(index: int) -> void:
 	if fulfillment != null:
 		var old := _buttons.get(selected_order) as Button
 		if old != null:
-			(old.get_child(0) as TextureRect).texture = _closed_box
-		(_buttons[index + 1].get_child(0) as TextureRect).texture = _open_box
+			_card_thumbnails[selected_order].texture = _closed_box
+		_card_thumbnails[index + 1].texture = _open_box
 	selected_order = index + 1
 	refresh_manifest()
 	order_selected.emit(selected_order)
 	if fulfillment != null:
 		_buttons[selected_order].set_pressed_no_signal(true)
-		_center_card.call_deferred(selected_order)
+		_resize_carousel.call_deferred()
+		_center_after_layout.call_deferred(selected_order)
 		if OS.is_debug_build() and selected_order != 1:
 			print("COLLECTIONEER_CAROUSEL_CHANGED ", selected_order)
 
@@ -375,12 +403,33 @@ func _carousel_center() -> float:
 	return get_viewport().get_visible_rect().get_center().x - _queue.global_position.x
 
 func _resize_carousel() -> void:
-	if _trailing == null:
+	if _trailing == null or _queue == null or _queue.size.x <= 0.0:
 		return
 	var separation := _cards.get_theme_constant("separation")
-	_leading.custom_minimum_size.x = maxf(0, _carousel_center() - CARD_WIDTH * 0.5 - separation)
-	_trailing.custom_minimum_size.x = maxf(0, _queue.size.x - _carousel_center() - CARD_WIDTH * 0.5 - separation)
-	_center_card.call_deferred(selected_order)
+	_card_width = maxf(CARD_MIN_WIDTH, (_queue.size.x - separation * 2.0) / 3.0)
+	if selected_order == 1 or selected_order == _buttons.size():
+		var boundary_width := (_queue.size.x * 0.5 - separation) / 2.5
+		_card_width = maxf(CARD_MIN_WIDTH, minf(_card_width, boundary_width))
+	var card_height := maxf(CARD_HEIGHT, _queue.size.y - 8.0)
+	for order_id: int in _buttons:
+		var button := _buttons[order_id]
+		button.custom_minimum_size = Vector2(_card_width, card_height)
+		var thumbnail := _card_thumbnails[order_id]
+		thumbnail.position = Vector2.ZERO
+		thumbnail.size = Vector2(_card_width, card_height - 18.0)
+		var panel := _manifest_panels[order_id]
+		panel.position = Vector2(_card_width * 0.235, card_height * 0.42)
+		panel.size = Vector2(_card_width * 0.68, card_height * 0.37)
+		var caption := _card_captions[order_id]
+		caption.position = Vector2(4, card_height - 25.0)
+		caption.size = Vector2(_card_width - 8.0, 22.0)
+	_leading.custom_minimum_size.x = maxf(0, _carousel_center() - _card_width * 0.5 - separation)
+	_trailing.custom_minimum_size.x = maxf(0, _queue.size.x - _carousel_center() - _card_width * 0.5 - separation)
+	_center_after_layout.call_deferred(selected_order)
+
+func _center_after_layout(order_id: int) -> void:
+	await get_tree().process_frame
+	_center_card(order_id)
 
 func _center_card(order_id: int) -> void:
 	if order_id != selected_order or _closing:
@@ -408,12 +457,14 @@ func restore_selection(order_id: int) -> void:
 		if fulfillment.remaining(id) == 0:
 			var card := _buttons[id]
 			_buttons.erase(id)
+			_card_thumbnails.erase(id)
+			_card_captions.erase(id)
+			_order_manifests.erase(id)
+			_manifest_panels.erase(id)
 			_cards.remove_child(card)
 			card.queue_free()
 	if _buttons.is_empty():
-		_title.text = "Все ящики собраны"
-		for row in _manifest.get_children():
-			row.queue_free()
+		_show_completion()
 	else:
 		var active: int = order_id if _buttons.has(order_id) else _buttons.keys()[0]
 		_show_order(active - 1)
@@ -423,21 +474,22 @@ func close_order(order_id: int) -> void:
 	if card == null or _closing:
 		return
 	_closing = true
-	var icon := card.get_child(0) as TextureRect
-	icon.texture = _closed_box
+	_card_thumbnails[order_id].texture = _closed_box
 	card.disabled = true
 	var tween := create_tween()
 	tween.tween_interval(0.25)
 	tween.tween_property(card, "modulate:a", 0.0, 0.24)
 	await tween.finished
 	_buttons.erase(order_id)
+	_card_thumbnails.erase(order_id)
+	_card_captions.erase(order_id)
+	_order_manifests.erase(order_id)
+	_manifest_panels.erase(order_id)
 	_cards.remove_child(card)
 	card.queue_free()
 	_closing = false
 	if _buttons.is_empty():
-		_title.text = "Все ящики собраны"
-		for row in _manifest.get_children():
-			row.queue_free()
+		_show_completion()
 		return
 	var next := int(_buttons.keys().back())
 	for id: int in _buttons:
@@ -450,50 +502,157 @@ func close_order(order_id: int) -> void:
 func show_status(message: String) -> void:
 	_status.text = message
 
-func refresh_manifest() -> void:
-	var index := selected_order - 1
-	_title.text = "Ящик %d из %d" % [index + 1, _orders.size()]
-	for child in _manifest.get_children():
-		_manifest.remove_child(child)
-		child.queue_free()
-	var required: Dictionary = _orders[index].required
-	for item_index in Session.CATALOG.size():
-		var item: Dictionary = Session.CATALOG[item_index]
-		var count: int = required.get(item.type, 0)
-		if count == 0:
-			continue
-		var row := HBoxContainer.new()
-		_manifest.add_child(row)
-		if _item_icons.has(item.type):
-			var icon := TextureRect.new()
-			icon.texture = _item_icons[item.type]
-			icon.custom_minimum_size = Vector2(26, 26)
-			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(icon)
-		else:
-			row.add_child(_swatch(item_index))
+func _show_completion() -> void:
+	if _title != null and is_instance_valid(_title) and _title.name == "Completion":
+		return
+	var label := Label.new()
+	label.name = "Completion"
+	label.text = "Все ящики собраны"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 28)
+	label.add_theme_color_override("font_color", Color("#fff1cf"))
+	label.add_theme_color_override("font_outline_color", Color("#3d2c20"))
+	label.add_theme_constant_override("outline_size", 6)
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	label.offset_left = -270
+	label.offset_top = -32
+	label.offset_right = 270
+	label.offset_bottom = 32
+	add_child(label)
+	_title = label
+	_status.text = "Поздравляем!"
+	_manifest = null
+	_manifest_scroll = null
+
+func show_rejection(message: String) -> void:
+	if _rejection_tween != null and _rejection_tween.is_running():
+		_rejection_tween.kill()
+	if _rejection_panel == null:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#29221ef2")
+		style.border_color = Color("#f1bd72")
+		style.set_border_width_all(3)
+		style.set_corner_radius_all(16)
+		style.shadow_color = Color("#00000099")
+		style.shadow_size = 12
+		style.content_margin_left = 22
+		style.content_margin_right = 22
+		style.content_margin_top = 14
+		style.content_margin_bottom = 14
+		_rejection_panel = PanelContainer.new()
+		_rejection_panel.add_theme_stylebox_override("panel", style)
+		_rejection_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_rejection_panel.offset_left = -230
+		_rejection_panel.offset_top = -54
+		_rejection_panel.offset_right = 230
+		_rejection_panel.offset_bottom = 54
+		_rejection_panel.pivot_offset = Vector2(230, 54)
+		_rejection_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var label := Label.new()
+		label.name = "Message"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if fulfillment == null:
-			label.text = "%s × %d" % [item.name, count]
-		else:
-			var left: int = fulfillment.required_count(selected_order, item.type)
-			label.text = "%s %d/%d" % [item.name, count - left, count]
-		row.add_child(label)
+		label.add_theme_font_size_override("font_size", 23)
+		label.add_theme_color_override("font_color", Color("#fff6df"))
+		label.add_theme_color_override("font_outline_color", Color("#100d0b"))
+		label.add_theme_constant_override("outline_size", 4)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rejection_panel.add_child(label)
+		add_child(_rejection_panel)
+	var message_label := _rejection_panel.get_node("Message") as Label
+	message_label.text = message
+	_rejection_panel.modulate.a = 0.0
+	_rejection_panel.scale = Vector2(0.9, 0.9)
+	_rejection_panel.show()
+	_rejection_tween = create_tween().set_parallel(true)
+	_rejection_tween.tween_property(_rejection_panel, "modulate:a", 1.0, 0.12)
+	_rejection_tween.tween_property(_rejection_panel, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_rejection_tween.chain().tween_interval(0.7)
+	_rejection_tween.tween_property(_rejection_panel, "modulate:a", 0.0, 0.45)
+	_rejection_tween.finished.connect(_rejection_panel.hide)
+
+func _make_zoom_controls() -> void:
+	var controls := HBoxContainer.new()
+	controls.name = "ZoomControls"
+	controls.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	controls.offset_left = -118
+	controls.offset_top = 76
+	controls.offset_right = -16
+	controls.offset_bottom = 128
+	controls.add_theme_constant_override("separation", 8)
+	add_child(controls)
+	for data in [["−", 1.35], ["+", 0.74]]:
+		var button := Button.new()
+		button.text = data[0]
+		button.tooltip_text = "Приблизить" if data[0] == "+" else "Отдалить"
+		button.custom_minimum_size = Vector2(48, 48)
+		button.add_theme_font_size_override("font_size", 26)
+		button.pressed.connect(func(): get_parent().zoom_by(data[1]))
+		controls.add_child(button)
+
+func refresh_manifest() -> void:
+	for order_id: int in _buttons:
+		var rows := _order_manifests[order_id]
+		for child in rows.get_children():
+			rows.remove_child(child)
+			child.queue_free()
+		var required: Dictionary = _orders[order_id - 1].required
+		for item_index in Session.CATALOG.size():
+			var item: Dictionary = Session.CATALOG[item_index]
+			var count: int = required.get(item.type, 0)
+			if count == 0:
+				continue
+			var label := Label.new()
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			label.add_theme_font_size_override("font_size", 12)
+			label.add_theme_color_override("font_color", Color("#33251a"))
+			if fulfillment == null:
+				label.text = "%s × %d" % [item.name, count]
+			else:
+				var left: int = fulfillment.required_count(order_id, item.type)
+				label.text = "%s %d/%d" % [item.name, count - left, count]
+			rows.add_child(label)
+		_card_captions[order_id].text = "Ящик %d из %d" % [order_id, _orders.size()]
+	_title = _card_captions[selected_order]
+	_manifest = _order_manifests[selected_order]
+	_manifest_scroll = _manifest_panels[selected_order].get_child(0) as ScrollContainer
 	_manifest_scroll.scroll_vertical = 0
+	for id: int in _order_manifests:
+		if id != selected_order:
+			(_manifest_panels[id].get_child(0) as ScrollContainer).scroll_vertical = 0
 
-func _swatch(item_index: int) -> ColorRect:
-	var rect := ColorRect.new()
-	rect.color = Session.CATALOG[item_index].get("color", item_color(item_index))
-	rect.custom_minimum_size = Vector2(12, 12)
-	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return rect
+static func realistic_item_color(type: String, index: int) -> Color:
+	var key := type.to_lower()
+	var palette: Array[Color]
+	if _has_any(key, ["food", "apple", "pear", "banana", "lemon", "carrot", "bread", "dough", "cake", "pastry", "fruit", "vegetable", "mushroom", "coffee", "tea", "wine", "milk", "cheese", "soup", "tomato", "grape", "berry", "potato", "biscuit", "baking"]):
+		palette = [Color("#a94735"), Color("#d59b48"), Color("#78934c"), Color("#e1bd63"), Color("#7d5140"), Color("#b76f58")]
+	elif _has_any(key, ["plant", "seed", "leaf", "tree", "flower", "garden", "bonsai", "pine", "cattail", "lavender", "tulip", "sunflower", "acorn", "maple", "fern", "reed", "moss", "sprout"]):
+		palette = [Color("#58784b"), Color("#798c58"), Color("#93805a"), Color("#7d6a53"), Color("#6a805e")]
+	elif _has_any(key, ["wood", "timber", "book", "archive", "paper", "post", "parcel", "cardboard", "board", "shelf", "desk", "envelope", "letter", "card", "pencil", "clipboard", "folder"]):
+		palette = [Color("#b49a72"), Color("#876446"), Color("#d2c19e"), Color("#705647"), Color("#9b7952")]
+	elif _has_any(key, ["sock", "shirt", "clothing", "garment", "jacket", "scarf", "tie", "fabric", "cloth", "yarn", "knit", "textile", "dress", "robe", "blanket", "purse", "backpack", "sail", "shoe", "mittens", "hoodie", "jeans"]):
+		palette = [Color("#526a82"), Color("#6f6658"), Color("#8c5a51"), Color("#9a8b70"), Color("#55685e"), Color("#d0c4aa")]
+	elif _has_any(key, ["glass", "bottle", "lens", "crystal", "aquarium", "vase", "jar", "mirror", "window", "spectacle", "eyeglass"]):
+		palette = [Color("#8eabb0"), Color("#bac9c1"), Color("#7f9a92"), Color("#a6b5c3")]
+	elif _has_any(key, ["ceramic", "porcelain", "clay", "pottery", "mug", "cup", "plate", "bowl", "tile", "sink", "toilet"]):
+		palette = [Color("#d2c8b7"), Color("#9e7d63"), Color("#78868a"), Color("#c5b08c")]
+	elif _has_any(key, ["steel", "metal", "iron", "brass", "copper", "screw", "wrench", "plier", "clamp", "saw", "tool", "bike", "wheel", "key", "spoon", "fork", "knife", "solder", "measuring", "tripod", "hinge", "wire", "hardware", "lock", "chain", "chrome", "bolt", "drill"]):
+		palette = [Color("#92999a"), Color("#6e777b"), Color("#b2b1a7"), Color("#7a7064")]
+		if _has_any(key, ["brass", "gold", "copper"]):
+			palette = [Color("#a77b45"), Color("#bf985c"), Color("#8d633d")]
+	elif _has_any(key, ["toy", "plastic", "electronics", "computer", "mouse", "remote", "keyboard", "router", "phone", "circuit", "robot", "gadget", "gamepad"]):
+		palette = [Color("#657d8a"), Color("#82909a"), Color("#8c7869"), Color("#617461"), Color("#9b7955")]
+	else:
+		palette = [Color("#626c70"), Color("#71766d"), Color("#8d7b65"), Color("#526577"), Color("#82706b"), Color("#9a8c77")]
+	var choice := posmod(hash(key) + index, palette.size())
+	return palette[choice]
 
-static func item_color(index: int) -> Color:
-	if index < ITEM_COLORS.size():
-		return ITEM_COLORS[index]
-	return Color.from_hsv(fposmod(index * 0.618034, 1.0), 0.65, 0.88)
+static func _has_any(value: String, parts: Array[String]) -> bool:
+	for part in parts:
+		if value.contains(part):
+			return true
+	return false
