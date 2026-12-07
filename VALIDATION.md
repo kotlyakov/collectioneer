@@ -391,3 +391,9 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`. Проверены все 1000 цветных материалов, неподходящая сдача без зачёта, положительный физический импульс возврата и исчезновение сообщения после анимации.
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/full_session_test.gd`. Все 100 ящиков закрылись, 1000 вещей приняты, показано завершение игры. Утечек объектов при выходе нет.
 - SKIP — визуальный осмотр Android APK и физического Pixel 5a; запуск workflow ожидает коммит этих изменений. Производительность Pixel 5a остаётся открытой по T05/T11.
+### Android CI #69 — 07.12.2026
+
+- Godot 4.7.2 scene import, 11 automated scene/integration tests, and arm64 APK export/signature verification: PASS.
+- Android API 35 emulator install, offline launch, room render, and one valid delivery: PASS.
+- Rejected-item gesture: FAIL. Diagnostic log had no `COLLECTIONEER_ITEM_REJECTED`; fixture selected `model_amphitheater` at screen y=308, the exact upper edge of the bottom dock, so the UI could consume the touch.
+- Corrective check: `godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd` PASS; after limiting picks to y<284, rejected target is `school_abacus` at (691,269). `ci/android-smoke.sh` now waits for the awakened physics island to settle before the second swipe. Full Android rerun pending.

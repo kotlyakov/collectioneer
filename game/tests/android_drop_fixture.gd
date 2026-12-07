@@ -17,6 +17,15 @@ func _run() -> void:
 		push_error("No reachable item for the first order")
 		quit(1)
 		return
+	# Model the state after the first real touch. Packing wakes nearby rigid
+	# bodies, so a rejection coordinate chosen before that interaction can go
+	# stale before the Android smoke test sends its second gesture.
+	if not room._pack(accepted.body, 1):
+		push_error("Could not simulate the first accepted delivery")
+		quit(1)
+		return
+	for _frame in 240:
+		await physics_frame
 	var rejected := _find_pick(room, false, accepted.point)
 	if rejected.is_empty():
 		push_error("No reachable mismatched item far from the accepted pick")
@@ -34,14 +43,16 @@ func _find_pick(room: Node, matching: bool, accepted_point := Vector2.ZERO) -> D
 		if (room._fulfillment.required_count(1, type) > 0) != matching:
 			continue
 		var point: Vector2 = room.camera.unproject_position(body.global_position).round()
-		if not Rect2(24, 132, 912, 208).has_point(point):
+		# Keep fixture taps above the dock's top edge (308 px at 960×540), so
+		# overlay controls cannot capture the touch instead of the 3D item.
+		if not Rect2(24, 132, 912, 152).has_point(point):
 			continue
 		var distance := absf(point.x - accepted_point.x)
 		if not matching and distance <= farthest:
 			continue
 		if not _supports_touch(room, body, point):
 			continue
-		candidate = {"point": point, "type": type}
+		candidate = {"point": point, "type": type, "body": body}
 		if matching:
 			return candidate
 		farthest = distance
