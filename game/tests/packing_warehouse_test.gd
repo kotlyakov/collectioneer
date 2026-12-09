@@ -1,5 +1,7 @@
 extends SceneTree
 
+const ItemMeshes = preload("res://art/item_meshes.gd")
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -16,6 +18,31 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	await process_frame
+	for type in ["toy_car", "book", "mug", "banknote"]:
+		var sample := ItemMeshes.make(type, Vector3.ONE, Color("#c34332"))
+		var sample_material := sample.surface_get_material(0) as StandardMaterial3D
+		var sample_arrays := sample.surface_get_arrays(0)
+		var sample_vertices: PackedVector3Array = sample_arrays[Mesh.ARRAY_VERTEX]
+		var sample_colors: PackedColorArray = sample_arrays[Mesh.ARRAY_COLOR] if sample_arrays[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+		var palette := {}
+		for color in sample_colors:
+			palette[color.to_html()] = true
+		if not require(sample_colors.size() == sample_vertices.size() and palette.size() >= 2 and sample_material.vertex_color_use_as_albedo, "Composite item must render distinct realistic part colors: " + type):
+			return
+		var required_colors: Array[Color] = []
+		var base_color := Color("#c34332")
+		match type:
+			"toy_car":
+				required_colors = [Color("#292c30"), Color("#a8cbd0"), base_color]
+			"book":
+				required_colors = [Color("#e9dfca"), Color("#882e23"), Color("#d98a7f")]
+			"mug":
+				required_colors = [base_color, Color("#76503a")]
+			"banknote":
+				required_colors = [base_color, Color("#f0d7a3")]
+		for expected_color in required_colors:
+			if not require(palette.has(expected_color.to_html()), "Composite item part must use its intended color: " + type):
+				return
 	var order: Dictionary = game._session.orders[0]
 	if not require(game.Session.CATALOG.size() == game.Session.ITEM_COUNT, "The playable catalog must contain exactly 1000 modeled types"):
 		return
@@ -23,6 +50,7 @@ func _run() -> void:
 	var names := {}
 	var silhouettes := {}
 	var material_colors := {}
+	var lod_color_probe := false
 	for entry: Dictionary in game.Session.CATALOG:
 		var mesh: Mesh = game._geometry[entry.type][0]
 		var envelope := AABB(-entry.size_m * 0.5, entry.size_m).grow(0.001)
@@ -34,10 +62,24 @@ func _run() -> void:
 		var material := mesh.surface_get_material(0) as StandardMaterial3D
 		if not require(material != null, "Every item must use a visible physical-material color: " + entry.type):
 			return
-		material_colors[material.albedo_color.to_html()] = true
 		var arrays := mesh.surface_get_arrays(0)
+		var vertex_colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+		if vertex_colors.is_empty():
+			material_colors[material.albedo_color.to_html()] = true
+		else:
+			for vertex_color in vertex_colors:
+				material_colors[vertex_color.to_html()] = true
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		if not lod_color_probe and indices.size() > 600:
+			var room_mesh := ItemMeshes.make_room_mesh(mesh)
+			if room_mesh != mesh:
+				var room_arrays := room_mesh.surface_get_arrays(0)
+				var room_vertices: PackedVector3Array = room_arrays[Mesh.ARRAY_VERTEX]
+				var room_colors: PackedColorArray = room_arrays[Mesh.ARRAY_COLOR] if room_arrays[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+				if not require(room_colors.size() == room_vertices.size(), "Generated room LOD must preserve per-part colors: " + entry.type):
+					return
+				lod_color_probe = true
 		var normalized := PackedVector3Array()
 		for vertex: Vector3 in vertices:
 			normalized.append(((vertex - bounds.position) / bounds.size).snapped(Vector3.ONE * 0.0001))
@@ -57,6 +99,8 @@ func _run() -> void:
 		names[entry.name] = true
 		silhouettes[outline] = entry.type
 	if not require(material_colors.size() >= 40, "Material palette must give the 1000 models varied natural colors"):
+		return
+	if not require(lod_color_probe, "At least one detailed item must generate a lower-detail mesh while preserving color"):
 		return
 	var wanted: RigidBody3D
 	var wanted_type := ""

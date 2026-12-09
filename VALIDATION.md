@@ -414,3 +414,12 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 - Диагностика SwiftShader: игровой сценарий p95 200,9 мс при масштабе 100% и 205,4 мс при 75%; лабораторный режим p95 84,1 мс в покое и 77,8 мс при контакте. Эти числа не являются замером Pixel 5a.
 - PASS — [Android CI №73](https://github.com/kotlyakov/collectioneer/actions/runs/47904518679), SHA `e53199d`; коммит статуса, код игры идентичен №72.
 - SKIP — реальный Google Pixel 5a недоступен. Его замеры и проверка крупного плана/читаемости владельцем остаются открытыми.
+
+### T19 — первый многокомпонентный раскрас — 09.12.2026
+
+- RED — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`: тест остановился на ожидаемой проверке `Composite item must render distinct realistic part colors: toy_car`.
+- PASS — та же команда после изменения: проверены отдельные цвета четырёх моделей (`toy_car`, `book`, `mug`, `banknote`), использование вершинных цветов материалом, сохранение массива цветов в room mesh/LOD, каталог из 1000 моделей, вариативность палитры, физика и отказ сдачи.
+- PASS — все 11 Godot-регрессий на Godot 4.7.2: `smoke_test.gd`, `order_dock_test.gd`, `warehouse_controls_test.gd`, `physics_lab_test.gd`, `order_session_test.gd`, `packing_layout_test.gd`, `order_fulfillment_test.gd`, `packing_warehouse_test.gd`, `profile_drag.gd`, `session_checkpoint_test.gd`, `full_session_test.gd`. Полный сценарий принял все 1000 вещей в 100 ящиков.
+- PASS — `godot --headless --path game --editor --import --quit`; `git diff --check`.
+- INFO — импорт выдал предупреждение `Unable to open Android 'build-tools' directory`; Android export в этой среде не запускался. Для headless drag test p95 составил 4,81 мс, что не подтверждает время GPU-кадра.
+- SKIP — визуальный Android-снимок, расход памяти/кадра на устройстве и ручная проверка на Pixel. T19 остаётся DOING.

@@ -161,9 +161,47 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
-	material.albedo_color = color
+	if not ["toy_car", "book", "mug", "banknote"].has(type):
+		material.albedo_color = color
+		surface.set_material(material)
+		return surface.commit()
 	surface.set_material(material)
-	return surface.commit()
+	var source := surface.commit()
+	var arrays := source.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colors := PackedColorArray()
+	colors.resize(vertices.size())
+	for index in vertices.size():
+		colors[index] = _part_color(type, vertices[index] / size, color)
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	material.albedo_color = Color.WHITE
+	material.vertex_color_use_as_albedo = true
+	mesh.surface_set_material(0, material)
+	return mesh
+
+static func _part_color(type: String, point: Vector3, base: Color) -> Color:
+	match type:
+		"toy_car":
+			if point.y < -0.13 and absf(point.x) > 0.18 and absf(point.z) > 0.26:
+				return Color("#292c30")
+			if point.y > 0.05 and point.x > -0.39 and point.x < 0.15 and absf(point.z) < 0.34:
+				return Color("#a8cbd0")
+		"book":
+			if point.x < -0.39:
+				return base.darkened(0.30)
+			if absf(point.y) > 0.39:
+				return base.lightened(0.38)
+			if absf(point.x) > 0.43 or absf(point.z) > 0.43:
+				return Color("#e9dfca")
+		"mug":
+			if point.x > 0.19:
+				return Color("#76503a")
+		"banknote":
+			if point.y > 0.32:
+				return Color("#f0d7a3")
+	return base
 
 # Keep the detailed mesh for the manifest and held-object preview. An
 # item in the room occupies fewer pixels and can use the first simplified mesh.
