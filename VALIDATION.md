@@ -421,5 +421,5 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 - PASS — та же команда после изменения: проверены отдельные цвета четырёх моделей (`toy_car`, `book`, `mug`, `banknote`), использование вершинных цветов материалом, сохранение массива цветов в room mesh/LOD, каталог из 1000 моделей, вариативность палитры, физика и отказ сдачи.
 - PASS — все 11 Godot-регрессий на Godot 4.7.2: `smoke_test.gd`, `order_dock_test.gd`, `warehouse_controls_test.gd`, `physics_lab_test.gd`, `order_session_test.gd`, `packing_layout_test.gd`, `order_fulfillment_test.gd`, `packing_warehouse_test.gd`, `profile_drag.gd`, `session_checkpoint_test.gd`, `full_session_test.gd`. Полный сценарий принял все 1000 вещей в 100 ящиков.
 - PASS — `godot --headless --path game --editor --import --quit`; `git diff --check`.
-- INFO — импорт выдал предупреждение `Unable to open Android 'build-tools' directory`; Android export в этой среде не запускался. Для headless drag test p95 составил 4,81 мс, что не подтверждает время GPU-кадра.
+- INFO — импорт выдал предупреждение `Unable to open Android 'build-tools' directory`; Android export в этой среде не запускался. Для headless drag test p95 составил 5,38 мс, что не подтверждает время GPU-кадра.
 - SKIP — визуальный Android-снимок, расход памяти/кадра на устройстве и ручная проверка на Pixel. T19 остаётся DOING.
