@@ -26,6 +26,20 @@ wait_for_log() {
   return 1
 }
 
+# PACKING_READY is emitted before Android's compositor presents the room.
+wait_for_screen() {
+  local screen=$1 file=$2
+  for ((attempt=0; attempt<45; attempt++)); do
+    adb exec-out screencap -p > "$file"
+    if /usr/bin/python3 ci/frame_ready.py "$screen" "$file"; then
+      return 0
+    fi
+    sleep 1
+  done
+  printf 'Screen did not appear: %s (%s)\n' "$screen" "$file" >&2
+  return 1
+}
+
 # Resolve a reachable item for the actual catalog and baked room in this commit.
 fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd)
 read -r _ pick_x pick_y drop_x drop_y item_type <<< "$(grep '^ANDROID_DROP ' <<< "$fixture")"
@@ -58,8 +72,7 @@ launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.acti
 adb shell am start -W -n "$launcher"
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
-sleep 3
-adb exec-out screencap -p > build/android-packing.png
+wait_for_screen room build/android-packing.png
 adb shell input swipe "$pick_x" "$pick_y" "$drop_x" "$drop_y" 1000
 wait_for_log "COLLECTIONEER_ITEM_GRABBED"
 wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"

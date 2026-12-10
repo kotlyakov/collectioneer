@@ -91,6 +91,8 @@ jobs:
           "$sdk/build-tools/36.1.0/apksigner" verify build/collectioneer-debug.apk
           unzip -Z1 build/collectioneer-debug.apk | grep -Fx 'lib/arm64-v8a/libgodot_android.so'
           sha256sum build/collectioneer-debug.apk > build/collectioneer-debug.apk.sha256
+      - name: Prepare screenshot checks
+        run: sudo apt-get install -y python3-pil
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

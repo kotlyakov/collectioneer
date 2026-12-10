@@ -423,3 +423,5 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 - PASS — `godot --headless --path game --editor --import --quit`; `git diff --check`.
 - INFO — импорт выдал предупреждение `Unable to open Android 'build-tools' directory`; Android export в этой среде не запускался. Для headless drag test p95 составил 5,38 мс, что не подтверждает время GPU-кадра.
 - SKIP — визуальный Android-снимок, расход памяти/кадра на устройстве и ручная проверка на Pixel. T19 остаётся DOING.
+
+10.12.2026 · B37. На сохранённых Android-кадрах №76 детектор отклонил пустой android-packing.png и кадр физической лаборатории, принял android-gameplay-measure.png с тремя этикетками. Проверка: python3 ci/frame_ready.py room <путь к кадру>. bash -n ci/android-smoke.sh прошёл. Результат нового эмуляторного прогона записывается отдельно.
