@@ -487,3 +487,5 @@ PASS — Godot 4.7.2, импорт и 11 локальных сценариев A
 PASS — [Android CI №95](https://github.com/kotlyakov/collectioneer/actions/runs/49012520210), 3cf92cf. Godot, экспорт arm64, полный Android smoke и рендер каталога. В скачанном листе продуктов проверены позиции 254, 260 и 264. SHA-256 APK: abece5462a8757cca04e7741ea262d63c2f2ca5562f8daef270a9656dd3688eb.
 
 PASS — Godot 4.7.2, импорт и 11 сценариев для садовых моделей. Регрессия выявила одноцветный меш кактуса до правки. После правок прошли проверки палитр кактуса, бонсая и гнома, а также сквозное завершение 100 заказов.
+
+PASS — [Android CI №96](https://github.com/kotlyakov/collectioneer/actions/runs/49013047305), bfdc9d7. Godot, экспорт arm64, полный Android smoke и рендер каталога. В скачанном листе сада проверены позиции 223, 225 и 226. SHA-256 APK: c2d9e02aa1130f6c67d8f34d11eabfc2c9fd01c5b512bfb53d566050875bbd2c.
