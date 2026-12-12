@@ -98,6 +98,28 @@ wait_for_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=75'
 sleep 2
 adb exec-out screencap -p > build/android-gameplay-measure-75.png
 wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=75'
+# Exercise the shared zoom path on the installed APK and inspect the scene
+# below the controls, above the carton list.
+adb exec-out screencap -p > build/android-before-zoom.png
+adb shell input tap 921 102
+adb shell input tap 921 102
+sleep 2
+adb exec-out screencap -p > build/android-zoom.png
+/usr/bin/python3 - <<'CHECK_ZOOM'
+from PIL import Image, ImageChops
+
+region = (260, 145, 700, 300)
+with Image.open("build/android-before-zoom.png") as original, Image.open("build/android-zoom.png") as zoomed:
+    before = original.convert("RGB").crop(region)
+    after = zoomed.convert("RGB").crop(region)
+    if len(after.getcolors(256) or range(257)) < 32:
+        raise SystemExit("Zoom frame does not contain a rendered room")
+    delta = ImageChops.difference(before, after)
+    changed = sum(max(rgb) > 16 for rgb in delta.getdata())
+    if changed < before.width * before.height * 0.1:
+        raise SystemExit("Zoom controls did not visibly change the room")
+CHECK_ZOOM
+adb logcat -d > build/android-logcat.txt
 adb shell input tap 190 40
 wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
 sleep 2
@@ -121,25 +143,6 @@ if [[ "$restored_order" != "$selected_order" ]]; then
   printf 'Expected active order %s after restart, got %s\n' "$selected_order" "${restored_order:-missing}" >&2
   exit 1
 fi
-# Exercise the shared zoom path on the installed APK and inspect the scene
-# below the controls, above the carton list.
-adb shell input tap 921 102
-adb shell input tap 921 102
-sleep 2
-adb exec-out screencap -p > build/android-zoom.png
-/usr/bin/python3 - <<'CHECK_ZOOM'
-from PIL import Image, ImageChops
-
-region = (260, 145, 700, 300)
-with Image.open("build/android-packing.png") as original, Image.open("build/android-zoom.png") as zoomed:
-    before = original.convert("RGB").crop(region)
-    after = zoomed.convert("RGB").crop(region)
-    delta = ImageChops.difference(before, after)
-    changed = sum(max(rgb) > 16 for rgb in delta.getdata())
-    if changed < before.width * before.height * 0.1:
-        raise SystemExit("Zoom controls did not visibly change the room")
-CHECK_ZOOM
-adb logcat -d > build/android-logcat.txt
 if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
   exit 1
 fi
