@@ -161,7 +161,7 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
-	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano"].has(type):
+	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba"].has(type):
 		material.albedo_color = color
 		surface.set_material(material)
 		return surface.commit()
@@ -183,6 +183,18 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 
 static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 	match type:
+		"headphones":
+			if point.y < -0.02 and absf(point.x) < 0.28:
+				return Color("#353439")
+			return Color("#6a4e42")
+		"vinyl_record":
+			if point.y > 0.26 and absf(point.x) < 0.18 and absf(point.z) < 0.18:
+				return Color("#ba6752")
+			return Color("#2d2b2f")
+		"kalimba":
+			if point.y > 0.42:
+				return Color("#a5adb0")
+			return Color("#8f6341")
 		"rubber_duck":
 			if point.x > 0.43 and point.y > 0.0:
 				return Color("#cc6230")
