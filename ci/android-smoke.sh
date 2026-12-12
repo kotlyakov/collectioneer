@@ -121,6 +121,25 @@ if [[ "$restored_order" != "$selected_order" ]]; then
   printf 'Expected active order %s after restart, got %s\n' "$selected_order" "${restored_order:-missing}" >&2
   exit 1
 fi
+# Exercise the shared zoom path on the installed APK and inspect the scene
+# below the controls, above the carton list.
+adb shell input tap 921 102
+adb shell input tap 921 102
+sleep 2
+adb exec-out screencap -p > build/android-zoom.png
+/usr/bin/python3 - <<'CHECK_ZOOM'
+from PIL import Image, ImageChops
+
+region = (260, 145, 700, 300)
+with Image.open("build/android-packing.png") as original, Image.open("build/android-zoom.png") as zoomed:
+    before = original.convert("RGB").crop(region)
+    after = zoomed.convert("RGB").crop(region)
+    delta = ImageChops.difference(before, after)
+    changed = sum(max(rgb) > 16 for rgb in delta.getdata())
+    if changed < before.width * before.height * 0.1:
+        raise SystemExit("Zoom controls did not visibly change the room")
+CHECK_ZOOM
+adb logcat -d > build/android-logcat.txt
 if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
   exit 1
 fi

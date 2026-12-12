@@ -7,6 +7,7 @@ signal item_released(body: RigidBody3D, screen_position: Vector2)
 var _target := Vector3.ZERO
 var _azimuth := 0.0
 var _distance := 7.8
+var _pinch_height := 0.0
 var _touches: Dictionary[int, Vector2] = {}
 var _grabbed: RigidBody3D
 var _grab_plane: Plane
@@ -47,6 +48,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_pick_screen = event.position
 			else:
 				_release()
+				if _touches.size() == 2:
+					var points := _touches.values()
+					var midpoint: Vector2 = (points[0] + points[1]) * 0.5
+					var hit := _ray_hit(midpoint)
+					var surface: Vector3 = hit.get("position", Vector3.ZERO)
+					_pinch_height = maxf(0.0, surface.y)
 	elif event is InputEventScreenDrag and _touches.has(event.index):
 		var previous: Vector2 = _touches[event.index]
 		_touches[event.index] = event.position
@@ -56,11 +63,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			var before := previous - other
 			var after: Vector2 = event.position - other
 			if before.length() > 5.0 and after.length() > 5.0:
-				_zoom_at((previous + other) * 0.5, before.length() / after.length())
-				_azimuth -= before.angle_to(after)
-				_update_camera()
+				_zoom_at((previous + other) * 0.5, (event.position + other) * 0.5,
+					before.length() / after.length(), _pinch_height, before.angle_to(after))
 		elif _touches.size() == 1 and not _pick_pending and not is_instance_valid(_grabbed):
-			var ground := Plane(Vector3.UP, 0)
+			var ground := Plane(Vector3.UP, _target.y)
 			var old_point: Variant = _project(previous, ground)
 			var new_point: Variant = _project(event.position, ground)
 			if old_point != null and new_point != null:
@@ -124,18 +130,21 @@ func _project(screen: Vector2, plane: Plane) -> Variant:
 
 func zoom_by(factor: float, screen_point := Vector2(-1.0, -1.0)) -> void:
 	var focus := get_viewport().get_visible_rect().get_center() if screen_point == Vector2(-1.0, -1.0) else screen_point
-	_zoom_at(focus, factor)
+	_zoom_at(focus, focus, factor, _target.y)
 
-func _zoom_at(screen_point: Vector2, factor: float) -> void:
+func _zoom_at(previous: Vector2, current: Vector2, factor: float, height: float, rotation := 0.0) -> void:
 	if factor <= 0.0:
 		return
-	var ground := Plane(Vector3.UP, 0.0)
-	var focus_before: Variant = _project(screen_point, ground)
+	var plane := Plane(Vector3.UP, height)
+	var focus_before: Variant = _project(previous, plane)
 	var scale_factor := sqrt(factor)
-	_distance = clampf(_distance * scale_factor, MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE)
+	var distance := clampf(_distance * scale_factor, MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE)
+	_target.y = clampf(lerpf(height, _target.y, distance / _distance), 0.0, maxf(height, _target.y))
+	_distance = distance
+	_azimuth -= rotation
 	camera.fov = clampf(camera.fov * scale_factor, MIN_CAMERA_FOV, MAX_CAMERA_FOV)
 	_update_camera()
-	var focus_after: Variant = _project(screen_point, ground)
+	var focus_after: Variant = _project(current, plane)
 	if focus_before != null and focus_after != null:
 		var shift: Vector3 = focus_before - focus_after
 		_target += shift

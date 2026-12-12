@@ -85,5 +85,17 @@ func _run() -> void:
 		push_error("Focus loss must clear tracked fingers")
 		quit(1)
 		return
+	warehouse._distance = 7.8
+	camera.fov = 75.0
+	warehouse._target = Vector3.ZERO
+	warehouse._update_camera()
+	var shelf_point := Vector3(1.0, 1.2, 0.0)
+	var shelf_screen := camera.unproject_position(shelf_point)
+	var midpoint := shelf_screen + Vector2(18, 8)
+	warehouse._zoom_at(shelf_screen, midpoint, 0.4, shelf_point.y, 0.1)
+	if camera.unproject_position(shelf_point).distance_to(midpoint) > 1.0 or warehouse._target.y <= 0.0:
+		push_error("Zoom and rotation must keep an elevated object between the fingers")
+		quit(1)
+		return
 	print("PASS: screen touch, focused zoom, close-up bounds, pinch orbit, and focus-loss cancellation")
 	quit(0)
