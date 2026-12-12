@@ -441,3 +441,7 @@ PASS — [Android CI №81](https://github.com/kotlyakov/collectioneer/actions/r
 T19 — Godot 4.7.2, полный локальный регрессионный набор. Проверены цвета деталей ластика, ракеты и клея-карандаша и прохождение всех 100 заказов.
 
 PASS — [Android CI №82](https://github.com/kotlyakov/collectioneer/actions/runs/48966649635), коммит f5cb776. На API 35 пройдены все 11 Godot-проверок, сборка arm64, офлайн-сдача, отказ, карусель и восстановление. На `android-zoom.png` после нажатий «+» видны увеличенные предметы и три этикетки. APK Preview 82, SHA-256 49c2d848cdbcb1490942258ed1b0f28eff931cb8e3299be57ef85882de394b14.
+
+PASS — [Android CI №83](https://github.com/kotlyakov/collectioneer/actions/runs/48970873429), коммит 826196b. В `android-inspect.png` виден склад без ленты, в `android-after-inspect.png` снова видны три ящика. Проверены офлайн-сдача, отказ и холодное восстановление. SHA-256 APK Preview 83: b60db514fb7eba7366c49588f7a8a74af200e449ee461edb5c6f4e4f41c9531c.
+
+T16 — локальный полный набор Godot. У модели канцелярской кнопки (`push_pin`, минимальная наибольшая сторона в каталоге) при пошаговом увеличении рамка проекции в пределах 960×540 достигает 200×372 пикселей. Это проверка проекции сетки в Godot, без физического телефона.

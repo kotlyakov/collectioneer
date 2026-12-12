@@ -97,5 +97,42 @@ func _run() -> void:
 		push_error("Zoom and rotation must keep an elevated object between the fingers")
 		quit(1)
 		return
+	# Select the actual catalog entry with the shortest maximum dimension.
+	var session := preload("res://session/order_session.gd")
+	var meshes := preload("res://art/item_meshes.gd")
+	var smallest: Dictionary = session.CATALOG[0]
+	var shortest := INF
+	for entry: Dictionary in session.CATALOG:
+		var size: Vector3 = entry.size_m
+		var longest := maxf(size.x, maxf(size.y, size.z))
+		if longest < shortest:
+			shortest = longest
+			smallest = entry
+	var model := meshes.make(smallest.type, smallest.size_m, Color.WHITE)
+	var bounds := model.get_aabb()
+	var pivot := Vector3(1.0, 1.2, 0.0)
+	warehouse._target = pivot
+	warehouse._distance = 7.8
+	camera.fov = 75.0
+	warehouse._update_camera()
+	var screen_bounds := Rect2()
+	var viewport_rect := root.get_visible_rect()
+	for step in range(60):
+		warehouse.zoom_by(0.8, viewport_rect.get_center())
+		screen_bounds = Rect2(camera.unproject_position(pivot + bounds.get_endpoint(0)), Vector2.ZERO)
+		for corner in range(8):
+			var point := pivot + bounds.get_endpoint(corner)
+			if camera.is_position_behind(point):
+				push_error("The smallest catalog model is clipped behind the close-up camera")
+				quit(1)
+				return
+			screen_bounds = screen_bounds.expand(camera.unproject_position(point))
+		if maxf(screen_bounds.size.x, screen_bounds.size.y) >= root.size.y * 0.6:
+			break
+	if maxf(screen_bounds.size.x, screen_bounds.size.y) < root.size.y * 0.6 or not viewport_rect.encloses(screen_bounds):
+		push_error("The smallest catalog model must fill the short screen side without clipping")
+		quit(1)
+		return
+	print("PASS: actual smallest model close-up: ", smallest.type, " | ", screen_bounds.size)
 	print("PASS: screen touch, focused zoom, close-up bounds, pinch orbit, and focus-loss cancellation")
 	quit(0)
