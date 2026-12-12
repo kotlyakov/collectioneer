@@ -479,3 +479,5 @@ PASS — Godot 4.7.2, импорт и 11 локальных сценариев A
 PASS — [Android CI №93](https://github.com/kotlyakov/collectioneer/actions/runs/49006407919), beec64a. Godot, экспорт arm64, Android smoke и рендер каталога. В скачанном листе игрушек проверены позиции 77, 84 и 92. SHA-256 APK: 4851595e8240a782199e91df900e9d769aed8be5c95f6c68371b0f5a1a08c7bd.
 
 PASS — Godot 4.7.2, импорт и 11 локальных сценариев для музыкальных моделей. Регрессия выявила одноцветный меш наушников до правки. После правок прошли проверки палитр наушников, пластинки и калимбы, а также сквозное прохождение 100 заказов.
+
+PASS — [Android CI №94](https://github.com/kotlyakov/collectioneer/actions/runs/49006920394), 062e093. Godot, экспорт arm64, полный Android smoke и рендер каталога. В скачанном листе музыки проверены позиции 175, 180 и 186. SHA-256 APK: 00eb512640e5df424fd9de5acf6fd7692cf0d2ef91b992359a6f25bcee48b353.
