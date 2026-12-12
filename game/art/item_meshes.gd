@@ -161,7 +161,7 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
-	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon"].has(type):
+	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp"].has(type):
 		material.albedo_color = color
 		surface.set_material(material)
 		return surface.commit()
@@ -183,6 +183,22 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 
 static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 	match type:
+		"bench_vise":
+			if point.y > 0.41 or (point.x > 0.41 and absf(point.y) < 0.05):
+				return Color("#a3a9aa")
+			return Color("#65564e")
+		"mini_laptop":
+			if point.y > -0.26 and absf(point.x) < 0.44:
+				return Color("#335162") if point.z < -0.23 else Color("#313439")
+			return Color("#858f98")
+		"crt_tv_model":
+			if point.z > 0.39 and point.x < 0.20:
+				return Color("#374750")
+			return Color("#8d674e")
+		"desk_lamp":
+			if point.y > 0.07 and point.y < 0.10 and point.x > -0.11:
+				return Color("#eee0b7")
+			return Color("#a47c42")
 		"mini_basketball_hoop":
 			if point.z < -0.34 and point.y > -0.06:
 				return Color("#deddd3")
