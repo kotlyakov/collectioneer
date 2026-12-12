@@ -379,10 +379,13 @@ func _bounce_rejected_item(body: RigidBody3D) -> void:
 	_wake_near(body)
 	var random := RandomNumberGenerator.new()
 	random.randomize()
-	var direction := Vector3(random.randf_range(-1.0, 1.0), 0.0, random.randf_range(-1.0, 1.0)).normalized()
-	if direction.is_zero_approx():
-		direction = Vector3.RIGHT
-	body.apply_central_impulse((direction * 0.85 + Vector3.UP * 1.15) * body.mass)
+	# Toss toward a random point inside the heap rather than into a room edge.
+	var landing := Vector3(random.randf_range(-1.2, 1.2), body.position.y, random.randf_range(-0.9, 0.9))
+	var toward_heap := landing - body.position
+	var speed := clampf(toward_heap.length() * 1.2, 0.85, 3.6)
+	var direction := toward_heap.normalized()
+	body.linear_velocity = Vector3.ZERO
+	body.apply_central_impulse((direction * speed + Vector3.UP * 1.7) * body.mass)
 	body.apply_torque_impulse(Vector3(random.randf_range(-0.2, 0.2), random.randf_range(-0.3, 0.3), random.randf_range(-0.2, 0.2)) * body.mass)
 
 func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:

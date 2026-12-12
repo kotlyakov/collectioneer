@@ -80,6 +80,7 @@ wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"
 # second fixture swipe; the fixture simulates the same post-delivery state.
 sleep 4
 adb shell input swipe "$wrong_x" "$wrong_y" "$drop_x" "$drop_y" 1000
+adb exec-out screencap -p > build/android-rejection.png
 wait_for_log "COLLECTIONEER_ITEM_REJECTED 1 $wrong_type"
 adb shell input swipe 500 450 390 450 600
 wait_for_log 'COLLECTIONEER_CAROUSEL_CHANGED '

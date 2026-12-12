@@ -123,6 +123,7 @@ jobs:
             build/android-zoom.png
             build/android-inspect.png
             build/android-after-inspect.png
+            build/android-rejection.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

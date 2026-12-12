@@ -154,13 +154,22 @@ func _run() -> void:
 	var drop: Vector2 = dock._buttons[1].get_global_rect().get_center()
 	if not require(dock._buttons[1].size.x >= 150 and absf(drop.x - 480) <= 2, "Larger open box stays centered"):
 		return
+	bad.position = Vector3(5.1, 0.6, 0.0)
+	game._index_resting(bad)
 	game.item_released.emit(bad, drop)
 	await physics_frame
+	await physics_frame
+	if not require(bad.linear_velocity.x < -2.5, "An item rejected at the right boundary must bounce toward the heap"):
+		return
 	var rejection: PanelContainer = dock._rejection_panel as PanelContainer
 	var rejection_text: Label = rejection.get_node("Message") as Label if rejection != null else null
 	if not require(not bad.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial, "Wrong type must stay in the warehouse without changing the order"):
 		return
 	if not require(rejection.visible and rejection_text.text.contains("не нужна") and not bad.freeze and bad.linear_velocity.y > 0.0 and game._moving.has(bad.get_instance_id()), "Wrong type must show a centered rejection and bounce back into active physics"):
+		return
+	for frame in range(8):
+		await physics_frame
+	if not require(bad.position.x < 4.9 and game._heap_bodies.has(bad), "The rejected item must move back into the room while remaining playable"):
 		return
 	await create_timer(1.45).timeout
 	if not require(not rejection.visible, "The outlined rejection message must dissolve after the bounce"):
@@ -174,6 +183,7 @@ func _run() -> void:
 	for frame in range(3):
 		await physics_frame
 	var neighbor := bad
+	neighbor.freeze = true
 	neighbor.position = wanted.position + Vector3(0.45, 0, 0)
 	game._index_resting(neighbor)
 	var point := camera.unproject_position(wanted.position)
