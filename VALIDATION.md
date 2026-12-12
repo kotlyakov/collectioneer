@@ -453,3 +453,7 @@ PASS — [Android CI №85](https://github.com/kotlyakov/collectioneer/actions/r
 PASS — локальный полный набор Godot 4.7.2 после добавления цветов домино, степлера и волчка. Проверены цвета деталей и прохождение всех 100 заказов.
 
 PASS — [Android CI №86](https://github.com/kotlyakov/collectioneer/actions/runs/48977298976), коммит ec36f01. Godot и Android smoke прошли полностью. На `android-rejection.png` видны сообщение «Эта вещь не нужна в ящике №1» и неизменный счётчик. Проверены осмотр, возврат этикеток и холодное восстановление. SHA-256 APK: 600cdc47ef35838f211816a5520fe5550887bcb521999f48b2afd7dfa09be0e0.
+
+PASS — [Android CI №87](https://github.com/kotlyakov/collectioneer/actions/runs/48982121876), коммит 41ab511. Полный Godot и Android smoke. Вертикальный свайп по этикетке подтвердил маркер `COLLECTIONEER_MANIFEST_SCROLLED 1`. На `android-manifest-scroll.png` видны прокрученный список первого ящика и две соседние этикетки.
+
+PASS — полный локальный набор Godot 4.7.2 после изменения цветов самолётика, барабана и бутылки. Тест проверил цвета деталей, сквозной сценарий завершил все 100 заказов и 1000 предметов.

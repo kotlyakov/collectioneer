@@ -18,7 +18,7 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	await process_frame
-	for type in ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top"]:
+	for type in ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle"]:
 		var sample := ItemMeshes.make(type, Vector3.ONE, Color("#c34332"))
 		var sample_material := sample.surface_get_material(0) as StandardMaterial3D
 		var sample_arrays := sample.surface_get_arrays(0)
@@ -58,6 +58,12 @@ func _run() -> void:
 				required_colors = [base_color, Color("#a4adb4")]
 			"spinning_top":
 				required_colors = [base_color, Color("#c58b54"), Color("#30596c")]
+			"airplane":
+				required_colors = [Color("#ba5841"), Color("#e8e4d7")]
+			"drum":
+				required_colors = [base_color, Color("#d9c8a9")]
+			"bottle":
+				required_colors = [Color("#e7e1d1"), Color("#548879")]
 		for expected_color in required_colors:
 			if not require(palette.has(expected_color.to_html()), "Composite item part must use its intended color: " + type):
 				return
