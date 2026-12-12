@@ -198,8 +198,11 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 		"weather_windsock_model":
 			if point.y < -0.07 or (point.x < -0.30 and absf(point.z) < 0.091):
 				return Color("#707a7d")
-			if absf(point.x + 0.281) < 0.022 or absf(point.x - 0.039) < 0.022:
-				return Color("#eee8d8")
+			var axis := Vector3.UP.rotated(Vector3.BACK, Session.Weather.WINDSOCK_ANGLE)
+			var distance := (point - Session.Weather.WINDSOCK_CENTER).dot(axis)
+			for stripe: Vector2 in Session.Weather.WINDSOCK_STRIPES:
+				if distance >= stripe.x - 0.001 and distance <= stripe.y + 0.001:
+					return Color("#eee8d8")
 			return Color("#b64f43")
 		"turntable_record_weight":
 			if point.y < -0.15 or point.y > 0.39:

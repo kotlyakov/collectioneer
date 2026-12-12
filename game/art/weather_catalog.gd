@@ -1,5 +1,9 @@
 extends RefCounted
 
+const WINDSOCK_CENTER := Vector3(0.042, 0.17, 0)
+const WINDSOCK_ANGLE := -1.79
+const WINDSOCK_STRIPES := [Vector2(-0.23, -0.10), Vector2(0.10, 0.24)]
+
 const ITEMS := [
 	{"type": "aneroid_wall_barometer", "name": "Круглый барометр-анероид", "size_m": Vector3(0.127, 0.121, 0.035), "mass_kg": 0.18},
 	{"type": "wet_dry_psychrometer", "name": "Психрометр с двумя термометрами", "size_m": Vector3(0.081, 0.185, 0.045), "mass_kg": 0.12},
@@ -45,9 +49,17 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			var fabric := _taper(0.19, 0.5, 8)
 			fabric.cap_top = false
 			fabric.cap_bottom = false
-			shapes._append(surface, fabric, size, Vector3(0.042, 0.17, 0), Vector3(0.48, 0.79, 0.67), Basis(Vector3.BACK, -1.79))
-			for offset in [0.0, 0.32]:
-				shapes._cylinder(surface, size, Vector3(-0.281 + offset, 0.234 - offset * 0.27, 0), Vector3(0.032, 0.44 - offset * 0.48, 0.62 - offset * 0.66), 8, true)
+			var fabric_rotation := Basis(Vector3.BACK, WINDSOCK_ANGLE)
+			var fabric_axis := fabric_rotation * Vector3.UP
+			shapes._append(surface, fabric, size, WINDSOCK_CENTER, Vector3(0.48, 0.79, 0.67), fabric_rotation)
+			for stripe: Vector2 in WINDSOCK_STRIPES:
+				var upper_radius := lerpf(0.50, 0.19, stripe.y / 0.79 + 0.5) + 0.008
+				var lower_radius := lerpf(0.50, 0.19, stripe.x / 0.79 + 0.5) + 0.008
+				var band := _taper(upper_radius, lower_radius, 8)
+				band.cap_top = false
+				band.cap_bottom = false
+				var center := WINDSOCK_CENTER + fabric_axis * (stripe.x + stripe.y) * 0.5
+				shapes._append(surface, band, size, center, Vector3(0.48, stripe.y - stripe.x, 0.67), fabric_rotation)
 		"stevenson_screen_model":
 			shapes._box(surface, size, Vector3(0, 0.425, 0), Vector3(0.97, 0.121, 0.95))
 			shapes._box(surface, size, Vector3(0, 0.14, 0), Vector3(0.76, 0.47, 0.70))

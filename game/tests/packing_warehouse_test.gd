@@ -42,6 +42,16 @@ func _run() -> void:
 				spot_vertices += 1
 			if not require(spot_vertices >= 36, "Ladybug must retain dark spot vertices"):
 				return
+		if type == "weather_windsock_model":
+			for edge: float in [-0.23, -0.10, 0.10, 0.24]:
+				var rim_vertices := 0
+				for i in sample_vertices.size():
+					var point := sample_vertices[i]
+					var distance: float = (point - Vector3(0.042, 0.17, 0)).dot(Vector3.UP.rotated(Vector3.BACK, -1.79))
+					if absf(distance - edge) < 0.002 and sample_colors[i].to_html() == Color("#eee8d8").to_html():
+						rim_vertices += 1
+				if not require(rim_vertices >= 8, "Each windsock stripe edge must have a light ring"):
+					return
 		var required_colors: Array[Color] = []
 		var base_color := Color("#c34332")
 		match type:
