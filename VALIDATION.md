@@ -473,3 +473,5 @@ PASS — Godot 4.7.2, импорт, проверка синтаксиса `res:/
 [Android CI №91](https://github.com/kotlyakov/collectioneer/actions/runs/49000157069), 1277592. PASS — Android smoke и отрисовка 1000 моделей на 43 листах. FAIL — публикация листов: Godot записал ошибку ALSA до перехода на Dummy, и строгая проверка лога остановила шаг. Для рендера в CI явно выбран Dummy.
 
 PASS — [Android CI №92](https://github.com/kotlyakov/collectioneer/actions/runs/49000671650), ae1cdaa. Godot, экспорт arm64, полный Android smoke и отрисовка каталога. В скачанном [артефакте](https://github.com/kotlyakov/collectioneer/actions/runs/49000671650/artifacts/16627867337) проверены 43 PNG, 1000 уникальных ID в TSV и видимое содержимое базового листа. SHA-256 APK: d2bf29ed101e4ec1069cf6379e6b8e01fcd0d69b9454879f440bbd5d867c148d.
+
+PASS — Godot 4.7.2, импорт и 11 локальных сценариев Android CI. Регрессия на исходном коде выявила одноцветный меш утки. После правки проверены палитры утки, пингвина и пианино, сквозной сценарий завершил 100 заказов и 1000 предметов.
