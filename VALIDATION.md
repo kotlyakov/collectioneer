@@ -445,3 +445,5 @@ PASS — [Android CI №82](https://github.com/kotlyakov/collectioneer/actions/r
 PASS — [Android CI №83](https://github.com/kotlyakov/collectioneer/actions/runs/48970873429), коммит 826196b. В `android-inspect.png` виден склад без ленты, в `android-after-inspect.png` снова видны три ящика. Проверены офлайн-сдача, отказ и холодное восстановление. SHA-256 APK Preview 83: b60db514fb7eba7366c49588f7a8a74af200e449ee461edb5c6f4e4f41c9531c.
 
 T16 — локальный полный набор Godot. У модели канцелярской кнопки (`push_pin`, минимальная наибольшая сторона в каталоге) при пошаговом увеличении рамка проекции в пределах 960×540 достигает 200×372 пикселей. Это проверка проекции сетки в Godot, без физического телефона.
+
+PASS — [Android CI №84](https://github.com/kotlyakov/collectioneer/actions/runs/48971500959), коммит db491fe. Все 11 Godot-проверок, сборка arm64, офлайн-сдача, отказ и холодное восстановление. Подтверждены открытие и закрытие осмотра, просмотрен отрисованный `android-inspect.png`. SHA-256 APK Preview 84: 94d2c4af30a32f8d1d58dd054118604230013eece0475b18789e62cb9eea6732.
