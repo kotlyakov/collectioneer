@@ -495,3 +495,5 @@ PASS — Godot 4.7.2, импорт и 11 локальных сценариев A
 PASS — [Android CI №97](https://github.com/kotlyakov/collectioneer/actions/runs/49018700442), 6feab27. Godot, экспорт arm64, Android smoke и обзорные листы. В скачанных кадрах проверены позиции 316, 327, 355 и 362. SHA-256 APK: 194ffd85b5106cece850a6ae5d7214e125d33df59f86661dc5ea7035dbc81e3d.
 
 PASS — Godot 4.7.2, импорт и 11 локальных сценариев для инструментов и электроники. Регрессия до правки выявила одноцветный меш тисков. После правок прошли проверки четырёх палитр и сквозное завершение 100 заказов.
+
+PASS — [Android CI №98](https://github.com/kotlyakov/collectioneer/actions/runs/49019164624), 2cf7295. Godot, экспорт arm64, полный Android smoke и рендер каталога. Сверены позиции 372, 394, 396 и 408. На выбранном ракурсе рассеиватель лампы виден частично. SHA-256 APK: 067b2e93e6002c26e9bf77e96da3e5e60feefd84606cda6e9185d4eb438cd961.
