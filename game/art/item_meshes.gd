@@ -161,7 +161,7 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
-	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome"].has(type):
+	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon"].has(type):
 		material.albedo_color = color
 		surface.set_material(material)
 		return surface.commit()
@@ -183,6 +183,26 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 
 static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 	match type:
+		"mini_basketball_hoop":
+			if point.z < -0.34 and point.y > -0.06:
+				return Color("#deddd3")
+			if point.y > -0.025:
+				return Color("#bf5a36")
+			return Color("#d0c3ac")
+		"rubber_boot":
+			if point.y < -0.40:
+				return Color("#313537")
+			return Color("#526a53")
+		"toy_kick_scooter":
+			if point.y < -0.34 or (point.y > 0.37 and absf(point.z) > 0.40):
+				return Color("#34343a")
+			return Color("#c2813e")
+		"toy_hot_air_balloon":
+			if point.y < -0.10:
+				return Color("#886447")
+			if absf(point.x) < 0.17:
+				return Color("#e6bc62")
+			return Color("#ad4b43")
 		"potted_cactus":
 			if point.y < -0.29 or (point.y < -0.12 and absf(point.z) > 0.26):
 				return Color("#a86147")

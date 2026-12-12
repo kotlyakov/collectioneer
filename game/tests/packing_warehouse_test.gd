@@ -18,7 +18,7 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	await process_frame
-	for type in ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome"]:
+	for type in ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon"]:
 		var sample := ItemMeshes.make(type, Vector3.ONE, Color("#c34332"))
 		var sample_material := sample.surface_get_material(0) as StandardMaterial3D
 		var sample_arrays := sample.surface_get_arrays(0)
@@ -62,6 +62,14 @@ func _run() -> void:
 				required_colors = [Color("#ba5841"), Color("#e8e4d7")]
 			"drum":
 				required_colors = [base_color, Color("#d9c8a9")]
+			"mini_basketball_hoop":
+				required_colors = [Color("#deddd3"), Color("#bf5a36"), Color("#d0c3ac")]
+			"rubber_boot":
+				required_colors = [Color("#313537"), Color("#526a53")]
+			"toy_kick_scooter":
+				required_colors = [Color("#34343a"), Color("#c2813e")]
+			"toy_hot_air_balloon":
+				required_colors = [Color("#886447"), Color("#e6bc62"), Color("#ad4b43")]
 			"potted_cactus":
 				required_colors = [Color("#a86147"), Color("#52794c")]
 			"bonsai":
