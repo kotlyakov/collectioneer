@@ -74,7 +74,6 @@ func _ready() -> void:
 		add_child(_item_render)
 	_spawn_heap()
 	_dock.set_item_thumbnails(_geometry)
-	_dock.refresh_manifest()
 	_restore_checkpoint()
 	_dock.order_selected.connect(func(_id: int): _save_dirty = true)
 
@@ -422,7 +421,7 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 		_deliveries.append(delivery)
 		if restoring:
 			return true
-		_dock.refresh_manifest()
+		_dock.refresh_manifest(order_id)
 		var message := "%s в ящике %d · осталось %d" % [_catalog[type].name, order_id, _fulfillment.remaining(order_id)]
 		if _fulfillment.is_complete():
 			message = "Все 100 ящиков собраны"

@@ -345,6 +345,7 @@ func _ready() -> void:
 	_resize_carousel.call_deferred()
 	if fulfillment != null:
 		_make_zoom_controls()
+	refresh_manifest()
 	_show_order(0)
 
 var _item_icons: Dictionary[String, AtlasTexture] = {}
@@ -429,7 +430,9 @@ func _show_order(index: int) -> void:
 			_card_thumbnails[selected_order].texture = _closed_box
 		_card_thumbnails[index + 1].texture = _open_box
 	selected_order = index + 1
-	refresh_manifest()
+	_title = _card_captions[selected_order]
+	_manifest = _order_manifests[selected_order]
+	_manifest_scroll = _manifest_panels[selected_order].get_child(0) as ScrollContainer
 	order_selected.emit(selected_order)
 	if fulfillment != null:
 		_buttons[selected_order].set_pressed_no_signal(true)
@@ -498,6 +501,7 @@ func _snap_to_center() -> void:
 	_show_order(nearest - 1)
 
 func restore_selection(order_id: int) -> void:
+	refresh_manifest()
 	for id: int in _buttons.keys():
 		if fulfillment.remaining(id) == 0:
 			var card := _buttons[id]
@@ -653,38 +657,36 @@ func _make_zoom_controls() -> void:
 		inspect.text = "Осмотр" if _panel.visible else "Ящики"
 	)
 
-func refresh_manifest() -> void:
-	for order_id: int in _buttons:
-		var rows := _order_manifests[order_id]
-		for child in rows.get_children():
-			rows.remove_child(child)
-			child.queue_free()
-		var required: Dictionary = _orders[order_id - 1].required
-		for item_index in Session.CATALOG.size():
-			var item: Dictionary = Session.CATALOG[item_index]
-			var count: int = required.get(item.type, 0)
-			if count == 0:
+func refresh_manifest(order_id := 0) -> void:
+	if order_id == 0:
+		for id: int in _buttons:
+			refresh_manifest(id)
+		return
+	var rows := _order_manifests[order_id]
+	var required: Dictionary = _orders[order_id - 1].required
+	if rows.get_child_count() == 0:
+		for item: Dictionary in Session.CATALOG:
+			if not required.has(item.type):
 				continue
 			var label := Label.new()
+			label.set_meta("item_type", item.type)
+			label.set_meta("item_name", item.name)
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			label.add_theme_font_size_override("font_size", 14)
 			label.add_theme_color_override("font_color", Color("#33251a"))
-			if fulfillment == null:
-				label.text = "%s × %d" % [item.name, count]
-			else:
-				var left: int = fulfillment.required_count(order_id, item.type)
-				label.text = "%s %d/%d" % [item.name, count - left, count]
 			rows.add_child(label)
 		_card_captions[order_id].text = "Ящик %d из %d" % [order_id, _orders.size()]
-	_title = _card_captions[selected_order]
-	_manifest = _order_manifests[selected_order]
-	_manifest_scroll = _manifest_panels[selected_order].get_child(0) as ScrollContainer
-	_manifest_scroll.scroll_vertical = 0
-	for id: int in _order_manifests:
-		if id != selected_order:
-			(_manifest_panels[id].get_child(0) as ScrollContainer).scroll_vertical = 0
+	for label: Label in rows.get_children():
+		var type: String = label.get_meta("item_type")
+		var item_name: String = label.get_meta("item_name")
+		var count: int = required[type]
+		if fulfillment == null:
+			label.text = "%s × %d" % [item_name, count]
+		else:
+			var left: int = fulfillment.required_count(order_id, type)
+			label.text = "%s %d/%d" % [item_name, count - left, count]
 
 static func realistic_item_color(type: String, index: int) -> Color:
 	var key := type.to_lower()

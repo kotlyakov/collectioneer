@@ -90,6 +90,16 @@ func _run() -> void:
 		push_error("A vertical drag must scroll the manifest without moving the carousel")
 		quit(1)
 		return
+	var first_row := dock._manifest.get_child(0) as Label
+	var scroll_before := label_scroll.scroll_vertical
+	var other_manifest: VBoxContainer = dock._order_manifests[1]
+	var other_row := other_manifest.get_child(0)
+	dock.refresh_manifest(100)
+	await process_frame
+	if first_row != dock._manifest.get_child(0) or other_row != other_manifest.get_child(0) or scroll_before != label_scroll.scroll_vertical:
+		push_error("Manifest refresh must preserve row nodes and the current scroll position")
+		quit(1)
+		return
 	var inspect := dock.get_node("InspectRoom") as Button
 	var drop_point: Vector2 = last.get_global_rect().get_center()
 	inspect.pressed.emit()

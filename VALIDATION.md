@@ -457,3 +457,7 @@ PASS — [Android CI №86](https://github.com/kotlyakov/collectioneer/actions/r
 PASS — [Android CI №87](https://github.com/kotlyakov/collectioneer/actions/runs/48982121876), коммит 41ab511. Полный Godot и Android smoke. Вертикальный свайп по этикетке подтвердил маркер `COLLECTIONEER_MANIFEST_SCROLLED 1`. На `android-manifest-scroll.png` видны прокрученный список первого ящика и две соседние этикетки.
 
 PASS — полный локальный набор Godot 4.7.2 после изменения цветов самолётика, барабана и бутылки. Тест проверил цвета деталей, сквозной сценарий завершил все 100 заказов и 1000 предметов.
+
+PASS — [Android CI №88](https://github.com/kotlyakov/collectioneer/actions/runs/48985121616), коммит 5bbe8ba. Экспорт и полный Android smoke. Лог подтвердил сдачу, прокрутку этикетки и холодное восстановление. SHA-256 APK: 9f2a02461f08c8e644d78378400bf1b8c5aa561f5782467d3b767345fdaca0dc.
+
+PASS — полный локальный набор Godot 4.7.2 после оптимизации этикеток. Регрессия проверила сохранение экземпляров строк и прокрутки при изменении заказа. Сквозная проверка завершила 100 заказов и 1000 предметов.
