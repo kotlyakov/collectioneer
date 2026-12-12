@@ -451,3 +451,5 @@ PASS — [Android CI №84](https://github.com/kotlyakov/collectioneer/actions/r
 PASS — [Android CI №85](https://github.com/kotlyakov/collectioneer/actions/runs/48976602822), коммит 31d7313. Godot проверил импульс внутрь комнаты и смещение вещи от правой границы. Эмулятор подтвердил отказ и восстановление единственной принятой вещи после force-stop. Кадр №85 снят до сообщения, захват перенесён после маркера отказа.
 
 PASS — локальный полный набор Godot 4.7.2 после добавления цветов домино, степлера и волчка. Проверены цвета деталей и прохождение всех 100 заказов.
+
+PASS — [Android CI №86](https://github.com/kotlyakov/collectioneer/actions/runs/48977298976), коммит ec36f01. Godot и Android smoke прошли полностью. На `android-rejection.png` видны сообщение «Эта вещь не нужна в ящике №1» и неизменный счётчик. Проверены осмотр, возврат этикеток и холодное восстановление. SHA-256 APK: 600cdc47ef35838f211816a5520fe5550887bcb521999f48b2afd7dfa09be0e0.
