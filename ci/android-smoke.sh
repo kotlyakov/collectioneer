@@ -83,6 +83,10 @@ adb shell input swipe "$wrong_x" "$wrong_y" "$drop_x" "$drop_y" 1000
 wait_for_log "COLLECTIONEER_ITEM_REJECTED 1 $wrong_type"
 sleep 0.3
 adb exec-out screencap -p > build/android-rejection.png
+adb shell input swipe 480 465 480 418 400
+wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED 1"
+sleep 1
+adb exec-out screencap -p > build/android-manifest-scroll.png
 adb shell input swipe 500 450 390 450 600
 wait_for_log 'COLLECTIONEER_CAROUSEL_CHANGED '
 selected_order=$(awk '/COLLECTIONEER_CAROUSEL_CHANGED / { selected = $NF } END { print selected }' build/android-logcat.txt)

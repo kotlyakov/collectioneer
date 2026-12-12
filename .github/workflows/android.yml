@@ -124,6 +124,7 @@ jobs:
             build/android-inspect.png
             build/android-after-inspect.png
             build/android-rejection.png
+            build/android-manifest-scroll.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

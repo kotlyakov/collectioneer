@@ -73,6 +73,23 @@ func _run() -> void:
 			push_error("Manifest row must match the generated item type and quantity")
 			quit(1)
 			return
+	var label_scroll := dock._manifest_scroll as ScrollContainer
+	var label_center := label_scroll.get_global_rect().get_center()
+	var carousel_before := queue.scroll_horizontal
+	var touch := InputEventScreenTouch.new()
+	touch.position = label_center
+	touch.pressed = true
+	root.push_input(touch)
+	var drag := InputEventScreenDrag.new()
+	drag.position = label_center - Vector2(0, 58)
+	root.push_input(drag)
+	var release := InputEventScreenTouch.new()
+	release.position = drag.position
+	root.push_input(release)
+	if label_scroll.scroll_vertical <= 0 or queue.scroll_horizontal != carousel_before or dock.selected_order != 100:
+		push_error("A vertical drag must scroll the manifest without moving the carousel")
+		quit(1)
+		return
 	var inspect := dock.get_node("InspectRoom") as Button
 	var drop_point: Vector2 = last.get_global_rect().get_center()
 	inspect.pressed.emit()

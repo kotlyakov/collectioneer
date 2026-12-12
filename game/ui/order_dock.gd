@@ -36,6 +36,9 @@ var _carousel_start := Vector2.ZERO
 var _carousel_scroll_start := 0
 var _manifest_finger := -1
 var _manifest_start := Vector2.ZERO
+var _manifest_touch_order := 0
+var _manifest_scroll_start := 0
+var _manifest_vertical := false
 var _rejection_panel: PanelContainer
 var _rejection_tween: Tween
 
@@ -43,26 +46,42 @@ func _input(event: InputEvent) -> void:
 	if fulfillment == null or _queue == null or not _panel.visible:
 		return
 	if event is InputEventScreenTouch:
-		if event.pressed and _manifest_panels.has(selected_order) and _manifest_panels[selected_order].get_global_rect().has_point(event.position):
-			_manifest_finger = event.index
-			_manifest_start = event.position
-			return
+		if event.pressed and _manifest_finger == -1 and _carousel_finger == -1 and _queue.get_global_rect().has_point(event.position):
+			for order_id: int in _manifest_panels:
+				var panel := _manifest_panels[order_id]
+				if not panel.get_global_rect().has_point(event.position):
+					continue
+				_manifest_finger = event.index
+				_manifest_touch_order = order_id
+				_manifest_start = event.position
+				_manifest_scroll_start = (panel.get_child(0) as ScrollContainer).scroll_vertical
+				_manifest_vertical = false
+				get_viewport().set_input_as_handled()
+				return
 		if not event.pressed and event.index == _manifest_finger:
 			_manifest_finger = -1
+			get_viewport().set_input_as_handled()
+			if not event.canceled and not _manifest_vertical and event.position.distance_to(_manifest_start) < 8.0 and _manifest_touch_order != selected_order:
+				_show_order(_manifest_touch_order - 1)
 			return
 	if event is InputEventScreenDrag and event.index == _manifest_finger:
 		var drag: Vector2 = event.position - _manifest_start
-		if absf(drag.x) > 24.0 and absf(drag.x) > absf(drag.y) * 1.2:
+		if not _manifest_vertical and absf(drag.x) > 24.0 and absf(drag.x) > absf(drag.y) * 1.2:
 			_manifest_finger = -1
 			_carousel_finger = event.index
 			_carousel_start = _manifest_start
 			_carousel_scroll_start = _queue.scroll_horizontal
 			_queue.scroll_horizontal = _carousel_scroll_start - roundi(drag.x)
-			get_viewport().set_input_as_handled()
-		else:
-			return
+		elif _manifest_panels.has(_manifest_touch_order) and (_manifest_vertical or (absf(drag.y) > 8.0 and absf(drag.y) >= absf(drag.x))):
+			var scroll := _manifest_panels[_manifest_touch_order].get_child(0) as ScrollContainer
+			scroll.scroll_vertical = _manifest_scroll_start - roundi(drag.y)
+			if OS.is_debug_build() and not _manifest_vertical and scroll.scroll_vertical > _manifest_scroll_start:
+				print("COLLECTIONEER_MANIFEST_SCROLLED ", _manifest_touch_order)
+			_manifest_vertical = true
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch:
-		if event.pressed and _carousel_finger == -1 and _queue.get_global_rect().has_point(event.position):
+		if event.pressed and _carousel_finger == -1 and _manifest_finger == -1 and _queue.get_global_rect().has_point(event.position):
 			_carousel_finger = event.index
 			_carousel_start = event.position
 			_carousel_scroll_start = _queue.scroll_horizontal
@@ -650,7 +669,7 @@ func refresh_manifest() -> void:
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			label.add_theme_font_size_override("font_size", 12)
+			label.add_theme_font_size_override("font_size", 14)
 			label.add_theme_color_override("font_color", Color("#33251a"))
 			if fulfillment == null:
 				label.text = "%s × %d" % [item.name, count]
