@@ -439,3 +439,5 @@ PASS — [Android CI №79](https://github.com/kotlyakov/collectioneer/actions/r
 PASS — [Android CI №81](https://github.com/kotlyakov/collectioneer/actions/runs/48966001837), коммит d3a5452. В `android-zoom.png` видны увеличенная куча и три ящика. Проверены офлайн-сдача, отказ и холодное восстановление. SHA-256 APK Preview 81: 3eb3fd462e303f865b3d6f7a447a02cc17a3ede3118dfee8ec449567fda579bd.
 
 T19 — Godot 4.7.2, полный локальный регрессионный набор. Проверены цвета деталей ластика, ракеты и клея-карандаша и прохождение всех 100 заказов.
+
+PASS — [Android CI №82](https://github.com/kotlyakov/collectioneer/actions/runs/48966649635), коммит f5cb776. На API 35 пройдены все 11 Godot-проверок, сборка arm64, офлайн-сдача, отказ, карусель и восстановление. На `android-zoom.png` после нажатий «+» видны увеличенные предметы и три этикетки. APK Preview 82, SHA-256 49c2d848cdbcb1490942258ed1b0f28eff931cb8e3299be57ef85882de394b14.
