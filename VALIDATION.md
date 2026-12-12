@@ -431,3 +431,5 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 PASS — [Android CI №78](https://github.com/kotlyakov/collectioneer/actions/runs/48959948868), коммит 54e3eca. Первый кадр склада распознан, пройдены все 11 Godot-проверок, сборка APK, офлайн-сдача, отказ, карусель и восстановление после force-stop.
 
 T19 — Godot 4.7.2, весь headless-набор Android workflow. Проверены цвета деталей отвёртки, карандаша и игральной кости, сохранение цветов в мешах комнаты, прохождение 100 заказов и 1000 предметов.
+
+PASS — [Android CI №79](https://github.com/kotlyakov/collectioneer/actions/runs/48960472143), коммит f316f1f, устройство CI API 35. Проверены отрисованный склад и три этикетки, верная сдача, отказ и восстановление после force-stop. APK Preview 79, package com.shippingbox.preview.b48960472143r1, SHA-256 bb4877e659fbb16b486d6dda2c1a794b6481e7360811a90999bc65610ed3d669.
