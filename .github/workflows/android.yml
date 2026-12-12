@@ -134,7 +134,7 @@ jobs:
       - name: Render catalog review sheets
         run: |
           set -euo pipefail
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path game --script res://tests/render_catalog.gd -- "$PWD/build/catalog-sheets" 2>&1 | tee "$RUNNER_TEMP/catalog-render.log"
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --audio-driver Dummy --path game --script res://tests/render_catalog.gd -- "$PWD/build/catalog-sheets" 2>&1 | tee "$RUNNER_TEMP/catalog-render.log"
           if grep -Eq '^[[:space:]]*(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/catalog-render.log"; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:

@@ -317,4 +317,4 @@
 
 ### T19 · обзорные листы каталога
 
-- Отрисовать каждый из 1000 мешей игры в Godot Compatibility на листе своей категории. Сохранить PNG и TSV с координатами, ID и именами. Проверить наличие изображения модели в каждой занятой ячейке. Команда из корня проекта — `xvfb-run -a godot --path game --script res://tests/render_catalog.gd -- "$PWD/build/catalog-sheets"`.
+- Отрисовать каждый из 1000 мешей игры в Godot Compatibility на листе своей категории. Сохранить PNG и TSV с координатами, ID и именами. Проверить наличие изображения модели в каждой занятой ячейке. Команда из корня проекта — `xvfb-run -a godot --audio-driver Dummy --path game --script res://tests/render_catalog.gd -- "$PWD/build/catalog-sheets"`.

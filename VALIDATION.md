@@ -469,3 +469,5 @@ PASS — Godot 4.7.2, импорт и 11 сценариев из Android CI. Р�
 PASS — [Android CI №90](https://github.com/kotlyakov/collectioneer/actions/runs/48994091604), коммит 95454e3. Godot, экспорт arm64, установка и полный Android smoke прошли. Кадр подтвердил отрисовку комнаты в режиме осмотра, лог — сдачу, прокрутку этикетки и холодное восстановление. Цвета деталей проверены по массивам вершин Godot. SHA-256 APK: 26b1d1dc6ea6ebe575314ddd5e2f5c1362a8864c7417293c3b29de294f1665f0.
 
 PASS — Godot 4.7.2, импорт, проверка синтаксиса `res://tests/render_catalog.gd` и 11 локальных сценариев Android CI. Фактический рендер листов проверяется в CI с Xvfb.
+
+[Android CI №91](https://github.com/kotlyakov/collectioneer/actions/runs/49000157069), 1277592. PASS — Android smoke и отрисовка 1000 моделей на 43 листах. FAIL — публикация листов: Godot записал ошибку ALSA до перехода на Dummy, и строгая проверка лога остановила шаг. Для рендера в CI явно выбран Dummy.
