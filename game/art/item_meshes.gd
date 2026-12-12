@@ -161,7 +161,7 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
-	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case"].has(type):
+	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case", "bike_spoked_wheel_model", "rotary_fabric_cutter", "stand_bakery_mixer"].has(type):
 		material.albedo_color = color
 		surface.set_material(material)
 		return surface.commit()
@@ -183,6 +183,18 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 
 static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 	match type:
+		"bike_spoked_wheel_model":
+			if Vector2(point.x, point.y).length_squared() > 0.219:
+				return Color("#36373a")
+			return Color("#a3aaaf")
+		"rotary_fabric_cutter":
+			if point.y > 0.13 and absf(point.z) < 0.08:
+				return Color("#aeb6ba")
+			return Color("#47667b")
+		"stand_bakery_mixer":
+			if point.x > -0.11 and point.y > -0.39 and point.y < 0.19:
+				return Color("#a5adb0")
+			return Color("#aa5650")
 		"weather_windsock_model":
 			if point.y < -0.07 or (point.x < -0.30 and absf(point.z) < 0.091):
 				return Color("#707a7d")
