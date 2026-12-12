@@ -161,7 +161,7 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
-	if not ["toy_car", "book", "mug", "banknote"].has(type):
+	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice"].has(type):
 		material.albedo_color = color
 		surface.set_material(material)
 		return surface.commit()
@@ -201,6 +201,18 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 		"banknote":
 			if point.y > 0.32:
 				return Color("#f0d7a3")
+		"driver":
+			if point.x > 0.0:
+				return Color("#a4adb4")
+		"pencil":
+			if point.x > 0.47:
+				return Color("#303338")
+			if point.x > 0.315 and point.x < 0.325:
+				return Color("#d7ad79")
+		"dice":
+			if point.y > 0.43 and absf(point.x) < 0.35 and absf(point.z) < 0.35:
+				return Color("#35312d")
+			return Color("#eee4ca")
 	return base
 
 # Keep the detailed mesh for the manifest and held-object preview. An
