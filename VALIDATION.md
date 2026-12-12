@@ -511,3 +511,5 @@ PASS — Godot 4.7.2, импорт и 11 локальных сценариев A
 PASS — [Android CI №101](https://github.com/kotlyakov/collectioneer/actions/runs/49030863801), 12d3089. Godot, экспорт arm64, полный Android smoke и рендер каталога. Сверены позиции 553, 564 и 574. SHA-256 APK: fc4f62edc7c2d98d8829ec1612ccb48c4e7806370aff907027bc5a7d11069296.
 
 PASS — Godot 4.7.2, импорт и 11 локальных сценариев для моделей поилки, почтового столба и кисти. До правки регрессия выявила одноцветный меш поилки. После правок прошли три проверки палитр и сквозное завершение 100 заказов.
+
+PASS — [Android CI №102](https://github.com/kotlyakov/collectioneer/actions/runs/49031348539), d723883. Godot, экспорт arm64, полный Android smoke и рендер каталога. Сверены позиции 592, 606 и 624. SHA-256 APK: 0b2ae1b957dbfe83050a8771d031a26228f0afbf40f39add6d58d5d9a75c4893.
