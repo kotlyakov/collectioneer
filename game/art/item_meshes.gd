@@ -244,7 +244,9 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 				return Color("#845347")
 			return Color("#b09976")
 		"animal_ladybug":
-			if point.x > 0.30 or (point.y > 0.22 and absf(point.z) > 0.18 and absf(point.z) < 0.34 and point.x > -0.31 and point.x < 0.22):
+			var center := Vector3(-0.07, -0.02, signf(point.z) * 0.16)
+			var radius := (point - center) / Session.Animal.LADYBUG_RADII
+			if point.x > 0.32 or (point.y > 0.20 and radius.length_squared() > 1.005):
 				return Color("#29252a")
 			return base
 		"toy_flat_mop":

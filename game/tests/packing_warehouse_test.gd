@@ -29,6 +29,19 @@ func _run() -> void:
 			palette[color.to_html()] = true
 		if not require(sample_colors.size() == sample_vertices.size() and palette.size() >= 2 and sample_material.vertex_color_use_as_albedo, "Composite item must render distinct realistic part colors: " + type):
 			return
+		if type == "animal_ladybug":
+			var spot_vertices := 0
+			for i in sample_vertices.size():
+				var point := sample_vertices[i]
+				if point.x >= 0.21 or point.y <= 0.20 or sample_colors[i].to_html() != Color("#29252a").to_html():
+					continue
+				var center := Vector3(-0.07, -0.02, signf(point.z) * 0.16)
+				var radius := (point - center) / ItemMeshes.Session.Animal.LADYBUG_RADII
+				if not require(radius.length_squared() > 1.005, "Ladybug spot pigment must not bleed onto its shell"):
+					return
+				spot_vertices += 1
+			if not require(spot_vertices >= 36, "Ladybug must retain dark spot vertices"):
+				return
 		var required_colors: Array[Color] = []
 		var base_color := Color("#c34332")
 		match type:

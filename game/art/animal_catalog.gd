@@ -1,5 +1,7 @@
 extends RefCounted
 
+const LADYBUG_RADII := Vector3(0.414, 0.47, 0.304)
+
 const ITEMS := [
 	{"type": "animal_rabbit", "name": "Кролик", "size_m": Vector3(0.083, 0.091, 0.046), "mass_kg": 0.033, "color": Color("#d5b9ab")},
 	{"type": "animal_fox", "name": "Лисица", "size_m": Vector3(0.129, 0.083, 0.053), "mass_kg": 0.054, "color": Color("#d57846")},
@@ -219,11 +221,21 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			for side in [-1, 1]:
 				_link(surface, size, Vector3(0.35, -0.15, side * 0.15), Vector3(0.45, 0.15, side * 0.31), 0.052, 0.047)
 		"animal_ladybug":
+			var shell := SphereMesh.new()
+			shell.radial_segments = 12
+			shell.rings = 6
+			var spot := CylinderMesh.new()
+			spot.radial_segments = 6
+			spot.rings = 0
 			for side in [-1, 1]:
-				_body(surface, size, shapes, Vector3(-0.07, -0.02, side * 0.18), Vector3(0.83, 0.94, 0.61), side * 0.27)
-				for x in [-0.25, 0, 0.16]:
-					var height := 0.34 - absf(x) * 0.25
-					_fin(surface, size, Vector3(x - 0.05, height, side * 0.21), Vector3(x + 0.05, height, side * 0.21), Vector3(x, height - 0.06, side * 0.31), 0.05)
+				var center := Vector3(-0.07, -0.02, side * 0.16)
+				shapes._append(surface, shell, size, center, LADYBUG_RADII * 2.0)
+				for x in [-0.58, -0.16, 0.26]:
+					var direction := Vector3(x, 0.82, side * (0.30 if x == -0.16 else 0.62)).normalized()
+					var normal := (direction / LADYBUG_RADII).normalized()
+					var position := center + direction * LADYBUG_RADII * 1.012
+					var rotation := Basis(Quaternion(Vector3.UP, normal))
+					shapes._append(surface, spot, size, position, Vector3(0.113, 0.017, 0.113), rotation)
 				_link(surface, size, Vector3(0.32, 0.07, side * 0.11), Vector3(0.48, 0.24, side * 0.23), 0.04, 0.02)
 			_body(surface, size, shapes, Vector3(0.26, -0.14, 0), Vector3(0.36, 0.54, 0.55))
 		"animal_scorpion":
