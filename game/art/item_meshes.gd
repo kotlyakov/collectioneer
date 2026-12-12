@@ -161,7 +161,7 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
-	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp"].has(type):
+	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop"].has(type):
 		material.albedo_color = color
 		surface.set_material(material)
 		return surface.commit()
@@ -183,6 +183,22 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 
 static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 	match type:
+		"model_windmill":
+			if point.z > 0.25:
+				return Color("#e0cba6")
+			if point.y > 0.15:
+				return Color("#845347")
+			return Color("#b09976")
+		"animal_ladybug":
+			if point.x > 0.30 or (point.y > 0.22 and absf(point.z) > 0.18 and absf(point.z) < 0.34 and point.x > -0.31 and point.x < 0.22):
+				return Color("#29252a")
+			return base
+		"toy_flat_mop":
+			if point.y < -0.43:
+				return Color("#e2ddcd")
+			if point.y > -0.24 and point.y < 0.32:
+				return Color("#a3acaf")
+			return Color("#467787")
 		"bench_vise":
 			if point.y > 0.41 or (point.x > 0.41 and absf(point.y) < 0.05):
 				return Color("#a3a9aa")
