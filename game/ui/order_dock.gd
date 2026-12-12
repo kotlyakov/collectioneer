@@ -40,7 +40,7 @@ var _rejection_panel: PanelContainer
 var _rejection_tween: Tween
 
 func _input(event: InputEvent) -> void:
-	if fulfillment == null or _queue == null:
+	if fulfillment == null or _queue == null or not _panel.visible:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed and _manifest_panels.has(selected_order) and _manifest_panels[selected_order].get_global_rect().has_point(event.position):
@@ -423,7 +423,7 @@ func accepts_drop(screen_position: Vector2) -> bool:
 	if fulfillment == null:
 		return _title.get_parent().get_global_rect().has_point(screen_position)
 	var card := _buttons.get(selected_order) as Button
-	return not _closing and card != null and card.get_global_rect().has_point(screen_position) and _queue.get_global_rect().has_point(screen_position)
+	return _panel.visible and not _closing and card != null and card.get_global_rect().has_point(screen_position) and _queue.get_global_rect().has_point(screen_position)
 
 func _carousel_center() -> float:
 	return get_viewport().get_visible_rect().get_center().x - _queue.global_position.x
@@ -617,6 +617,22 @@ func _make_zoom_controls() -> void:
 		button.add_theme_font_size_override("font_size", 26)
 		button.pressed.connect(func(): get_parent().zoom_by(data[1]))
 		controls.add_child(button)
+
+	var inspect := Button.new()
+	inspect.name = "InspectRoom"
+	inspect.text = "Осмотр"
+	inspect.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	inspect.offset_left = -137
+	inspect.offset_top = 136
+	inspect.offset_right = -16
+	inspect.offset_bottom = 184
+	add_child(inspect)
+	inspect.pressed.connect(func():
+		_panel.visible = not _panel.visible
+		_carousel_finger = -1
+		_manifest_finger = -1
+		inspect.text = "Осмотр" if _panel.visible else "Ящики"
+	)
 
 func refresh_manifest() -> void:
 	for order_id: int in _buttons:

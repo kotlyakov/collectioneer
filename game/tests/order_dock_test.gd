@@ -73,5 +73,17 @@ func _run() -> void:
 			push_error("Manifest row must match the generated item type and quantity")
 			quit(1)
 			return
+	var inspect := dock.get_node("InspectRoom") as Button
+	var drop_point: Vector2 = last.get_global_rect().get_center()
+	inspect.pressed.emit()
+	if queue.is_visible_in_tree() or dock.accepts_drop(drop_point):
+		push_error("Inspection must hide the carousel and prevent hidden drops")
+		quit(1)
+		return
+	inspect.pressed.emit()
+	if not queue.is_visible_in_tree() or dock.selected_order != 100:
+		push_error("Leaving inspection must restore the selected order")
+		quit(1)
+		return
 	print("PASS: three visible large crates, shipping labels, scrolling, and correct item quantities")
 	quit(0)

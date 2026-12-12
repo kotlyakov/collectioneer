@@ -119,6 +119,29 @@ with Image.open("build/android-before-zoom.png") as original, Image.open("build/
     if changed < before.width * before.height * 0.1:
         raise SystemExit("Zoom controls did not visibly change the room")
 CHECK_ZOOM
+adb shell input tap 879 160
+sleep 2
+adb exec-out screencap -p > build/android-inspect.png
+adb shell input tap 879 160
+sleep 2
+adb exec-out screencap -p > build/android-after-inspect.png
+/usr/bin/python3 - <<'CHECK_INSPECTION'
+from PIL import Image
+
+def paper_count(path):
+    with Image.open(path) as frame:
+        strip = frame.convert("RGB").crop((60, 410, 940, 470))
+        return sum(r > 170 and r > g > b and r - b > 18 for r, g, b in strip.getdata())
+
+with Image.open("build/android-inspect.png") as frame:
+    if frame.convert("RGB").crop((160, 185, 800, 475)).getcolors(64) is not None:
+        raise SystemExit("Inspection frame has no rendered room")
+
+if paper_count("build/android-inspect.png") > paper_count("build/android-zoom.png") * 0.3:
+    raise SystemExit("Order labels still cover the inspection view")
+if paper_count("build/android-after-inspect.png") < paper_count("build/android-zoom.png") * 0.8:
+    raise SystemExit("Order labels did not return after inspection")
+CHECK_INSPECTION
 adb logcat -d > build/android-logcat.txt
 adb shell input tap 190 40
 wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
