@@ -108,7 +108,9 @@ func _run() -> void:
 		if longest < shortest:
 			shortest = longest
 			smallest = entry
-	var model := meshes.make(smallest.type, smallest.size_m, Color.WHITE)
+	var dock := preload("res://ui/order_dock.gd")
+	var base: Color = smallest.get("color", dock.realistic_item_color(smallest.type, session.CATALOG.find(smallest)))
+	var model := meshes.make(smallest.type, smallest.size_m, base)
 	var bounds := model.get_aabb()
 	var pivot := Vector3(1.0, 1.2, 0.0)
 	warehouse._target = pivot
@@ -133,6 +135,27 @@ func _run() -> void:
 		push_error("The smallest catalog model must fill the short screen side without clipping")
 		quit(1)
 		return
+	var capture_path := OS.get_cmdline_user_args()
+	if not capture_path.is_empty():
+		var fixture := MeshInstance3D.new()
+		fixture.mesh = model
+		fixture.position = pivot
+		warehouse.add_child(fixture)
+		fixture.hide()
+		await RenderingServer.frame_post_draw
+		var empty_frame := root.get_texture().get_image()
+		fixture.show()
+		await RenderingServer.frame_post_draw
+		var closeup := root.get_texture().get_image()
+		var changed := 0
+		for y in range(0, closeup.get_height(), 3):
+			for x in range(0, closeup.get_width(), 3):
+				if not closeup.get_pixel(x, y).is_equal_approx(empty_frame.get_pixel(x, y)):
+					changed += 1
+		if changed < 400 or closeup.save_png(capture_path[0]) != OK:
+			push_error("Close-up must contain and save the rendered catalog model")
+			quit(1)
+			return
 	print("PASS: actual smallest model close-up: ", smallest.type, " | ", screen_bounds.size)
 	print("PASS: screen touch, focused zoom, close-up bounds, pinch orbit, and focus-loss cancellation")
 	quit(0)
