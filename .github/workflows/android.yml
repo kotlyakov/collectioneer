@@ -118,6 +118,7 @@ jobs:
             build/android-frame-times.txt
             build/android-performance-report.cfg
             build/android-performance-report.png
+            build/android-performance-report-restored.png
             build/android-gameplay-measure.png
             build/android-gameplay-measure-75.png
             build/android-gameplay-pan-100.png

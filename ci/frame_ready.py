@@ -10,6 +10,11 @@ def visible(image, screen):
         r, g, b = image.getpixel((350, 270))
         return max(abs(r - 241), abs(g - 189), abs(b - 114)) < 18
 
+    if screen == "performance_report":
+        # Sample the opaque dialog background across both report sections.
+        probes = [(130, 100), (145, 390), (825, 130), (810, 450), (480, 50)]
+        return all(max(abs(channel - 64) for channel in image.getpixel(point)) <= 3 for point in probes)
+
     if screen == "rejection":
         # The toast at the top is outside this band. Allow for the rejection
         # panel's scale and alpha animation while requiring its long outline.

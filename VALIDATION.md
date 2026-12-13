@@ -601,3 +601,5 @@ PASS — [Android CI №124](https://github.com/kotlyakov/collectioneer/actions/
 PASS — Godot 4.7.2, импорт, `order_dock_test.gd` и `bash -n ci/android-smoke.sh`. Установка, сохранение двух замеров и отрисовка окна проверяются в CI.
 
 PASS — [Android CI №125](https://github.com/kotlyakov/collectioneer/actions/runs/49100521556), abf7d50. Godot, экспорт arm64, Android smoke, обзорные листы и крупный план. В файле установленных замеров есть секции 100 и 75. На [Android-кадре окна](https://github.com/kotlyakov/collectioneer/actions/runs/49100521556/artifacts/16670821195) читаются обе сводки. SHA-256 APK: ed3cb3a63828ddfa6fa32e78cb3943f0ac9555acd363bf1d92f9c19e4d6b3641.
+
+PASS — импорт и `session_checkpoint_test.gd` в Godot, `bash -n ci/android-smoke.sh`. Детектор отчёта принял настоящий кадр Preview 125 с открытым окном и отклонил кадры склада и осмотра.

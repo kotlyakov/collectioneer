@@ -202,9 +202,28 @@ grep -Fq '[100]' build/android-performance-report.cfg
 grep -Fq '[75]' build/android-performance-report.cfg
 adb shell input tap 906 40
 wait_for_log 'COLLECTIONEER_PERFORMANCE_REPORT_OPENED'
-sleep 1
-adb exec-out screencap -p > build/android-performance-report.png
-if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-before-restart.log build/android-logcat.txt; then
+wait_for_screen performance_report build/android-performance-report.png
+cp build/android-logcat.txt build/android-before-report-restart.log
+adb shell am force-stop "$package"
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+adb shell run-as "$package" cat files/performance-report.cfg | cmp - build/android-performance-report.cfg
+adb shell input tap 906 40
+wait_for_log 'COLLECTIONEER_PERFORMANCE_REPORT_OPENED'
+wait_for_screen performance_report build/android-performance-report-restored.png
+/usr/bin/python3 - <<'CHECK_REPORT'
+from PIL import Image, ImageChops
+
+region = (125, 45, 835, 447)
+with Image.open("build/android-performance-report.png") as original, Image.open("build/android-performance-report-restored.png") as restored:
+    before = original.convert("RGB").crop(region)
+    after = restored.convert("RGB").crop(region)
+    if ImageChops.difference(before, after).getbbox() is not None:
+        raise SystemExit("Restored performance report differs from the original")
+CHECK_REPORT
+if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-before-restart.log build/android-before-report-restart.log build/android-logcat.txt; then
   exit 1
 fi
 if cmp -s build/android-physics.png build/android-packing.png; then
