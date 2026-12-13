@@ -83,8 +83,10 @@ wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"
 # Let the contact island awakened by the first delivery settle before the
 # second fixture swipe; the fixture simulates the same post-delivery state.
 sleep 4
-adb shell input swipe "$wrong_x" "$wrong_y" "$drop_x" "$drop_y" 1000
+adb shell input swipe "$wrong_x" "$wrong_y" "$drop_x" "$drop_y" 1000 &
+rejection_swipe=$!
 wait_for_screen rejection build/android-rejection.png 0.1
+wait "$rejection_swipe"
 wait_for_log "COLLECTIONEER_ITEM_REJECTED 1 $wrong_type"
 adb shell input swipe 480 465 480 418 400
 wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED 1"

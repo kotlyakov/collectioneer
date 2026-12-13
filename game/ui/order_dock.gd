@@ -466,15 +466,18 @@ func _carousel_center() -> float:
 	return get_viewport().get_visible_rect().get_center().x - _queue.global_position.x
 
 func _resize_carousel() -> void:
-	if _trailing == null or _queue == null or _queue.size.x <= 0.0:
+	if _trailing == null or _queue == null or _queue.size.x <= 0.0 or _buttons.is_empty():
 		return
 	var separation := _cards.get_theme_constant("separation")
 	_card_width = maxf(CARD_MIN_WIDTH, (_queue.size.x - separation * 2.0) / 3.0)
-	if selected_order == 1 or selected_order == _buttons.size():
-		var boundary_width := (_queue.size.x * 0.5 - separation) / 2.5
+	var remaining_orders := _buttons.keys()
+	if selected_order == remaining_orders.front() or selected_order == remaining_orders.back():
+		var center := _carousel_center()
+		var available := minf(center, _queue.size.x - center)
+		var boundary_width := (available - separation * 2.0) / 2.5
 		_card_width = maxf(CARD_MIN_WIDTH, minf(_card_width, boundary_width))
 	var card_height := maxf(CARD_HEIGHT, _queue.size.y - 8.0)
-	for order_id: int in _buttons:
+	for order_id: int in remaining_orders:
 		var button := _buttons[order_id]
 		button.custom_minimum_size = Vector2(_card_width, card_height)
 		var thumbnail := _card_thumbnails[order_id]

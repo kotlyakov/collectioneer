@@ -382,6 +382,10 @@ func _run() -> void:
 	await create_timer(0.65).timeout
 	if not require(not dock._buttons.has(1) and dock.selected_order == 2 and dock._buttons.size() == 99, "Closed box leaves the carousel and selects the next one"):
 		return
+	var queue_rect: Rect2 = dock._queue.get_global_rect().grow(1)
+	for crate_order in [2, 3, 4]:
+		if not require(queue_rect.encloses(dock._buttons[crate_order].get_global_rect()), "Three whole crates must fit at the remaining queue edge"):
+			return
 	neighbor.position = Vector3(3.2, 0.04, 1.8)
 	neighbor.rotation = Vector3.ZERO
 	neighbor.freeze = false
