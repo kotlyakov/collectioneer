@@ -617,3 +617,5 @@ PASS — Godot 4.7.2, импорт и `order_dock_test.gd`; `bash -n ci/android-
 FAIL — [Android CI №129](https://github.com/kotlyakov/collectioneer/actions/runs/49111815688), f3d6494. Godot прошёл, отказ зафиксирован в logcat, но серия скриншотов не поймала плашку. Широкий экран не проверен. Следующая проверка извлекает реальный кадр из короткой записи Android.
 
 FAIL — [Android CI №130](https://github.com/kotlyakov/collectioneer/actions/runs/49112209083), 29d49b5. Android записал видео, но в образе runner отсутствовал FFmpeg. В скачанном видео локально найдены четыре последовательных кадра, принятых детектором плашки. Добавлена явная установка FFmpeg рядом с Pillow.
+
+FAIL — [Android CI №131](https://github.com/kotlyakov/collectioneer/actions/runs/49112530502), e67da44. Репозиторий Ubuntu вернул HTTP 404 для старой версии зависимости FFmpeg. Перед установкой обновляется индекс APT.
