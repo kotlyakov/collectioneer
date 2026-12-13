@@ -619,3 +619,5 @@ FAIL — [Android CI №129](https://github.com/kotlyakov/collectioneer/actions/
 FAIL — [Android CI №130](https://github.com/kotlyakov/collectioneer/actions/runs/49112209083), 29d49b5. Android записал видео, но в образе runner отсутствовал FFmpeg. В скачанном видео локально найдены четыре последовательных кадра, принятых детектором плашки. Добавлена явная установка FFmpeg рядом с Pillow.
 
 FAIL — [Android CI №131](https://github.com/kotlyakov/collectioneer/actions/runs/49112530502), e67da44. Репозиторий Ubuntu вернул HTTP 404 для старой версии зависимости FFmpeg. Перед установкой обновляется индекс APT.
+
+PASS — [Android CI №132](https://github.com/kotlyakov/collectioneer/actions/runs/49112754041), d6b68a2. Godot, экспорт arm64, Android smoke, обзорные листы и крупный план. На [Android-кадре](https://github.com/kotlyakov/collectioneer/actions/runs/49112754041/artifacts/16674979438) при 1170 × 540 видны ящики 1–3 с открытым ящиком №2. Детектор широкого окна отверг кадр 960 × 540. Детектор отказа принял кадр из записи и отверг стартовый склад. SHA-256 APK: 7a7246295cce2f8105479cef2e76d46be8da769a29aa42792e6abdf3c88c4a76.
