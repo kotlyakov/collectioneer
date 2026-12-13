@@ -654,6 +654,11 @@ func _make_zoom_controls() -> void:
 		_panel.visible = not _panel.visible
 		_carousel_finger = -1
 		_manifest_finger = -1
+		var toast_anchor := 0.0 if _panel.visible else 1.0
+		_status_panel.anchor_top = toast_anchor
+		_status_panel.anchor_bottom = toast_anchor
+		_status_panel.offset_top = 78 if _panel.visible else -72
+		_status_panel.offset_bottom = 136 if _panel.visible else -14
 		inspect.text = "Осмотр" if _panel.visible else "Ящики"
 	)
 

@@ -19,6 +19,12 @@ func _drag(index: int, point: Vector2) -> void:
 func _run() -> void:
 	root.size = Vector2i(960, 540)
 	var warehouse := (load("res://scenes/warehouse.tscn") as PackedScene).instantiate()
+	var capture_path := OS.get_cmdline_user_args()
+	var order_dock := warehouse.get_node("OrderDock")
+	if not capture_path.is_empty():
+		var session_script := preload("res://session/order_session.gd")
+		var fulfillment := preload("res://session/order_fulfillment.gd")
+		order_dock.fulfillment = fulfillment.new(session_script.generate(4524))
 	root.add_child(warehouse)
 	for frame in range(90):
 		await physics_frame
@@ -135,8 +141,9 @@ func _run() -> void:
 		push_error("The smallest catalog model must fill the short screen side without clipping")
 		quit(1)
 		return
-	var capture_path := OS.get_cmdline_user_args()
 	if not capture_path.is_empty():
+		order_dock.get_node("InspectRoom").pressed.emit()
+		order_dock.show_status(smallest.name)
 		var fixture := MeshInstance3D.new()
 		fixture.mesh = model
 		fixture.position = pivot
@@ -148,11 +155,15 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		var closeup := root.get_texture().get_image()
 		var changed := 0
-		for y in range(0, closeup.get_height(), 3):
-			for x in range(0, closeup.get_width(), 3):
+		var first_row := closeup.get_height()
+		var last_row := 0
+		for y in range(floori(screen_bounds.position.y), ceili(screen_bounds.end.y), 3):
+			for x in range(floori(screen_bounds.position.x), ceili(screen_bounds.end.x), 3):
 				if not closeup.get_pixel(x, y).is_equal_approx(empty_frame.get_pixel(x, y)):
 					changed += 1
-		if changed < 400 or closeup.save_png(capture_path[0]) != OK:
+					first_row = mini(first_row, y)
+					last_row = maxi(last_row, y)
+		if changed < 400 or last_row - first_row < screen_bounds.size.y * 0.72 or closeup.save_png(capture_path[0]) != OK:
 			push_error("Close-up must contain and save the rendered catalog model")
 			quit(1)
 			return

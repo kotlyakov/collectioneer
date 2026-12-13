@@ -103,12 +103,12 @@ func _run() -> void:
 	var inspect := dock.get_node("InspectRoom") as Button
 	var drop_point: Vector2 = last.get_global_rect().get_center()
 	inspect.pressed.emit()
-	if queue.is_visible_in_tree() or dock.accepts_drop(drop_point):
+	if queue.is_visible_in_tree() or dock.accepts_drop(drop_point) or toast.get_global_rect().position.y < 460:
 		push_error("Inspection must hide the carousel and prevent hidden drops")
 		quit(1)
 		return
 	inspect.pressed.emit()
-	if not queue.is_visible_in_tree() or dock.selected_order != 100:
+	if not queue.is_visible_in_tree() or dock.selected_order != 100 or toast.get_global_rect().position.y != 78:
 		push_error("Leaving inspection must restore the selected order")
 		quit(1)
 		return
