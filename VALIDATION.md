@@ -527,3 +527,5 @@ PASS — Godot 4.7.2, импорт и 11 локальных сценариев A
 PASS — [Android CI №105](https://github.com/kotlyakov/collectioneer/actions/runs/49042472265), d5e95bb. Godot, экспорт arm64, полный Android smoke и рендер каталога. Сверены позиции 721, 734 и 757. SHA-256 APK: b968b508b88258d923fccb1db9b8e254074f33a3286d8cbe29d68a9678f70534.
 
 PASS — Godot 4.7.2, импорт и 11 локальных сценариев для ветроуказателя. Проверка краёв полос воспроизвела сбой на прежней модели. После правки проверены четыре светлых края и сквозное завершение 100 заказов.
+
+PASS — [Android CI №106](https://github.com/kotlyakov/collectioneer/actions/runs/49042921907), f801e31. Godot, экспорт arm64, Android smoke и рендер каталога. На увеличенной позиции 641 проверены две светлые полосы и стойка ветроуказателя. SHA-256 APK: 1f04b69b19ee5156fe499486e6a602bf741f4e921ecb1705c68404683a116732.
