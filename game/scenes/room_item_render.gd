@@ -1,6 +1,6 @@
 extends Node3D
 
-const CELL_SIZE := 0.9
+const CELL_SIZE := 0.75
 const Models = preload("res://art/item_meshes.gd")
 
 var _meshes: Dictionary[String, ArrayMesh] = {}
