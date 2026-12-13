@@ -10,6 +10,8 @@ var _rest_poses: Dictionary[int, Transform3D] = {}
 var _cell_meshes: Dictionary[Vector2i, MeshInstance3D] = {}
 var _moving_meshes: Dictionary[int, MeshInstance3D] = {}
 var _dirty: Dictionary[Vector2i, bool] = {}
+var _settling: Dictionary[int, RigidBody3D] = {}
+var _settle_pending := false
 var _flush_pending := false
 var _material := StandardMaterial3D.new()
 
@@ -52,6 +54,22 @@ func configure(geometry: Dictionary) -> void:
 		colored.surface_set_material(0, _material)
 		_meshes[type] = colored
 
+# Keep the existing moving mesh visible until nearby settled items can
+# be returned to their batches together.
+func settle_resting(body: RigidBody3D) -> void:
+	_settling[body.get_instance_id()] = body
+	if not _settle_pending:
+		_settle_pending = true
+		get_tree().create_timer(0.08, false, true).timeout.connect(_flush_settling)
+
+func _flush_settling() -> void:
+	_settle_pending = false
+	var pending := _settling.values()
+	_settling.clear()
+	for body: RigidBody3D in pending:
+		if is_instance_valid(body) and not body.is_queued_for_deletion() and body.freeze:
+			show_resting(body)
+
 func show_resting(body: RigidBody3D) -> void:
 	var id := body.get_instance_id()
 	if _rest_poses.has(id) and _rest_poses[id] == body.transform:
@@ -67,6 +85,7 @@ func show_resting(body: RigidBody3D) -> void:
 
 func show_moving(body: RigidBody3D) -> void:
 	var id := body.get_instance_id()
+	_settling.erase(id)
 	if _moving_meshes.has(id):
 		return
 	hide_item(body)
@@ -77,6 +96,7 @@ func show_moving(body: RigidBody3D) -> void:
 
 func hide_item(body: RigidBody3D) -> void:
 	var id := body.get_instance_id()
+	_settling.erase(id)
 	if _moving_meshes.has(id):
 		var visual := _moving_meshes[id]
 		_moving_meshes.erase(id)

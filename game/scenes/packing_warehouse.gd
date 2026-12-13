@@ -318,7 +318,7 @@ func _stabilize_floor_contact(body: RigidBody3D) -> void:
 		body.linear_velocity = Vector3.ZERO
 		body.angular_velocity = Vector3.ZERO
 		body.position.y = vertical_extent + 0.002
-		_index_resting(body)
+		_index_resting(body, true)
 		_quiet_ticks.erase(id)
 		_quiet_origin.erase(id)
 		_moving.erase(id)
@@ -345,7 +345,7 @@ func _activate(body: RigidBody3D) -> void:
 func _rest_cell(point: Vector3) -> Vector3i:
 	return Vector3i(floori(point.x / 0.8), floori(point.y / 0.8), floori(point.z / 0.8))
 
-func _index_resting(body: RigidBody3D) -> void:
+func _index_resting(body: RigidBody3D, defer_visual := false) -> void:
 	_unindex_resting(body)
 	var cell := _rest_cell(body.position)
 	if not _rest_cells.has(cell):
@@ -353,7 +353,10 @@ func _index_resting(body: RigidBody3D) -> void:
 	_rest_cells[cell][body.get_instance_id()] = body
 	body.set_meta("rest_cell", cell)
 	if _item_render != null:
-		_item_render.show_resting(body)
+		if defer_visual:
+			_item_render.settle_resting(body)
+		else:
+			_item_render.show_resting(body)
 
 func _unindex_resting(body: RigidBody3D) -> void:
 	if not body.has_meta("rest_cell"):
@@ -390,7 +393,7 @@ func _wake_near(body: RigidBody3D) -> void:
 func _freeze_settled(body: RigidBody3D) -> void:
 	if is_instance_valid(body) and not body.is_queued_for_deletion() and body.sleeping and body != _grabbed:
 		body.freeze = true
-		_index_resting(body)
+		_index_resting(body, true)
 
 func _sync_sleep_state(body: RigidBody3D) -> void:
 	if body.is_queued_for_deletion():

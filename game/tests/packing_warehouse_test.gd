@@ -394,6 +394,8 @@ func _run() -> void:
 	if not require(neighbor.freeze and neighbor.linear_velocity.is_zero_approx(), "A near-stationary floor contact must settle"):
 		return
 	var neighbor_id := neighbor.get_instance_id()
+	for frame in range(8):
+		await physics_frame
 	if not require(game._item_render._body_cells.has(neighbor_id) and not game._item_render._moving_meshes.has(neighbor_id), "A stabilized body must return to the resting batch"):
 		return
 	print("PASS: heap, delivery, carousel snap, auto-close and removal, static room furniture")

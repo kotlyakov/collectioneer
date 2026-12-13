@@ -42,6 +42,32 @@ func _run() -> void:
 	resting.transform = original_pose
 	renderer.show_resting(resting)
 	await process_frame
+	var trio: Array = []
+	for neighbors: Dictionary in renderer._cells.values():
+		if neighbors.size() >= 3:
+			trio = neighbors.values().slice(0, 3)
+			break
+	if trio.size() != 3:
+		push_error("The baked heap must have three items in a render cell")
+		quit(1)
+		return
+	for body: RigidBody3D in trio:
+		renderer.show_moving(body)
+	await process_frame
+	renderer.start_batch_profile()
+	renderer.settle_resting(trio[0])
+	await physics_frame
+	renderer.settle_resting(trio[1])
+	renderer.settle_resting(trio[2])
+	renderer.show_moving(trio[2])
+	for frame in range(8):
+		await physics_frame
+	if not renderer.finish_batch_profile().begins_with("cells=1 ") or not renderer._moving_meshes.has(trio[2].get_instance_id()):
+		push_error("Settling must batch updates and cancel for a reactivated item")
+		quit(1)
+		return
+	renderer.show_resting(trio[2])
+	await process_frame
 	renderer.start_batch_profile()
 	var press := InputEventScreenTouch.new()
 	press.pressed = true
