@@ -43,9 +43,25 @@ func _run() -> void:
 			room._pack(body, 1)
 	if not require(room._fulfillment.remaining(1) == 0 and FileAccess.file_exists(_path), "Delivery must write a valid checkpoint immediately"):
 		return
-	var moved := room._heap_bodies[0] as RigidBody3D
+	await create_timer(0.7).timeout
+	await process_frame
+	var selected: int = dock.selected_order
+	var moved: RigidBody3D
+	for body: RigidBody3D in room._heap_bodies:
+		if not room._fulfillment.can_deliver(body.get_meta("item_id"), selected):
+			moved = body
+			break
+	if not require(moved != null, "The active order must have a mismatched item"):
+		return
+	var remaining: int = room._fulfillment.remaining(selected)
 	var moved_id: int = moved.get_meta("item_id")
 	moved.position = Vector3(3.2, 0.3, 1.8)
+	room._index_resting(moved)
+	room.item_released.emit(moved, dock._buttons[selected].get_global_rect().get_center())
+	await physics_frame
+	await physics_frame
+	if not require(moved.linear_velocity.y > 0.0 and room._deliveries.size() == accepted.size(), "Wrong item must bounce without recording a delivery"):
+		return
 	var retained_pose := moved.transform
 	room._save_dirty = true
 	if not require(room.save_checkpoint() == OK, "Moved item position must be committed"):
@@ -57,12 +73,12 @@ func _run() -> void:
 	incomplete.close()
 	var reopened := _open_room()
 	dock = reopened.get_node("OrderDock")
-	if not require(reopened._heap_bodies.size() == 1000 - accepted.size() and reopened._fulfillment.remaining(1) == 0 and not dock._buttons.has(1) and dock.selected_order == 4, "Restart must restore accepted items, remove completed boxes and restore the selected box"):
+	if not require(reopened._heap_bodies.size() == 1000 - accepted.size() and reopened._fulfillment.remaining(1) == 0 and not dock._buttons.has(1) and dock.selected_order == selected, "Restart must restore accepted items, remove completed boxes and restore the selected box"):
 		return
 	if not require(not reopened._fulfillment.deliver(accepted[0], 1), "Restored item cannot be accepted again"):
 		return
 	var restored := reopened.get_node("Item%d" % moved_id) as RigidBody3D
-	if not require(restored.transform.is_equal_approx(retained_pose), "Restart must restore the moved pose"):
+	if not require(restored != null and reopened._heap_bodies.has(restored) and restored.transform.is_equal_approx(retained_pose) and reopened._fulfillment.remaining(selected) == remaining, "Restart must restore the rejected item and leave the active order unchanged"):
 		return
 	reopened.free()
 	var corrupt := FileAccess.open(_path, FileAccess.WRITE)
