@@ -320,6 +320,25 @@ func _run() -> void:
 	await create_timer(3.0).timeout
 	if not require(not rejection.visible, "The outlined rejection message must dissolve after the bounce"):
 		return
+	# Exercise a drop over the pile separately from the boundary-direction check.
+	bad.freeze = true
+	bad.position = Vector3(0, 0.9, 0)
+	bad.contact_monitor = true
+	bad.max_contacts_reported = 8
+	game._index_resting(bad)
+	game.item_released.emit(bad, drop)
+	var touched_catalog_item := false
+	var peak_active := 0
+	for frame in range(180):
+		await physics_frame
+		peak_active = maxi(peak_active, game._moving.size())
+		for collider in bad.get_colliding_bodies():
+			if collider is RigidBody3D and collider.has_meta("item_id"):
+				touched_catalog_item = true
+	if not require(touched_catalog_item and peak_active <= game.MAX_ACTIVE_BODIES and game._fulfillment.remaining(1) == initial, "Rejected item must contact the heap inside the physics budget without changing the order"):
+		return
+	print("PASS: rejected item contacted the heap, peak active bodies: ", peak_active)
+	bad.contact_monitor = false
 	game.item_released.emit(wanted, Vector2(638, 200))
 	if not require(not wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial, "Dropping outside the box must leave the item on the floor"):
 		return
