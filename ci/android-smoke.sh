@@ -101,6 +101,12 @@ for frame in build/rejection-frames/*.png; do
 done
 test -s build/android-rejection.png
 wait_for_log "COLLECTIONEER_ITEM_REJECTED 1 $wrong_type"
+# Check that the warning clears while the original room is still visible.
+wait_for_screen room build/android-rejection-cleared.png
+if /usr/bin/python3 ci/frame_ready.py rejection build/android-rejection-cleared.png; then
+  echo 'Rejection warning remained visible after the recording ended' >&2
+  exit 1
+fi
 adb shell input swipe 480 465 480 418 400
 wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED 1"
 sleep 1
