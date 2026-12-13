@@ -234,3 +234,16 @@ if cmp -s build/android-physics.png build/android-packing.png; then
   echo 'Physics lab and gameplay screenshots are identical' >&2
   exit 1
 fi
+
+# Use a landscape aspect close to a Pixel 7 Pro while retaining the same
+# logical height and the order selected by the real swipe above.
+adb shell am force-stop "$package"
+adb shell wm size 1170x540
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+wait_for_screen wide_room build/android-packing-wide.png
+if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
+  exit 1
+fi

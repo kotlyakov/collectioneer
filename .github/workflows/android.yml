@@ -124,6 +124,7 @@ jobs:
             build/android-gameplay-pan-100.png
             build/android-physics.png
             build/android-packing.png
+            build/android-packing-wide.png
             build/android-zoom.png
             build/android-inspect.png
             build/android-after-inspect.png

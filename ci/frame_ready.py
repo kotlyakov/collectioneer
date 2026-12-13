@@ -4,6 +4,14 @@ from PIL import Image
 
 
 def visible(image, screen):
+    if screen == "wide_room":
+        if image.size != (1170, 540):
+            return False
+        for x in (8, 1161):
+            if max(image.getpixel((x, 270))) < 20:
+                return False
+        return labels_visible(image, (228, 613, 999))
+
     if image.size != (960, 540):
         return False
     if screen == "menu":
@@ -27,7 +35,11 @@ def visible(image, screen):
 
     # On a fresh session the first order is centered in the carousel region.
     # Its paper manifest and the next two are visible to the right.
-    for x in (493, 691, 889):
+    return labels_visible(image, (493, 691, 889))
+
+
+def labels_visible(image, centers):
+    for x in centers:
         region = image.crop((x - 55, 418, x + 55, 461))
         pixels = [region.getpixel((x, y)) for y in range(0, region.height, 3) for x in range(0, region.width, 3)]
         if sum(r > 170 and r > g > b and r - b > 18 for r, g, b in pixels) < len(pixels) * .4:

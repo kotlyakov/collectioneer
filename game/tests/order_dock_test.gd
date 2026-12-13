@@ -112,5 +112,20 @@ func _run() -> void:
 		push_error("Leaving inspection must restore the selected order")
 		quit(1)
 		return
+	root.size = Vector2i(1170, 540)
+	var middle := dock._buttons[50] as Button
+	middle.pressed.emit()
+	for frame in range(5):
+		await process_frame
+	if queue.get_global_rect().size.x < 1100.0:
+		push_error("A wide landscape screen must extend the playable carousel")
+		quit(1)
+		return
+	for order_id in [49, 50, 51]:
+		var label_panel: Control = dock._manifest_panels[order_id]
+		if not queue.get_global_rect().encloses(label_panel.get_global_rect()) or label_panel.size.x < 150.0:
+			push_error("The three middle-order manifests must fit on a wide screen")
+			quit(1)
+			return
 	print("PASS: three visible large crates, shipping labels, scrolling, and correct item quantities")
 	quit(0)
