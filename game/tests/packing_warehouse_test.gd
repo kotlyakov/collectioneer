@@ -18,7 +18,7 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	await process_frame
-	for type in ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case", "bike_spoked_wheel_model", "rotary_fabric_cutter", "stand_bakery_mixer", "cubic_pyrite_matrix", "diver_down_signal_float", "winter_ski_goggles", "segmented_white_cane_model", "tilting_camera_flash", "transparent_base_trim_router", "splayed_makeup_fan_brush", "beekeeping_smoker", "manual_typewriter_model", "cafe_two_group_espresso_model", "leaf_electroscope_model"]:
+	for type in ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case", "bike_spoked_wheel_model", "rotary_fabric_cutter", "stand_bakery_mixer", "cubic_pyrite_matrix", "diver_down_signal_float", "winter_ski_goggles", "segmented_white_cane_model", "tilting_camera_flash", "transparent_base_trim_router", "splayed_makeup_fan_brush", "beekeeping_smoker", "manual_typewriter_model", "cafe_two_group_espresso_model", "leaf_electroscope_model", "push_pin"]:
 		var sample := ItemMeshes.make(type, Vector3.ONE, Color("#c34332"))
 		var sample_material := sample.surface_get_material(0) as StandardMaterial3D
 		var sample_arrays := sample.surface_get_arrays(0)
@@ -85,6 +85,8 @@ func _run() -> void:
 				required_colors = [Color("#ba5841"), Color("#e8e4d7")]
 			"drum":
 				required_colors = [base_color, Color("#d9c8a9")]
+			"push_pin":
+				required_colors = [Color("#bac1c4"), Color("#b85448")]
 			"splayed_makeup_fan_brush":
 				required_colors = [Color("#ab8473"), Color("#b8a382"), Color("#4d4247")]
 			"beekeeping_smoker":

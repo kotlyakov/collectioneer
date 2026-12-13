@@ -547,3 +547,7 @@ PASS — `ci/frame_ready.py rejection` принял кадр Android Preview 86 
 PASS — [Android CI №110](https://github.com/kotlyakov/collectioneer/actions/runs/49053701431), fd0f2e0. Godot, экспорт arm64, Android smoke и рендер каталога. Детектор принял новый кадр с плашкой «Эта вещь не нужна в ящике №1» и отклонил стартовый кадр этого же прогона. SHA-256 APK: 118e5799658a8bf42c2b125f816f0550316a1056b6a69721863b500e4dd0f5d2.
 
 PASS — Godot 4.7.2, импорт и `warehouse_controls_test.gd`. Канцелярская кнопка занимает 200,2 × 372,3 пикселя из 960 × 540 по проекции границ. Графический прогон CI дополнительно проверяет рендер модели относительно кадра без неё.
+
+FAIL — [Android CI №111](https://github.com/kotlyakov/collectioneer/actions/runs/49058470588), 210aee9. Godot прошёл. В logcat есть отказ `school_abacus`, но Android smoke не успел получить кадр с плашкой, графический сценарий кнопки пропущен. Увеличено время показа плашки.
+
+PASS — локальные `packing_warehouse_test.gd` и `warehouse_controls_test.gd` для двухцветной кнопки. Регрессия до правки выявила одноцветный меш. После правки проверены оба цвета и границы приближения.
