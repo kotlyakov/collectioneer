@@ -627,3 +627,5 @@ PASS — Godot 4.7.2, импорт и `order_dock_test.gd`; `bash -n ci/android-
 PASS — [Android CI №133](https://github.com/kotlyakov/collectioneer/actions/runs/49117824688), 2c0e060. Godot, экспорт arm64, Android smoke и рендер каталога. В 1170 × 540 подтверждены вертикальная прокрутка заказа №2, горизонтальная смена на №3, осмотр и возврат. SHA-256 APK: a74a0742f2ebc90d4ba6f7405872b31015e4f46d0eda48e65bd405eaa0cc7d03.
 
 PASS — локальный `order_dock_test.gd` с модельными отступами 64 справа и 27 сверху. Кнопки остаются внутри безопасной области и возвращаются к обычным координатам при её расширении.
+
+PASS — [Android CI №134](https://github.com/kotlyakov/collectioneer/actions/runs/49118422309), 30e7a16. Godot, экспорт arm64, Android smoke, обзорные листы и крупный план. В 1170 × 540 лог подтвердил прокрутку заказа №2 и смену на №3. Детектор принял кадр осмотра, отклонил кадр с лентой и принял кадр возврата. SHA-256 APK: cd240d96433b7953bc7636ea2baf2c36baae612c0bac0e5ceefd9735a151b498.
