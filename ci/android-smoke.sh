@@ -197,6 +197,13 @@ wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 measure_pan 100 60 build/android-gameplay-pan-100.png
 measure_pan 75 800 build/android-gameplay-measure-75.png
 grep -E 'COLLECTIONEER_(GAMEPLAY|BATCH|RENDER)_RESULT ' build/android-logcat.txt >> build/android-frame-times.txt
+adb shell run-as "$package" cat files/performance-report.cfg > build/android-performance-report.cfg
+grep -Fq '[100]' build/android-performance-report.cfg
+grep -Fq '[75]' build/android-performance-report.cfg
+adb shell input tap 906 40
+wait_for_log 'COLLECTIONEER_PERFORMANCE_REPORT_OPENED'
+sleep 1
+adb exec-out screencap -p > build/android-performance-report.png
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-before-restart.log build/android-logcat.txt; then
   exit 1
 fi

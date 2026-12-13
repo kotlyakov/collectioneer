@@ -219,6 +219,19 @@ func _physics_process(delta: float) -> void:
 	for body: RigidBody3D in _moving.values():
 		_stabilize_floor_contact(body)
 
+const PERFORMANCE_REPORT_PATH := "user://performance-report.cfg"
+
+func performance_report() -> String:
+	var report := ConfigFile.new()
+	report.load(PERFORMANCE_REPORT_PATH)
+	var entries := PackedStringArray()
+	for scale in ["100", "75"]:
+		if report.has_section_key(scale, "summary"):
+			entries.append(report.get_value(scale, "summary"))
+	if entries.is_empty():
+		return "Сначала выполните замер игровой комнаты."
+	return "\n\n".join(entries)
+
 func measure_gameplay(scale_3d := 1.0) -> void:
 	if is_processing():
 		return
@@ -269,16 +282,30 @@ func _process(_delta: float) -> void:
 	var percent := roundi(get_viewport().scaling_3d_scale * 100)
 	get_viewport().scaling_3d_scale = _previous_render_scale
 	_stats.text = _frame_summary(_frame_samples)
-	var details := "idle[%s] camera[%s] drag[%s]" % [
-		_frame_summary(_idle_samples), _frame_summary(_camera_samples), _frame_summary(_drag_samples)
-	]
+	var idle_summary := _frame_summary(_idle_samples)
+	var camera_summary := _frame_summary(_camera_samples)
+	var drag_summary := _frame_summary(_drag_samples)
+	var details := "idle[%s] camera[%s] drag[%s]" % [idle_summary, camera_summary, drag_summary]
+	var batch_summary := ""
 	print("COLLECTIONEER_GAMEPLAY_RESULT scale=", percent, " ", _stats.text, " ", details)
 	if is_instance_valid(_item_render):
-		print("COLLECTIONEER_BATCH_RESULT scale=", percent, " ", _item_render.finish_batch_profile())
+		batch_summary = _item_render.finish_batch_profile()
+		print("COLLECTIONEER_BATCH_RESULT scale=", percent, " ", batch_summary)
 	print("COLLECTIONEER_RENDER_RESULT scale=%d idle_draws=%d idle_primitives=%d idle_shadow_draws=%d camera_draws=%d camera_primitives=%d camera_shadow_draws=%d" % [
 		percent, _idle_render_peak.x, _idle_render_peak.y, _idle_render_peak.z,
 		_camera_render_peak.x, _camera_render_peak.y, _camera_render_peak.z
 	])
+	if OS.is_debug_build():
+		var report := ConfigFile.new()
+		report.load(PERFORMANCE_REPORT_PATH)
+		var build := str(ProjectSettings.get_setting("application/config/version"))
+		var summary := "%s · 3D %d%%\nОбщий: %s\nБез жеста: %s\nКамера: %s\nПеретаскивание: %s\nМеши: %s\nВызовы отрисовки — покой %d, камера %d" % [
+			build, percent, _stats.text, idle_summary, camera_summary, drag_summary, batch_summary,
+			_idle_render_peak.x, _camera_render_peak.x
+		]
+		report.set_value(str(percent), "summary", summary)
+		if report.save(PERFORMANCE_REPORT_PATH) != OK:
+			push_warning("Could not save gameplay performance report")
 
 func _render_counters() -> Vector3i:
 	var viewport := get_viewport()

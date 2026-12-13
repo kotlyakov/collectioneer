@@ -216,6 +216,21 @@ func _ready() -> void:
 		reduced.custom_minimum_size.y = 48
 		reduced.pressed.connect(func(): get_parent().measure_gameplay(0.75))
 		add_child(reduced)
+		var report_button := Button.new()
+		report_button.name = "DebugReport"
+		report_button.text = "Отчёт"
+		report_button.position = Vector2(868, 16)
+		report_button.custom_minimum_size = Vector2(76, 48)
+		var report_dialog := AcceptDialog.new()
+		report_dialog.title = "Отчёт о плавности"
+		report_dialog.ok_button_text = "Закрыть"
+		add_child(report_dialog)
+		report_button.pressed.connect(func():
+			report_dialog.dialog_text = get_parent().performance_report()
+			report_dialog.popup_centered(Vector2i(700, 420))
+			print("COLLECTIONEER_PERFORMANCE_REPORT_OPENED")
+		)
+		add_child(report_button)
 		var lab := Button.new()
 		lab.name = "DebugPhysicsLab"
 		lab.text = "Физика · 1000"
