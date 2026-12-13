@@ -120,6 +120,38 @@ func _run() -> void:
 	var dock := preload("res://ui/order_dock.gd")
 	var base: Color = smallest.get("color", dock.realistic_item_color(smallest.type, session.CATALOG.find(smallest)))
 	var model := meshes.make(smallest.type, smallest.size_m, base)
+	var edge := Vector2(140, 230)
+	var edge_position: Vector3 = warehouse._project(edge, Plane(Vector3.UP, 1.2))
+	var edge_item := RigidBody3D.new()
+	edge_item.freeze = true
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = model.get_aabb().size
+	collision.shape = shape
+	edge_item.add_child(collision)
+	edge_item.position = edge_position
+	warehouse.add_child(edge_item)
+	await physics_frame
+	await physics_frame
+	var edge_hit: Dictionary = warehouse._ray_hit(edge)
+	if edge_hit.get("collider") != edge_item:
+		push_error("Edge pinch must start over the smallest item")
+		quit(1)
+		return
+	var edge_anchor: Vector3 = edge_hit.position
+	var edge_distance: float = warehouse._distance
+	_tap(0, edge - Vector2(40, 0), true)
+	_tap(1, edge + Vector2(40, 0), true)
+	_drag(1, edge + Vector2(100, 0))
+	var anchor_error := camera.unproject_position(edge_anchor).distance_to(edge + Vector2(30, 0))
+	_tap(0, edge - Vector2(40, 0), false)
+	_tap(1, edge + Vector2(100, 0), false)
+	edge_item.free()
+	if warehouse._distance >= edge_distance or anchor_error > 2.0 or warehouse._grabbed != null:
+		push_error("An off-centre pinch must zoom around its actual hit without grabbing")
+		quit(1)
+		return
+	print("PASS: small item edge pinch anchor error: ", anchor_error, " px")
 	var vertices := PackedVector3Array()
 	for surface in range(model.get_surface_count()):
 		vertices.append_array(model.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
