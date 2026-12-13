@@ -17,9 +17,12 @@ func _drag(index: int, point: Vector2) -> void:
 	root.push_input(event)
 
 func _run() -> void:
-	root.size = Vector2i(960, 540)
+	var args := OS.get_cmdline_user_args()
+	root.size = Vector2i(1170 if "--wide" in args else 960, 540)
+	if "--wide" in args:
+		args.remove_at(args.find("--wide"))
 	var warehouse := (load("res://scenes/warehouse.tscn") as PackedScene).instantiate()
-	var capture_path := OS.get_cmdline_user_args()
+	var capture_path := args
 	var order_dock := warehouse.get_node("OrderDock")
 	if not capture_path.is_empty():
 		var session_script := preload("res://session/order_session.gd")
