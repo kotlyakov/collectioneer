@@ -100,7 +100,7 @@ fi
 wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
 grep -Eq 'COLLECTIONEER_GAMEPLAY_RESULT scale=100 .*drag\[p95' build/android-logcat.txt
 wait_for_log 'COLLECTIONEER_BATCH_RESULT scale=100'
-grep -Eq 'COLLECTIONEER_BATCH_RESULT scale=100 cells=[1-9][0-9]*' build/android-logcat.txt
+grep -Eq 'COLLECTIONEER_BATCH_RESULT scale=100 cells=[1-9][0-9]* .*geometry_ms=[0-9.]+ commit_ms=[0-9.]+' build/android-logcat.txt
 # Exercise the shared zoom path on the installed APK and inspect the scene
 # below the controls, above the carton list.
 adb exec-out screencap -p > build/android-before-zoom.png

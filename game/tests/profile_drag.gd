@@ -21,6 +21,7 @@ func _run() -> void:
 		var indices: PackedInt32Array = batch.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
 		triangles += indices.size() / 3
 	print("Heap triangles: ", triangles)
+	game._item_render.start_batch_profile()
 	var press := InputEventScreenTouch.new()
 	press.pressed = true
 	press.position = Vector2(480, 268)
@@ -38,6 +39,7 @@ func _run() -> void:
 		if is_instance_valid(game._grabbed) and earliest < 0:
 			earliest = frame
 		peak = maxi(peak, game._moving.size())
+	print("Batch CPU during drag: ", game._item_render.finish_batch_profile())
 	ticks.sort()
 	print("Drag: picked at tick %d, peak active %d, headless p95 %.2f ms" % [earliest, peak, ticks[113]])
 	if earliest < 0 or peak > game.MAX_ACTIVE_BODIES + 1 or triangles > 120_000:

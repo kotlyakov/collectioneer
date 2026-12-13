@@ -577,3 +577,5 @@ PASS — [Android CI №118](https://github.com/kotlyakov/collectioneer/actions/
 PASS — Godot 4.7.2, импорт и `profile_drag.gd`; `bash -n ci/android-smoke.sh`. Локально подтверждены 79 пакетов в покое, 118 484 треугольника и пик 48 активных тел. Запись стоимости перестройки проверяется в Android smoke.
 
 PASS — [Android CI №119](https://github.com/kotlyakov/collectioneer/actions/runs/49078741505), c6a4be7. Godot, экспорт arm64, Android smoke и рендер каталога. Журнал первого игрового замера записал 101 обновлённую ячейку, суммарно 2 184,22 мс CPU и пик 124,16 мс. Два панорамирования дали 0 обновлений. Данные относятся к эмулятору. SHA-256 APK: 6d9cf110aba6151b946432bb6dba6d3a74418717b35d58b13bea8d3d315e514a.
+
+PASS — Godot 4.7.2, импорт, `profile_drag.gd` и `bash -n ci/android-smoke.sh`. В одном локальном контрольном перетаскивании обновились 40 ячеек. CPU: 38,23 мс суммарно, 31,25 мс объединение геометрии, 5,89 мс создание мешей, пик 4,81 мс. Замер создания меша учитывает вызов CPU.

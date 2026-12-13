@@ -16,17 +16,22 @@ var _profile_batches := false
 var _rebuilt_cells := 0
 var _batch_cpu_usec := 0
 var _peak_batch_usec := 0
+var _geometry_usec := 0
+var _mesh_commit_usec := 0
 
 func start_batch_profile() -> void:
 	_rebuilt_cells = 0
 	_batch_cpu_usec = 0
 	_peak_batch_usec = 0
+	_geometry_usec = 0
+	_mesh_commit_usec = 0
 	_profile_batches = true
 
 func finish_batch_profile() -> String:
 	_profile_batches = false
-	return "cells=%d total_ms=%.2f peak_flush_ms=%.2f" % [
-		_rebuilt_cells, _batch_cpu_usec / 1000.0, _peak_batch_usec / 1000.0
+	return "cells=%d total_ms=%.2f peak_flush_ms=%.2f geometry_ms=%.2f commit_ms=%.2f" % [
+		_rebuilt_cells, _batch_cpu_usec / 1000.0, _peak_batch_usec / 1000.0,
+		_geometry_usec / 1000.0, _mesh_commit_usec / 1000.0
 	]
 
 func configure(geometry: Dictionary) -> void:
@@ -111,9 +116,16 @@ func _rebuild_dirty_cells() -> void:
 	_dirty.clear()
 
 func _merge_cell(members: Dictionary) -> ArrayMesh:
+	var started := Time.get_ticks_usec() if _profile_batches else 0
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for body: RigidBody3D in members.values():
 		surface.append_from(_meshes[body.get_meta("item_type")], 0, body.transform)
 	surface.set_material(_material)
-	return surface.commit()
+	if not _profile_batches:
+		return surface.commit()
+	var commit_started := Time.get_ticks_usec()
+	var mesh := surface.commit()
+	_geometry_usec += commit_started - started
+	_mesh_commit_usec += Time.get_ticks_usec() - commit_started
+	return mesh
