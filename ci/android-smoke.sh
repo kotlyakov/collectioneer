@@ -284,26 +284,40 @@ adb shell dumpsys window displays > build/android-cutout-window.txt
 grep -E 'DisplayCutout[{]insets=Rect[(][^)]*[1-9]' build/android-cutout-window.txt >/dev/null
 wait_for_log 'COLLECTIONEER_INSPECT_SAFE 1 '
 read -r inspect_x inspect_y <<< "$(awk '/COLLECTIONEER_INSPECT_SAFE 1 / {x=$(NF-1); y=$NF} END {print x,y}' build/android-logcat.txt)"
-sleep 2
-adb exec-out screencap -p > build/android-cutout-room.png
+cutout_paper_ratio() {
+  /usr/bin/python3 - "$1" <<'CHECK_CUTOUT'
+import sys
+from PIL import Image
+
+with Image.open(sys.argv[1]) as frame:
+    strip = frame.convert("RGB").crop((
+        round(frame.width * 0.1), round(frame.height * 0.76),
+        round(frame.width * 0.9), round(frame.height * 0.87),
+    ))
+    paper = sum(r > 170 and r > g > b and r - b > 18 for r, g, b in strip.getdata())
+    print(round(1000 * paper / (strip.width * strip.height)))
+CHECK_CUTOUT
+}
+
+# The Godot readiness log can precede the first presented room frame.
+visible=0
+for attempt in {1..20}; do
+  adb exec-out screencap -p > build/android-cutout-room.png
+  visible=$(cutout_paper_ratio build/android-cutout-room.png)
+  if (( visible >= 50 )); then break; fi
+  sleep 1
+done
+if (( visible < 50 )); then
+  echo 'No visible carousel in the cutout room' >&2
+  exit 1
+fi
+
 adb shell input tap "$inspect_x" "$inspect_y"
 sleep 2
 adb exec-out screencap -p > build/android-cutout-inspect.png
-/usr/bin/python3 - <<'CHECK_CUTOUT'
-from PIL import Image
-
-def paper_count(path):
-    with Image.open(path) as frame:
-        strip = frame.convert("RGB").crop((
-            round(frame.width * 0.1), round(frame.height * 0.76),
-            round(frame.width * 0.9), round(frame.height * 0.87),
-        ))
-        paper = sum(r > 170 and r > g > b and r - b > 18 for r, g, b in strip.getdata())
-        return paper / (strip.width * strip.height)
-
-visible = paper_count("build/android-cutout-room.png")
-hidden = paper_count("build/android-cutout-inspect.png")
-if visible < 0.05 or hidden > visible * 0.3:
-    raise SystemExit("Inspection button did not visibly hide the carousel with the cutout enabled")
-CHECK_CUTOUT
+hidden=$(cutout_paper_ratio build/android-cutout-inspect.png)
+if (( hidden * 10 > visible * 3 )); then
+  echo 'Inspection button did not visibly hide the carousel with the cutout enabled' >&2
+  exit 1
+fi
 adb shell cmd overlay disable "$cutout_overlay"
