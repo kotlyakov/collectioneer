@@ -561,3 +561,5 @@ PASS — [Android CI №113](https://github.com/kotlyakov/collectioneer/actions/
 PASS — Godot 4.7.2, импорт и `packing_warehouse_test.gd`; `bash -n ci/android-smoke.sh`. Раздельные выборки проверяются установленной сборкой в полном Android smoke.
 
 FAIL — [Android CI №114](https://github.com/kotlyakov/collectioneer/actions/runs/49068673949), 652ffbd. Godot прошёл. В logcat зафиксированы отказ и 15 кадров перетаскивания. Снимок плашки не прошёл распознавание, поэтому замер камеры и остальные проверки не выполнены. Расширен допустимый диапазон положения и яркости обводки, а время чтения сообщения увеличено до 2,2 с.
+
+FAIL — [CI №115](https://github.com/kotlyakov/collectioneer/actions/runs/49069023642), 1f080aa. Проверка исчезновения плашки использовала прежний интервал ожидания 1,45 с. После обновления ожидания до 3 с локальный `packing_warehouse_test.gd` снова проходит. Детектор принял настоящий снимок отказа №113 и отклонил начальный снимок №113 и кадр без плашки №114.

@@ -312,7 +312,7 @@ func _run() -> void:
 		await physics_frame
 	if not require(bad.position.x < 4.9 and game._heap_bodies.has(bad), "The rejected item must move back into the room while remaining playable"):
 		return
-	await create_timer(1.45).timeout
+	await create_timer(3.0).timeout
 	if not require(not rejection.visible, "The outlined rejection message must dissolve after the bounce"):
 		return
 	game.item_released.emit(wanted, Vector2(638, 200))
