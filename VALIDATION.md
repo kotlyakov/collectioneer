@@ -646,3 +646,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 
 - PASS — `11b4296`, Godot `warehouse_controls_test.gd -- --wide` и полный [Android CI №141](https://github.com/kotlyakov/collectioneer/actions/runs/49143096578). Вручную сверены кадры с канцелярской кнопкой и её названием при 960 × 540 и 1170 × 540. [Артефакт Godot](https://github.com/kotlyakov/collectioneer/actions/runs/49143096578/artifacts/16688368854).
 - OPEN — B38. На обоих кадрах видимый силуэт занимает около 52% короткой стороны. Текущий критерий размеров ориентирован на проекцию ограничивающего объёма. Нужно измерять силуэт по разнице с контрольным кадром и проверить дальнейшее приближение.
+
+- PASS — B38, `57144c1`. Локально `warehouse_controls_test.gd` в обычном режиме и с `-- --wide`. [CI №142](https://github.com/kotlyakov/collectioneer/actions/runs/49149409382) прошёл полностью, включая Android smoke. Графический Godot измерил 349 / 540 px по разнице контрольного и итогового кадров при 960 × 540 и 1170 × 540. Следующий шаг — край экрана и полноэкранный осмотр в сцене склада на устройстве.
