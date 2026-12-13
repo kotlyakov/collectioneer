@@ -23,6 +23,11 @@ var _room: Node3D
 var _quiet_ticks: Dictionary[int, int] = {}
 var _quiet_origin: Dictionary[int, Vector3] = {}
 var _frame_samples: Array[float] = []
+var _drag_samples: Array[float] = []
+var _camera_samples: Array[float] = []
+var _idle_samples: Array[float] = []
+var _previous_camera_pose := Transform3D.IDENTITY
+var _previous_camera_fov := 0.0
 var _measure_start := 0
 var _previous_frame := 0
 var _previous_render_scale := 1.0
@@ -218,6 +223,11 @@ func measure_gameplay(scale_3d := 1.0) -> void:
 	_previous_render_scale = get_viewport().scaling_3d_scale
 	get_viewport().scaling_3d_scale = scale_3d
 	_frame_samples.clear()
+	_drag_samples.clear()
+	_camera_samples.clear()
+	_idle_samples.clear()
+	_previous_camera_pose = camera.transform
+	_previous_camera_fov = camera.fov
 	_measure_start = Time.get_ticks_usec() + 1_000_000
 	_previous_frame = _measure_start
 	_stats.text = "Замер игровой комнаты · 3D %d%%" % roundi(scale_3d * 100)
@@ -228,19 +238,37 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	if now < _measure_start:
 		return
-	_frame_samples.append((now - _previous_frame) / 1000.0)
+	var frame_ms := (now - _previous_frame) / 1000.0
+	_frame_samples.append(frame_ms)
+	var camera_moved := camera.transform != _previous_camera_pose or camera.fov != _previous_camera_fov
+	if is_instance_valid(_grabbed):
+		_drag_samples.append(frame_ms)
+	elif camera_moved:
+		_camera_samples.append(frame_ms)
+	else:
+		_idle_samples.append(frame_ms)
+	_previous_camera_pose = camera.transform
+	_previous_camera_fov = camera.fov
 	_previous_frame = now
 	if now - _measure_start < 10_000_000:
 		return
 	set_process(false)
 	var percent := roundi(get_viewport().scaling_3d_scale * 100)
 	get_viewport().scaling_3d_scale = _previous_render_scale
-	_frame_samples.sort()
-	var count := _frame_samples.size()
-	_stats.text = "p95 %.1f мс  ·  p99 %.1f мс  ·  %d кадров" % [
-		_frame_samples[ceili(count * 0.95) - 1], _frame_samples[ceili(count * 0.99) - 1], count
+	_stats.text = _frame_summary(_frame_samples)
+	var details := "idle[%s] camera[%s] drag[%s]" % [
+		_frame_summary(_idle_samples), _frame_summary(_camera_samples), _frame_summary(_drag_samples)
 	]
-	print("COLLECTIONEER_GAMEPLAY_RESULT scale=", percent, " ", _stats.text)
+	print("COLLECTIONEER_GAMEPLAY_RESULT scale=", percent, " ", _stats.text, " ", details)
+
+static func _frame_summary(samples: Array[float]) -> String:
+	if samples.is_empty():
+		return "0 кадров"
+	samples.sort()
+	var count := samples.size()
+	return "p95 %.1f мс  ·  p99 %.1f мс  ·  %d кадров" % [
+		samples[ceili(count * 0.95) - 1], samples[ceili(count * 0.99) - 1], count
+	]
 
 func _stabilize_floor_contact(body: RigidBody3D) -> void:
 	if has_meta("bake_heap") or not is_instance_valid(body) or body.is_queued_for_deletion():

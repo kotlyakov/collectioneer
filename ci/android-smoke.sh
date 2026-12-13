@@ -73,6 +73,10 @@ adb shell am start -W -n "$launcher"
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 wait_for_screen room build/android-packing.png
+adb shell input tap 60 40
+wait_for_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=100'
+sleep 2
+adb exec-out screencap -p > build/android-gameplay-measure.png
 adb shell input swipe "$pick_x" "$pick_y" "$drop_x" "$drop_y" 1000
 wait_for_log "COLLECTIONEER_ITEM_GRABBED"
 wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"
@@ -93,16 +97,16 @@ selected_order=$(awk '/COLLECTIONEER_CAROUSEL_CHANGED / { selected = $NF } END {
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi
-adb shell input tap 60 40
-wait_for_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=100'
-sleep 2
-adb exec-out screencap -p > build/android-gameplay-measure.png
 wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
 adb shell input tap 800 40
 wait_for_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=75'
 sleep 2
+adb shell input tap 921 102
+adb shell input tap 872 102
 adb exec-out screencap -p > build/android-gameplay-measure-75.png
 wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=75'
+grep -Eq 'COLLECTIONEER_GAMEPLAY_RESULT scale=100 .*drag\[p95' build/android-logcat.txt
+grep -Eq 'COLLECTIONEER_GAMEPLAY_RESULT scale=75 .*camera\[p95' build/android-logcat.txt
 # Exercise the shared zoom path on the installed APK and inspect the scene
 # below the controls, above the carton list.
 adb exec-out screencap -p > build/android-before-zoom.png
