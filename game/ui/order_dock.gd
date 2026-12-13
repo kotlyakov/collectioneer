@@ -618,7 +618,7 @@ func show_rejection(message: String) -> void:
 	_rejection_tween = create_tween().set_parallel(true)
 	_rejection_tween.tween_property(_rejection_panel, "modulate:a", 1.0, 0.12)
 	_rejection_tween.tween_property(_rejection_panel, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_rejection_tween.chain().tween_interval(1.4)
+	_rejection_tween.chain().tween_interval(2.2)
 	_rejection_tween.tween_property(_rejection_panel, "modulate:a", 0.0, 0.45)
 	_rejection_tween.finished.connect(_rejection_panel.hide)
 

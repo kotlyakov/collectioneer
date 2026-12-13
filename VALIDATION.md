@@ -559,3 +559,5 @@ PASS — Godot 4.7.2, импорт, `order_dock_test.gd` и `warehouse_controls_
 PASS — [Android CI №113](https://github.com/kotlyakov/collectioneer/actions/runs/49063651004), c51002e. Godot, экспорт arm64, Android smoke, обзорные листы и графический тест осмотра. На [кадре Godot](https://github.com/kotlyakov/collectioneer/actions/runs/49063651004/artifacts/16655062818) видны головка, игла и название под моделью. В Android-кадре лента скрыта и название внизу. SHA-256 APK: 30408afe30a60f70793ab3eaf5ad8a157176b0f4805bf5d692162843f4adf9e1.
 
 PASS — Godot 4.7.2, импорт и `packing_warehouse_test.gd`; `bash -n ci/android-smoke.sh`. Раздельные выборки проверяются установленной сборкой в полном Android smoke.
+
+FAIL — [Android CI №114](https://github.com/kotlyakov/collectioneer/actions/runs/49068673949), 652ffbd. Godot прошёл. В logcat зафиксированы отказ и 15 кадров перетаскивания. Снимок плашки не прошёл распознавание, поэтому замер камеры и остальные проверки не выполнены. Расширен допустимый диапазон положения и яркости обводки, а время чтения сообщения увеличено до 2,2 с.

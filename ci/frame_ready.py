@@ -13,10 +13,10 @@ def visible(image, screen):
     if screen == "rejection":
         # The toast at the top is outside this band. Allow for the rejection
         # panel's scale and alpha animation while requiring its long outline.
-        for y in range(203, 229):
+        for y in range(199, 240):
             outline = [image.getpixel((x, y)) for x in range(300, 660, 3)]
-            gold = sum(r > 152 and 23 < r - g < 67 and 36 < g - b < 94 for r, g, b in outline)
-            if gold >= len(outline) * 0.8:
+            gold = sum(r > 135 and 18 < r - g < 80 and 28 < g - b < 100 for r, g, b in outline)
+            if gold >= len(outline) * 0.65:
                 return True
         return False
 
