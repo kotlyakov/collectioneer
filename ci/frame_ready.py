@@ -17,7 +17,7 @@ def visible(image, screen, centers=()):
 
     if image.size != (960, 540):
         return False
-    if screen == "last_order":
+    if screen == "order_labels":
         return len(centers) == 3 and labels_visible(image, centers)
 
     if screen == "menu":

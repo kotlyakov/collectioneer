@@ -35,20 +35,22 @@ func _run() -> void:
 	print("ANDROID_REJECT %d %d %s" % [int(rejected.point.x), int(rejected.point.y), rejected.type])
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
-		dock.restore_selection(100)
-		await process_frame
-		await process_frame
-		room.save_path = args[0]
-		room._save_dirty = true
-		if room.save_checkpoint() != OK:
-			push_error("Could not save final-order checkpoint")
-			quit(1)
-			return
-		var centers := PackedStringArray()
-		for order_id in range(98, 101):
-			var panel: Control = dock._manifest_panels[order_id]
-			centers.append(str(roundi(panel.get_global_rect().get_center().x)))
-		print("ANDROID_LAST_LABELS ", " ".join(centers))
+		for order_id in [50, 100]:
+			dock.restore_selection(order_id)
+			await process_frame
+			await process_frame
+			room.save_path = args[0].path_join("android-order-%d.dat" % order_id)
+			room._save_dirty = true
+			if room.save_checkpoint() != OK:
+				push_error("Could not save order checkpoint")
+				quit(1)
+				return
+			var centers := PackedStringArray()
+			var first := mini(order_id - 1, 98)
+			for label_id in range(first, first + 3):
+				var panel: Control = dock._manifest_panels[label_id]
+				centers.append(str(roundi(panel.get_global_rect().get_center().x)))
+			print("ANDROID_ORDER_LABELS ", order_id, " ", " ".join(centers))
 	quit(0)
 
 func _find_pick(room: Node, matching: bool, accepted_point := Vector2.ZERO) -> Dictionary:

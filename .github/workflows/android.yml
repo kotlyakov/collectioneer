@@ -140,7 +140,7 @@ jobs:
             build/android-rejection-cleared.png
             build/android-rejection.mp4
             build/android-manifest-scroll.png
-            build/android-last-order.png
+            build/android-order-*.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

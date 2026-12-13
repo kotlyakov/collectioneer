@@ -42,7 +42,7 @@ wait_for_screen() {
 }
 
 # Resolve a reachable item for the actual catalog and baked room in this commit.
-fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd -- "$PWD/build/android-last-order.dat")
+fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd -- "$PWD/build")
 read -r _ pick_x pick_y drop_x drop_y item_type <<< "$(grep '^ANDROID_DROP ' <<< "$fixture")"
 read -r _ wrong_x wrong_y wrong_type <<< "$(grep '^ANDROID_REJECT ' <<< "$fixture")"
 
@@ -329,15 +329,19 @@ if (( hidden * 10 > visible * 3 )); then
 fi
 adb shell cmd overlay disable "$cutout_overlay"
 
-# Restore a valid checkpoint at the far end of the carousel after the main smoke.
-read -r _ label_98 label_99 label_100 <<< "$(grep '^ANDROID_LAST_LABELS ' <<< "$fixture")"
-adb shell am force-stop "$package"
+# Validate both a middle order and the far end of the carousel.
 adb shell wm size 960x540
-adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/android-last-order.dat
-adb logcat -c
-adb shell am start -W -n "$launcher"
-wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
-wait_for_log 'COLLECTIONEER_CAROUSEL_CHANGED 100'
-wait_for_screen last_order build/android-last-order.png 1 "$label_98" "$label_99" "$label_100"
-adb shell input swipe "$label_100" 465 "$label_100" 418 400
-wait_for_log 'COLLECTIONEER_MANIFEST_SCROLLED 100'
+for order in 50 100; do
+  read -r _ _ left center right <<< "$(grep "^ANDROID_ORDER_LABELS $order " <<< "$fixture")"
+  adb shell am force-stop "$package"
+  adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < "build/android-order-$order.dat"
+  adb logcat -c
+  adb shell am start -W -n "$launcher"
+  wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+  wait_for_log "COLLECTIONEER_CAROUSEL_CHANGED $order"
+  wait_for_screen order_labels "build/android-order-$order.png" 1 "$left" "$center" "$right"
+  label_x=$center
+  if [[ "$order" == 100 ]]; then label_x=$right; fi
+  adb shell input swipe "$label_x" 465 "$label_x" 418 400
+  wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED $order"
+done
