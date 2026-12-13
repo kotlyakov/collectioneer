@@ -465,11 +465,14 @@ func _bounce_rejected_item(body: RigidBody3D) -> void:
 	random.randomize()
 	# Toss toward a random point inside the heap rather than into a room edge.
 	var landing := Vector3(random.randf_range(-1.2, 1.2), body.position.y, random.randf_range(-0.9, 0.9))
-	var toward_heap := landing - body.position
-	var speed := clampf(toward_heap.length() * 1.2, 0.85, 3.6)
-	var direction := toward_heap.normalized()
+	# Aim above the floor so the item can meet the pile on descent.
+	const FLIGHT_TIME := 0.8
+	const LANDING_HEIGHT := 0.25
+	var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity")) * body.gravity_scale
+	var launch := (landing - body.position) / FLIGHT_TIME
+	launch.y = maxf(1.7, (LANDING_HEIGHT - body.position.y) / FLIGHT_TIME + 0.5 * gravity * FLIGHT_TIME)
 	body.linear_velocity = Vector3.ZERO
-	body.apply_central_impulse((direction * speed + Vector3.UP * 1.7) * body.mass)
+	body.apply_central_impulse(launch * body.mass)
 	body.apply_torque_impulse(Vector3(random.randf_range(-0.2, 0.2), random.randf_range(-0.3, 0.3), random.randf_range(-0.2, 0.2)) * body.mass)
 
 func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:

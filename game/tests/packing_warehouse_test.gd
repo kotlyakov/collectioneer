@@ -317,6 +317,14 @@ func _run() -> void:
 		await physics_frame
 	if not require(bad.position.x < 4.9 and game._heap_bodies.has(bad), "The rejected item must move back into the room while remaining playable"):
 		return
+	var reached_heap := false
+	for frame in range(60):
+		await physics_frame
+		if absf(bad.position.x) <= 2.4 and absf(bad.position.z) <= 1.6:
+			reached_heap = true
+			break
+	if not require(reached_heap, "The rejected item must reach the heap from the right boundary"):
+		return
 	await create_timer(3.0).timeout
 	if not require(not rejection.visible, "The outlined rejection message must dissolve after the bounce"):
 		return
