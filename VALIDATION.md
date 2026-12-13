@@ -543,3 +543,5 @@ PASS — Godot 4.7.2, импорт и 11 локальных сценариев A
 PASS — [Android CI №109](https://github.com/kotlyakov/collectioneer/actions/runs/49053286720), 0f5887b. Godot, экспорт arm64, Android smoke и рендер каталога. Сверены позиции 905, 935, 944, 963 и 989. SHA-256 APK: 70ea44692394fa819a485c04d2319b01a6b339970efb58953f361280b938e844.
 
 PASS — `ci/frame_ready.py rejection` принял кадр Android Preview 86 с центральной плашкой и отклонил кадр Android Preview 108 со старой верхней надписью. Детектор комнаты принял стартовый кадр Preview 108. `bash -n ci/android-smoke.sh` прошёл.
+
+PASS — [Android CI №110](https://github.com/kotlyakov/collectioneer/actions/runs/49053701431), fd0f2e0. Godot, экспорт arm64, Android smoke и рендер каталога. Детектор принял новый кадр с плашкой «Эта вещь не нужна в ящике №1» и отклонил стартовый кадр этого же прогона. SHA-256 APK: 118e5799658a8bf42c2b125f816f0550316a1056b6a69721863b500e4dd0f5d2.
