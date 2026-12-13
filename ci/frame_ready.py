@@ -10,6 +10,16 @@ def visible(image, screen):
         r, g, b = image.getpixel((350, 270))
         return max(abs(r - 241), abs(g - 189), abs(b - 114)) < 18
 
+    if screen == "rejection":
+        # The toast at the top is outside this band. Allow for the rejection
+        # panel's scale and alpha animation while requiring its long outline.
+        for y in range(203, 229):
+            outline = [image.getpixel((x, y)) for x in range(300, 660, 3)]
+            gold = sum(r > 152 and 23 < r - g < 67 and 36 < g - b < 94 for r, g, b in outline)
+            if gold >= len(outline) * 0.8:
+                return True
+        return False
+
     # On a fresh session the first order is centered in the carousel region.
     # Its paper manifest and the next two are visible to the right.
     for x in (493, 691, 889):

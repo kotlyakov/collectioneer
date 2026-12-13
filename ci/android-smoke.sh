@@ -28,13 +28,13 @@ wait_for_log() {
 
 # PACKING_READY is emitted before Android's compositor presents the room.
 wait_for_screen() {
-  local screen=$1 file=$2
+  local screen=$1 file=$2 interval=${3:-1}
   for ((attempt=0; attempt<45; attempt++)); do
     adb exec-out screencap -p > "$file"
     if /usr/bin/python3 ci/frame_ready.py "$screen" "$file"; then
       return 0
     fi
-    sleep 1
+    sleep "$interval"
   done
   printf 'Screen did not appear: %s (%s)\n' "$screen" "$file" >&2
   return 1
@@ -80,9 +80,8 @@ wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"
 # second fixture swipe; the fixture simulates the same post-delivery state.
 sleep 4
 adb shell input swipe "$wrong_x" "$wrong_y" "$drop_x" "$drop_y" 1000
+wait_for_screen rejection build/android-rejection.png 0.1
 wait_for_log "COLLECTIONEER_ITEM_REJECTED 1 $wrong_type"
-sleep 0.3
-adb exec-out screencap -p > build/android-rejection.png
 adb shell input swipe 480 465 480 418 400
 wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED 1"
 sleep 1
