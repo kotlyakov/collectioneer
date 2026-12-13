@@ -575,3 +575,5 @@ PASS — 11 локальных сценариев Godot после исправ�
 PASS — [Android CI №118](https://github.com/kotlyakov/collectioneer/actions/runs/49074070238), e1d3aaf. Godot, экспорт arm64, Android smoke и крупный план меша склада. Локальный `profile_drag.gd` подтвердил 79 пакетов в покое, 118 484 треугольника, пик 48 активных тел. Эмулятор записал 26 и 28 кадров движения камеры при 100% и 75%. SHA-256 APK: 4a6cce0f36f90075c3f5a70b6bfb9168927b6f9fc618a3e57480e317353b6c9e.
 
 PASS — Godot 4.7.2, импорт и `profile_drag.gd`; `bash -n ci/android-smoke.sh`. Локально подтверждены 79 пакетов в покое, 118 484 треугольника и пик 48 активных тел. Запись стоимости перестройки проверяется в Android smoke.
+
+PASS — [Android CI №119](https://github.com/kotlyakov/collectioneer/actions/runs/49078741505), c6a4be7. Godot, экспорт arm64, Android smoke и рендер каталога. Журнал первого игрового замера записал 101 обновлённую ячейку, суммарно 2 184,22 мс CPU и пик 124,16 мс. Два панорамирования дали 0 обновлений. Данные относятся к эмулятору. SHA-256 APK: 6d9cf110aba6151b946432bb6dba6d3a74418717b35d58b13bea8d3d315e514a.
