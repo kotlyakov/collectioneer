@@ -633,3 +633,5 @@ PASS — [Android CI №134](https://github.com/kotlyakov/collectioneer/actions/
 PASS — Godot 4.7.2, импорт и `order_dock_test.gd`; `bash -n ci/android-smoke.sh`. Проверка системного выреза выполняется в Android CI.
 
 FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/runs/49123988675), bbe7a65. Android активировал системный вырез, но Godot не выдал условный маркер из ветки с непустым списком вырезов. Следующий прогон отдельно проверяет вырез через WindowManager и координаты кнопки через Godot, включая случай, когда Android уже ограничил окно безопасной областью.
+
+- FAIL — [Android CI 136](https://github.com/kotlyakov/collectioneer/actions/runs/49124647738), `d0503d0`. Широкий сценарий прошёл. В logcat системный дисплей получил вырез 48 px, но оконный менеджер при принудительном `wm size 1170x540` сообщил нулевые отступы. Сценарий выреза теперь возвращает нативное разрешение эмулятора и сравнивает долю пикселей этикеток.

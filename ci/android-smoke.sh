@@ -270,8 +270,9 @@ if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' bu
   exit 1
 fi
 
-# The system overlay supplies real Android insets to the running APK.
+# The emulator exposes the physical cutout only at its native display size.
 adb shell am force-stop "$package"
+adb shell wm size reset
 cutout_overlay=com.android.internal.display.cutout.emulation.tall
 adb shell cmd overlay list | grep -F "$cutout_overlay" >/dev/null
 adb shell cmd overlay enable-exclusive --category "$cutout_overlay"
@@ -293,12 +294,16 @@ from PIL import Image
 
 def paper_count(path):
     with Image.open(path) as frame:
-        strip = frame.convert("RGB").crop((100, 410, frame.width - 100, 470))
-        return sum(r > 170 and r > g > b and r - b > 18 for r, g, b in strip.getdata())
+        strip = frame.convert("RGB").crop((
+            round(frame.width * 0.1), round(frame.height * 0.76),
+            round(frame.width * 0.9), round(frame.height * 0.87),
+        ))
+        paper = sum(r > 170 and r > g > b and r - b > 18 for r, g, b in strip.getdata())
+        return paper / (strip.width * strip.height)
 
 visible = paper_count("build/android-cutout-room.png")
 hidden = paper_count("build/android-cutout-inspect.png")
-if visible < 3000 or hidden > visible * 0.3:
+if visible < 0.05 or hidden > visible * 0.3:
     raise SystemExit("Inspection button did not visibly hide the carousel with the cutout enabled")
 CHECK_CUTOUT
 adb shell cmd overlay disable "$cutout_overlay"
