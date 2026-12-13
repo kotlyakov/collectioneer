@@ -222,6 +222,11 @@ func _run() -> void:
 		else:
 			for vertex_color in vertex_colors:
 				material_colors[vertex_color.to_html()] = true
+		if material.vertex_color_use_as_albedo:
+			var lod_colors: PackedColorArray = ItemMeshes.make_room_mesh(mesh).surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			var batch_colors: PackedColorArray = game._item_render._meshes[entry.type].surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			if not require(batch_colors == lod_colors, "Room batching must preserve every painted part: " + entry.type):
+				return
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		if not lod_color_probe and indices.size() > 600:

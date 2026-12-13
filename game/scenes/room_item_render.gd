@@ -18,10 +18,12 @@ func configure(geometry: Dictionary) -> void:
 	for type: String in geometry:
 		var mesh := Models.make_room_mesh(geometry[type][0])
 		var arrays := mesh.surface_get_arrays(0)
-		var colors := PackedColorArray()
-		colors.resize(arrays[Mesh.ARRAY_VERTEX].size())
-		colors.fill(mesh.surface_get_material(0).albedo_color)
-		arrays[Mesh.ARRAY_COLOR] = colors
+		var material := mesh.surface_get_material(0) as StandardMaterial3D
+		if not material.vertex_color_use_as_albedo or arrays[Mesh.ARRAY_COLOR] == null:
+			var colors := PackedColorArray()
+			colors.resize(arrays[Mesh.ARRAY_VERTEX].size())
+			colors.fill(material.albedo_color)
+			arrays[Mesh.ARRAY_COLOR] = colors
 		var colored := ArrayMesh.new()
 		colored.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		colored.surface_set_material(0, _material)

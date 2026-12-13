@@ -144,8 +144,11 @@ func _run() -> void:
 	if not capture_path.is_empty():
 		order_dock.get_node("InspectRoom").pressed.emit()
 		order_dock.show_status(smallest.name)
+		var renderer := preload("res://scenes/room_item_render.gd").new()
+		warehouse.add_child(renderer)
+		renderer.configure({smallest.type: [model]})
 		var fixture := MeshInstance3D.new()
-		fixture.mesh = model
+		fixture.mesh = renderer._meshes[smallest.type]
 		fixture.position = pivot
 		warehouse.add_child(fixture)
 		fixture.hide()
