@@ -551,3 +551,5 @@ PASS — Godot 4.7.2, импорт и `warehouse_controls_test.gd`. Канцел
 FAIL — [Android CI №111](https://github.com/kotlyakov/collectioneer/actions/runs/49058470588), 210aee9. Godot прошёл. В logcat есть отказ `school_abacus`, но Android smoke не успел получить кадр с плашкой, графический сценарий кнопки пропущен. Увеличено время показа плашки.
 
 PASS — локальные `packing_warehouse_test.gd` и `warehouse_controls_test.gd` для двухцветной кнопки. Регрессия до правки выявила одноцветный меш. После правки проверены оба цвета и границы приближения.
+
+PASS — [Android CI №112](https://github.com/kotlyakov/collectioneer/actions/runs/49058788246), b1c1cae. Godot, экспорт arm64, Android smoke и графический сценарий крупного плана. Детектор принял отрисованную плашку отказа и отклонил стартовый кадр. На [кадре Godot](https://github.com/kotlyakov/collectioneer/actions/runs/49058788246/artifacts/16652569406) видна красная головка; лента частично закрывает иглу. SHA-256 APK: 139063afdd0d41a650b2f14b23b4e4128efc9d6b3928ccdce71903729082d266.
