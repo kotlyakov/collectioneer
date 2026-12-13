@@ -615,3 +615,5 @@ PASS — [Android CI №128](https://github.com/kotlyakov/collectioneer/actions/
 PASS — Godot 4.7.2, импорт и `order_dock_test.gd`; `bash -n ci/android-smoke.sh`. В Godot для 1170 × 540 проверено размещение этикеток 49–51. Android отдельно проверит широкое окно с установленным APK.
 
 FAIL — [Android CI №129](https://github.com/kotlyakov/collectioneer/actions/runs/49111815688), f3d6494. Godot прошёл, отказ зафиксирован в logcat, но серия скриншотов не поймала плашку. Широкий экран не проверен. Следующая проверка извлекает реальный кадр из короткой записи Android.
+
+FAIL — [Android CI №130](https://github.com/kotlyakov/collectioneer/actions/runs/49112209083), 29d49b5. Android записал видео, но в образе runner отсутствовал FFmpeg. В скачанном видео локально найдены четыре последовательных кадра, принятых детектором плашки. Добавлена явная установка FFmpeg рядом с Pillow.
