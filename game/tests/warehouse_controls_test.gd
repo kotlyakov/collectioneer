@@ -120,7 +120,9 @@ func _run() -> void:
 	var dock := preload("res://ui/order_dock.gd")
 	var base: Color = smallest.get("color", dock.realistic_item_color(smallest.type, session.CATALOG.find(smallest)))
 	var model := meshes.make(smallest.type, smallest.size_m, base)
-	var bounds := model.get_aabb()
+	var vertices := PackedVector3Array()
+	for surface in range(model.get_surface_count()):
+		vertices.append_array(model.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
 	var pivot := Vector3(1.0, 1.2, 0.0)
 	warehouse._target = pivot
 	warehouse._distance = 7.8
@@ -128,19 +130,19 @@ func _run() -> void:
 	warehouse._update_camera()
 	var screen_bounds := Rect2()
 	var viewport_rect := root.get_visible_rect()
-	for step in range(60):
-		warehouse.zoom_by(0.8, viewport_rect.get_center())
-		screen_bounds = Rect2(camera.unproject_position(pivot + bounds.get_endpoint(0)), Vector2.ZERO)
-		for corner in range(8):
-			var point := pivot + bounds.get_endpoint(corner)
+	for step in range(90):
+		warehouse.zoom_by(0.9, viewport_rect.get_center())
+		screen_bounds = Rect2(camera.unproject_position(pivot + vertices[0]), Vector2.ZERO)
+		for vertex in vertices:
+			var point := pivot + vertex
 			if camera.is_position_behind(point):
 				push_error("The smallest catalog model is clipped behind the close-up camera")
 				quit(1)
 				return
 			screen_bounds = screen_bounds.expand(camera.unproject_position(point))
-		if maxf(screen_bounds.size.x, screen_bounds.size.y) >= root.size.y * 0.6:
+		if screen_bounds.size.y >= viewport_rect.size.y * 0.62:
 			break
-	if maxf(screen_bounds.size.x, screen_bounds.size.y) < root.size.y * 0.6 or not viewport_rect.encloses(screen_bounds):
+	if screen_bounds.size.y < viewport_rect.size.y * 0.62 or not viewport_rect.encloses(screen_bounds):
 		push_error("The smallest catalog model must fill the short screen side without clipping")
 		quit(1)
 		return
@@ -160,19 +162,20 @@ func _run() -> void:
 		fixture.show()
 		await RenderingServer.frame_post_draw
 		var closeup := root.get_texture().get_image()
-		var changed := 0
 		var first_row := closeup.get_height()
-		var last_row := 0
-		for y in range(floori(screen_bounds.position.y), ceili(screen_bounds.end.y), 3):
-			for x in range(floori(screen_bounds.position.x), ceili(screen_bounds.end.x), 3):
-				if not closeup.get_pixel(x, y).is_equal_approx(empty_frame.get_pixel(x, y)):
-					changed += 1
+		var last_row := -1
+		for y in range(floori(screen_bounds.position.y), ceili(screen_bounds.end.y)):
+			for x in range(floori(screen_bounds.position.x), ceili(screen_bounds.end.x)):
+				if closeup.get_pixel(x, y) != empty_frame.get_pixel(x, y):
 					first_row = mini(first_row, y)
-					last_row = maxi(last_row, y)
-		if changed < 400 or last_row - first_row < screen_bounds.size.y * 0.72 or closeup.save_png(capture_path[0]) != OK:
-			push_error("Close-up must contain and save the rendered catalog model")
+					last_row = y
+					break
+		var silhouette_height := last_row - first_row + 1
+		if silhouette_height < ceili(closeup.get_height() * 0.6) or closeup.save_png(capture_path[0]) != OK:
+			push_error("Close-up silhouette occupies only %d rows" % silhouette_height)
 			quit(1)
 			return
+		print("PASS: rendered silhouette height: ", silhouette_height, " / ", closeup.get_height())
 	print("PASS: actual smallest model close-up: ", smallest.type, " | ", screen_bounds.size)
 	print("PASS: screen touch, focused zoom, close-up bounds, pinch orbit, and focus-loss cancellation")
 	quit(0)
