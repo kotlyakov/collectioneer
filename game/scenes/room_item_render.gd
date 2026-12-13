@@ -6,6 +6,7 @@ const Models = preload("res://art/item_meshes.gd")
 var _meshes: Dictionary[String, ArrayMesh] = {}
 var _cells: Dictionary[Vector2i, Dictionary] = {}
 var _body_cells: Dictionary[int, Vector2i] = {}
+var _rest_poses: Dictionary[int, Transform3D] = {}
 var _cell_meshes: Dictionary[Vector2i, MeshInstance3D] = {}
 var _moving_meshes: Dictionary[int, MeshInstance3D] = {}
 var _dirty: Dictionary[Vector2i, bool] = {}
@@ -53,12 +54,15 @@ func configure(geometry: Dictionary) -> void:
 
 func show_resting(body: RigidBody3D) -> void:
 	var id := body.get_instance_id()
+	if _rest_poses.has(id) and _rest_poses[id] == body.transform:
+		return
 	hide_item(body)
 	var cell := Vector2i(floori(body.position.x / CELL_SIZE), floori(body.position.z / CELL_SIZE))
 	if not _cells.has(cell):
 		_cells[cell] = {}
 	_cells[cell][id] = body
 	_body_cells[id] = cell
+	_rest_poses[id] = body.transform
 	_mark_dirty(cell)
 
 func show_moving(body: RigidBody3D) -> void:
@@ -82,6 +86,7 @@ func hide_item(body: RigidBody3D) -> void:
 		return
 	var cell := _body_cells[id]
 	_body_cells.erase(id)
+	_rest_poses.erase(id)
 	_cells[cell].erase(id)
 	_mark_dirty(cell)
 

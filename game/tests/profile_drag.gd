@@ -22,6 +22,27 @@ func _run() -> void:
 		triangles += indices.size() / 3
 	print("Heap triangles: ", triangles)
 	game._item_render.start_batch_profile()
+	var resting: RigidBody3D = game._heap_bodies[0]
+	var renderer: Node = game._item_render
+	renderer.show_resting(resting)
+	await process_frame
+	if not renderer.finish_batch_profile().begins_with("cells=0 "):
+		push_error("Registering an unchanged resting body must skip the mesh rebuild")
+		quit(1)
+		return
+	var original_pose := resting.transform
+	resting.position.y += 0.001
+	renderer.start_batch_profile()
+	renderer.show_resting(resting)
+	await process_frame
+	if not renderer.finish_batch_profile().begins_with("cells=1 "):
+		push_error("A changed resting pose must rebuild its mesh")
+		quit(1)
+		return
+	resting.transform = original_pose
+	renderer.show_resting(resting)
+	await process_frame
+	renderer.start_batch_profile()
 	var press := InputEventScreenTouch.new()
 	press.pressed = true
 	press.position = Vector2(480, 268)
