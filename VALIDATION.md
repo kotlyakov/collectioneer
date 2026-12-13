@@ -565,3 +565,5 @@ FAIL — [Android CI №114](https://github.com/kotlyakov/collectioneer/actions/
 FAIL — [CI №115](https://github.com/kotlyakov/collectioneer/actions/runs/49069023642), 1f080aa. Проверка исчезновения плашки использовала прежний интервал ожидания 1,45 с. После обновления ожидания до 3 с локальный `packing_warehouse_test.gd` снова проходит. Детектор принял настоящий снимок отказа №113 и отклонил начальный снимок №113 и кадр без плашки №114.
 
 PASS — [Android CI №116](https://github.com/kotlyakov/collectioneer/actions/runs/49069136133), d3ad899. Godot, экспорт arm64, Android smoke, обзорные листы и графический тест осмотра. Эмулятор записал 11 кадров перетаскивания при 100% и 2 кадра изменения камеры при 75%. Эти выборки подтверждают сбор данных. Детектор принял отрисованную плашку и отклонил начальный кадр. SHA-256 APK: 8cd37d0b880b21b2144f499f5f8050f3e222c6ba18621f9bae9766d7e536dd79.
+
+PASS — Godot 4.7.2, импорт и `warehouse_controls_test.gd`; `bash -n ci/android-smoke.sh`. Парные выборки проверяются на установленной сборке.

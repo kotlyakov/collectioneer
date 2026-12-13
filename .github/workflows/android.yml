@@ -118,6 +118,7 @@ jobs:
             build/android-frame-times.txt
             build/android-gameplay-measure.png
             build/android-gameplay-measure-75.png
+            build/android-gameplay-pan-100.png
             build/android-physics.png
             build/android-packing.png
             build/android-zoom.png
