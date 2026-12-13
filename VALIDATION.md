@@ -623,3 +623,7 @@ FAIL — [Android CI №131](https://github.com/kotlyakov/collectioneer/actions/
 PASS — [Android CI №132](https://github.com/kotlyakov/collectioneer/actions/runs/49112754041), d6b68a2. Godot, экспорт arm64, Android smoke, обзорные листы и крупный план. На [Android-кадре](https://github.com/kotlyakov/collectioneer/actions/runs/49112754041/artifacts/16674979438) при 1170 × 540 видны ящики 1–3 с открытым ящиком №2. Детектор широкого окна отверг кадр 960 × 540. Детектор отказа принял кадр из записи и отверг стартовый склад. SHA-256 APK: 7a7246295cce2f8105479cef2e76d46be8da769a29aa42792e6abdf3c88c4a76.
 
 PASS — Godot 4.7.2, импорт и `order_dock_test.gd`; `bash -n ci/android-smoke.sh`. До правки свайп с №50 останавливался на нём при закрытом №51. После правки выбран №52.
+
+PASS — [Android CI №133](https://github.com/kotlyakov/collectioneer/actions/runs/49117824688), 2c0e060. Godot, экспорт arm64, Android smoke и рендер каталога. В 1170 × 540 подтверждены вертикальная прокрутка заказа №2, горизонтальная смена на №3, осмотр и возврат. SHA-256 APK: a74a0742f2ebc90d4ba6f7405872b31015e4f46d0eda48e65bd405eaa0cc7d03.
+
+PASS — локальный `order_dock_test.gd` с модельными отступами 64 справа и 27 сверху. Кнопки остаются внутри безопасной области и возвращаются к обычным координатам при её расширении.

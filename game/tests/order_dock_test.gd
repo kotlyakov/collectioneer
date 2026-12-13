@@ -142,5 +142,18 @@ func _run() -> void:
 		push_error("A wide swipe must skip the completed order between visible cards")
 		quit(1)
 		return
+	var zoom := dock.get_node("ZoomControls") as Control
+	var bounds := root.get_visible_rect()
+	var safe := Rect2(0, 27, bounds.size.x - 64, bounds.size.y - 27)
+	dock._place_inspect_controls(zoom, inspect, bounds, safe)
+	if zoom.offset_right != -80 or inspect.offset_top != 163 or not safe.encloses(zoom.get_global_rect()) or not safe.encloses(inspect.get_global_rect()):
+		push_error("Zoom and inspection controls must avoid the display cutout")
+		quit(1)
+		return
+	dock._place_inspect_controls(zoom, inspect, bounds, bounds)
+	if zoom.offset_right != -16 or inspect.offset_top != 136:
+		push_error("The default control placement must return when the cutout disappears")
+		quit(1)
+		return
 	print("PASS: three visible large crates, shipping labels, scrolling, and correct item quantities")
 	quit(0)

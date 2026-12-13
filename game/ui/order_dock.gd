@@ -647,10 +647,6 @@ func _make_zoom_controls() -> void:
 	var controls := HBoxContainer.new()
 	controls.name = "ZoomControls"
 	controls.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	controls.offset_left = -118
-	controls.offset_top = 76
-	controls.offset_right = -16
-	controls.offset_bottom = 128
 	controls.add_theme_constant_override("separation", 8)
 	add_child(controls)
 	for data in [["−", 1.35], ["+", 0.74]]:
@@ -666,10 +662,6 @@ func _make_zoom_controls() -> void:
 	inspect.name = "InspectRoom"
 	inspect.text = "Осмотр"
 	inspect.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	inspect.offset_left = -137
-	inspect.offset_top = 136
-	inspect.offset_right = -16
-	inspect.offset_bottom = 184
 	add_child(inspect)
 	inspect.pressed.connect(func():
 		_panel.visible = not _panel.visible
@@ -682,6 +674,32 @@ func _make_zoom_controls() -> void:
 		_status_panel.offset_bottom = 136 if _panel.visible else -14
 		inspect.text = "Осмотр" if _panel.visible else "Ящики"
 	)
+	get_viewport().size_changed.connect(_update_inspect_layout.bind(controls, inspect))
+	_update_inspect_layout(controls, inspect)
+
+func _update_inspect_layout(controls: Control, inspect: Control) -> void:
+	var viewport := get_viewport()
+	var visible_rect := viewport.get_visible_rect()
+	var safe_rect := visible_rect
+	if OS.has_feature("android") and not DisplayServer.get_display_cutouts().is_empty():
+		var physical_safe_rect := Rect2(DisplayServer.get_display_safe_area())
+		safe_rect = viewport.get_screen_transform().affine_inverse() * physical_safe_rect
+	_place_inspect_controls(controls, inspect, visible_rect, safe_rect)
+
+func _place_inspect_controls(controls: Control, inspect: Control, visible_rect: Rect2, safe_rect: Rect2) -> void:
+	var safe := visible_rect.intersection(safe_rect)
+	if not safe.has_area():
+		safe = visible_rect
+	var inset_right := visible_rect.end.x - safe.end.x
+	var inset_top := safe.position.y - visible_rect.position.y
+	controls.offset_left = -118 - inset_right
+	controls.offset_top = 76 + inset_top
+	controls.offset_right = -16 - inset_right
+	controls.offset_bottom = 128 + inset_top
+	inspect.offset_left = -137 - inset_right
+	inspect.offset_top = 136 + inset_top
+	inspect.offset_right = -16 - inset_right
+	inspect.offset_bottom = 184 + inset_top
 
 func refresh_manifest(order_id := 0) -> void:
 	if order_id == 0:
