@@ -154,7 +154,7 @@ adb shell input tap 115 40
 wait_for_log 'COLLECTIONEER_PHYSICS_RESULT rest'
 adb shell input tap 240 40
 wait_for_log 'COLLECTIONEER_PHYSICS_RESULT collision'
-grep -E 'COLLECTIONEER_(GAMEPLAY|PHYSICS|BATCH)_RESULT ' build/android-logcat.txt > build/android-frame-times.txt
+grep -E 'COLLECTIONEER_(GAMEPLAY|PHYSICS|BATCH|RENDER)_RESULT ' build/android-logcat.txt > build/android-frame-times.txt
 adb shell input tap 40 40
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 adb shell am force-stop "$package"
@@ -182,6 +182,8 @@ measure_pan() {
   adb shell 'input swipe 105 145 240 145 1200 && input swipe 240 145 105 145 1200'
   adb exec-out screencap -p > "$screenshot"
   wait_for_log "COLLECTIONEER_GAMEPLAY_RESULT scale=$scale"
+  wait_for_log "COLLECTIONEER_RENDER_RESULT scale=$scale"
+  grep -Eq "COLLECTIONEER_RENDER_RESULT scale=$scale idle_draws=[1-9][0-9]* .*camera_draws=[1-9][0-9]*" build/android-logcat.txt
   awk -v marker="COLLECTIONEER_GAMEPLAY_RESULT scale=$scale " '
     index($0, marker) && match($0, /camera\[p95[^]]* ·  [0-9]+ кадров\]/) {
       count = substr($0, RSTART, RLENGTH)
@@ -194,7 +196,7 @@ measure_pan() {
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 measure_pan 100 60 build/android-gameplay-pan-100.png
 measure_pan 75 800 build/android-gameplay-measure-75.png
-grep -E 'COLLECTIONEER_(GAMEPLAY|BATCH)_RESULT ' build/android-logcat.txt >> build/android-frame-times.txt
+grep -E 'COLLECTIONEER_(GAMEPLAY|BATCH|RENDER)_RESULT ' build/android-logcat.txt >> build/android-frame-times.txt
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-before-restart.log build/android-logcat.txt; then
   exit 1
 fi

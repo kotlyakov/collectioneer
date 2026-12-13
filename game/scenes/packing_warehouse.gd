@@ -28,6 +28,8 @@ var _camera_samples: Array[float] = []
 var _idle_samples: Array[float] = []
 var _previous_camera_pose := Transform3D.IDENTITY
 var _previous_camera_fov := 0.0
+var _idle_render_peak := Vector3i.ZERO
+var _camera_render_peak := Vector3i.ZERO
 var _measure_start := 0
 var _previous_frame := 0
 var _previous_render_scale := 1.0
@@ -226,6 +228,8 @@ func measure_gameplay(scale_3d := 1.0) -> void:
 	_drag_samples.clear()
 	_camera_samples.clear()
 	_idle_samples.clear()
+	_idle_render_peak = Vector3i.ZERO
+	_camera_render_peak = Vector3i.ZERO
 	_previous_camera_pose = camera.transform
 	_previous_camera_fov = camera.fov
 	_measure_start = Time.get_ticks_usec() + 1_000_000
@@ -252,8 +256,10 @@ func _process(_delta: float) -> void:
 		_drag_samples.append(frame_ms)
 	elif camera_moved:
 		_camera_samples.append(frame_ms)
+		_camera_render_peak = _camera_render_peak.max(_render_counters())
 	else:
 		_idle_samples.append(frame_ms)
+		_idle_render_peak = _idle_render_peak.max(_render_counters())
 	_previous_camera_pose = camera.transform
 	_previous_camera_fov = camera.fov
 	_previous_frame = now
@@ -269,6 +275,18 @@ func _process(_delta: float) -> void:
 	print("COLLECTIONEER_GAMEPLAY_RESULT scale=", percent, " ", _stats.text, " ", details)
 	if is_instance_valid(_item_render):
 		print("COLLECTIONEER_BATCH_RESULT scale=", percent, " ", _item_render.finish_batch_profile())
+	print("COLLECTIONEER_RENDER_RESULT scale=%d idle_draws=%d idle_primitives=%d idle_shadow_draws=%d camera_draws=%d camera_primitives=%d camera_shadow_draws=%d" % [
+		percent, _idle_render_peak.x, _idle_render_peak.y, _idle_render_peak.z,
+		_camera_render_peak.x, _camera_render_peak.y, _camera_render_peak.z
+	])
+
+func _render_counters() -> Vector3i:
+	var viewport := get_viewport()
+	return Vector3i(
+		viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
+		viewport.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	)
 
 static func _frame_summary(samples: Array[float]) -> String:
 	if samples.is_empty():
