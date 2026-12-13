@@ -631,3 +631,5 @@ PASS — локальный `order_dock_test.gd` с модельными отс�
 PASS — [Android CI №134](https://github.com/kotlyakov/collectioneer/actions/runs/49118422309), 30e7a16. Godot, экспорт arm64, Android smoke, обзорные листы и крупный план. В 1170 × 540 лог подтвердил прокрутку заказа №2 и смену на №3. Детектор принял кадр осмотра, отклонил кадр с лентой и принял кадр возврата. SHA-256 APK: cd240d96433b7953bc7636ea2baf2c36baae612c0bac0e5ceefd9735a151b498.
 
 PASS — Godot 4.7.2, импорт и `order_dock_test.gd`; `bash -n ci/android-smoke.sh`. Проверка системного выреза выполняется в Android CI.
+
+FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/runs/49123988675), bbe7a65. Android активировал системный вырез, но Godot не выдал условный маркер из ветки с непустым списком вырезов. Следующий прогон отдельно проверяет вырез через WindowManager и координаты кнопки через Godot, включая случай, когда Android уже ограничил окно безопасной областью.

@@ -279,6 +279,8 @@ adb logcat -c
 adb shell am start -W -n "$launcher"
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+adb shell dumpsys window displays > build/android-cutout-window.txt
+grep -E 'DisplayCutout[{]insets=Rect[(][^)]*[1-9]' build/android-cutout-window.txt >/dev/null
 wait_for_log 'COLLECTIONEER_INSPECT_SAFE 1 '
 read -r inspect_x inspect_y <<< "$(awk '/COLLECTIONEER_INSPECT_SAFE 1 / {x=$(NF-1); y=$NF} END {print x,y}' build/android-logcat.txt)"
 sleep 2

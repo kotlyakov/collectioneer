@@ -686,7 +686,7 @@ func _update_inspect_layout(controls: Control, inspect: Control) -> void:
 		var physical_safe_rect := Rect2(DisplayServer.get_display_safe_area())
 		safe_rect = viewport.get_screen_transform().affine_inverse() * physical_safe_rect
 	_place_inspect_controls(controls, inspect, visible_rect, safe_rect)
-	if OS.is_debug_build() and has_cutout:
+	if OS.is_debug_build() and OS.has_feature("android"):
 		_log_inspect_safe_area.call_deferred(controls, inspect, safe_rect)
 
 func _log_inspect_safe_area(controls: Control, inspect: Control, safe_rect: Rect2) -> void:

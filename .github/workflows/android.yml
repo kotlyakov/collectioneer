@@ -130,6 +130,7 @@ jobs:
             build/android-packing-wide-swiped.png
             build/android-inspect-wide.png
             build/android-cutout-room.png
+            build/android-cutout-window.txt
             build/android-cutout-inspect.png
             build/android-packing-wide-return.png
             build/android-zoom.png
