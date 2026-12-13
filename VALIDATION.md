@@ -613,3 +613,5 @@ FAIL — [Android CI №127](https://github.com/kotlyakov/collectioneer/actions/
 PASS — [Android CI №128](https://github.com/kotlyakov/collectioneer/actions/runs/49107003759), e774cc7. Godot, экспорт arm64, Android smoke и рендер каталога. Файл отчёта совпал побайтно до и после холодного старта; оба снимка совпали в области текста с допуском двух уровней RGB. Детектор отклонил стартовый кадр. SHA-256 APK: ceb9039c48e619253dc3be73e92ff2a8c3d8ddc177b14dea9365d610bde46e96.
 
 PASS — Godot 4.7.2, импорт и `order_dock_test.gd`; `bash -n ci/android-smoke.sh`. В Godot для 1170 × 540 проверено размещение этикеток 49–51. Android отдельно проверит широкое окно с установленным APK.
+
+FAIL — [Android CI №129](https://github.com/kotlyakov/collectioneer/actions/runs/49111815688), f3d6494. Godot прошёл, отказ зафиксирован в logcat, но серия скриншотов не поймала плашку. Широкий экран не проверен. Следующая проверка извлекает реальный кадр из короткой записи Android.

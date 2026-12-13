@@ -83,10 +83,23 @@ wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"
 # Let the contact island awakened by the first delivery settle before the
 # second fixture swipe; the fixture simulates the same post-delivery state.
 sleep 4
-adb shell input swipe "$wrong_x" "$wrong_y" "$drop_x" "$drop_y" 1000 &
-rejection_swipe=$!
-wait_for_screen rejection build/android-rejection.png 0.1
-wait "$rejection_swipe"
+# Record across the release so one compositor screenshot cannot miss a
+# transient message on a slow emulator.
+adb shell screenrecord --time-limit 5 /sdcard/collectioneer-rejection.mp4 &
+rejection_recording=$!
+sleep 1
+adb shell input swipe "$wrong_x" "$wrong_y" "$drop_x" "$drop_y" 1000
+wait "$rejection_recording"
+adb pull /sdcard/collectioneer-rejection.mp4 build/android-rejection.mp4
+mkdir -p build/rejection-frames
+ffmpeg -v error -i build/android-rejection.mp4 -vf fps=10 build/rejection-frames/%03d.png
+for frame in build/rejection-frames/*.png; do
+  if /usr/bin/python3 ci/frame_ready.py rejection "$frame"; then
+    cp "$frame" build/android-rejection.png
+    break
+  fi
+done
+test -s build/android-rejection.png
 wait_for_log "COLLECTIONEER_ITEM_REJECTED 1 $wrong_type"
 adb shell input swipe 480 465 480 418 400
 wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED 1"
