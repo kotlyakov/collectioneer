@@ -96,7 +96,10 @@ func _input(event: InputEvent) -> void:
 			if absf(distance) >= 24.0:
 				var direction := 1 if distance < 0.0 else -1
 				var steps := maxi(1, roundi(absf(distance) / (_card_width + 10.0)))
-				_show_order(clampi(selected_order + direction * steps, 1, _orders.size()) - 1)
+				var orders := _buttons.keys()
+				var current := orders.find(selected_order)
+				var target := clampi(current + direction * steps, 0, orders.size() - 1)
+				_show_order(orders[target] - 1)
 			else:
 				for order_id: int in _buttons:
 					if _buttons[order_id].get_global_rect().has_point(event.position):

@@ -4,13 +4,16 @@ from PIL import Image
 
 
 def visible(image, screen):
-    if screen == "wide_room":
+    if screen in ("wide_room", "wide_inspect"):
         if image.size != (1170, 540):
             return False
         for x in (8, 1161):
             if max(image.getpixel((x, 270))) < 20:
                 return False
-        return labels_visible(image, (228, 613, 999))
+        labels = labels_visible(image, (228, 613, 999))
+        if screen == "wide_inspect":
+            return not labels and image.crop((140, 180, 1030, 445)).getcolors(64) is None
+        return labels
 
     if image.size != (960, 540):
         return False

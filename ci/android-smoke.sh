@@ -257,6 +257,15 @@ adb shell am start -W -n "$launcher"
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 wait_for_screen wide_room build/android-packing-wide.png
+adb shell input swipe 613 462 613 417 400
+wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED $restored_order"
+adb shell input swipe 613 451 390 451 600
+wait_for_log "COLLECTIONEER_CAROUSEL_CHANGED $((restored_order + 1))"
+wait_for_screen wide_room build/android-packing-wide-swiped.png
+adb shell input tap 1094 160
+wait_for_screen wide_inspect build/android-inspect-wide.png
+adb shell input tap 1094 160
+wait_for_screen wide_room build/android-packing-wide-return.png
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi

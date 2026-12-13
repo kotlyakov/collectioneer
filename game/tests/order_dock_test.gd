@@ -127,5 +127,20 @@ func _run() -> void:
 			push_error("The three middle-order manifests must fit on a wide screen")
 			quit(1)
 			return
+	await dock.close_order(51)
+	middle.pressed.emit()
+	for frame in range(5):
+		await process_frame
+	var start: Vector2 = dock._manifest_panels[50].get_global_rect().get_center()
+	touch.position = start
+	root.push_input(touch)
+	drag.position = start - Vector2(220, 0)
+	root.push_input(drag)
+	release.position = drag.position
+	root.push_input(release)
+	if dock.selected_order != 52:
+		push_error("A wide swipe must skip the completed order between visible cards")
+		quit(1)
+		return
 	print("PASS: three visible large crates, shipping labels, scrolling, and correct item quantities")
 	quit(0)
