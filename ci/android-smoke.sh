@@ -222,7 +222,9 @@ region = (125, 45, 835, 447)
 with Image.open("build/android-performance-report.png") as original, Image.open("build/android-performance-report-restored.png") as restored:
     before = original.convert("RGB").crop(region)
     after = restored.convert("RGB").crop(region)
-    if ImageChops.difference(before, after).getbbox() is not None:
+    # Antialiasing can round a glyph edge by one RGB value after restart.
+    difference = ImageChops.difference(before, after)
+    if difference.point(lambda value: 255 if value > 2 else 0).getbbox() is not None:
         raise SystemExit("Restored performance report differs from the original")
 CHECK_REPORT
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-before-restart.log build/android-before-report-restart.log build/android-logcat.txt; then
