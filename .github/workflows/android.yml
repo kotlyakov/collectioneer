@@ -129,6 +129,8 @@ jobs:
             build/android-packing-wide.png
             build/android-packing-wide-swiped.png
             build/android-inspect-wide.png
+            build/android-cutout-room.png
+            build/android-cutout-inspect.png
             build/android-packing-wide-return.png
             build/android-zoom.png
             build/android-inspect.png

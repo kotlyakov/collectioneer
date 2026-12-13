@@ -681,10 +681,18 @@ func _update_inspect_layout(controls: Control, inspect: Control) -> void:
 	var viewport := get_viewport()
 	var visible_rect := viewport.get_visible_rect()
 	var safe_rect := visible_rect
-	if OS.has_feature("android") and not DisplayServer.get_display_cutouts().is_empty():
+	var has_cutout := OS.has_feature("android") and not DisplayServer.get_display_cutouts().is_empty()
+	if has_cutout:
 		var physical_safe_rect := Rect2(DisplayServer.get_display_safe_area())
 		safe_rect = viewport.get_screen_transform().affine_inverse() * physical_safe_rect
 	_place_inspect_controls(controls, inspect, visible_rect, safe_rect)
+	if OS.is_debug_build() and has_cutout:
+		_log_inspect_safe_area.call_deferred(controls, inspect, safe_rect)
+
+func _log_inspect_safe_area(controls: Control, inspect: Control, safe_rect: Rect2) -> void:
+	var safe := safe_rect.encloses(controls.get_global_rect()) and safe_rect.encloses(inspect.get_global_rect())
+	var center := get_viewport().get_screen_transform() * inspect.get_global_rect().get_center()
+	print("COLLECTIONEER_INSPECT_SAFE ", int(safe), " ", roundi(center.x), " ", roundi(center.y))
 
 func _place_inspect_controls(controls: Control, inspect: Control, visible_rect: Rect2, safe_rect: Rect2) -> void:
 	var safe := visible_rect.intersection(safe_rect)

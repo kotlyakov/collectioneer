@@ -269,3 +269,34 @@ wait_for_screen wide_room build/android-packing-wide-return.png
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi
+
+# The system overlay supplies real Android insets to the running APK.
+adb shell am force-stop "$package"
+cutout_overlay=com.android.internal.display.cutout.emulation.tall
+adb shell cmd overlay list | grep -F "$cutout_overlay" >/dev/null
+adb shell cmd overlay enable-exclusive --category "$cutout_overlay"
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+wait_for_log 'COLLECTIONEER_INSPECT_SAFE 1 '
+read -r inspect_x inspect_y <<< "$(awk '/COLLECTIONEER_INSPECT_SAFE 1 / {x=$(NF-1); y=$NF} END {print x,y}' build/android-logcat.txt)"
+sleep 2
+adb exec-out screencap -p > build/android-cutout-room.png
+adb shell input tap "$inspect_x" "$inspect_y"
+sleep 2
+adb exec-out screencap -p > build/android-cutout-inspect.png
+/usr/bin/python3 - <<'CHECK_CUTOUT'
+from PIL import Image
+
+def paper_count(path):
+    with Image.open(path) as frame:
+        strip = frame.convert("RGB").crop((100, 410, frame.width - 100, 470))
+        return sum(r > 170 and r > g > b and r - b > 18 for r, g, b in strip.getdata())
+
+visible = paper_count("build/android-cutout-room.png")
+hidden = paper_count("build/android-cutout-inspect.png")
+if visible < 3000 or hidden > visible * 0.3:
+    raise SystemExit("Inspection button did not visibly hide the carousel with the cutout enabled")
+CHECK_CUTOUT
+adb shell cmd overlay disable "$cutout_overlay"
