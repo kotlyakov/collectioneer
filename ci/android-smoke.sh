@@ -29,9 +29,10 @@ wait_for_log() {
 # PACKING_READY is emitted before Android's compositor presents the room.
 wait_for_screen() {
   local screen=$1 file=$2 interval=${3:-1}
+  shift "$(( $# < 3 ? 2 : 3 ))"
   for ((attempt=0; attempt<45; attempt++)); do
     adb exec-out screencap -p > "$file"
-    if /usr/bin/python3 ci/frame_ready.py "$screen" "$file"; then
+    if /usr/bin/python3 ci/frame_ready.py "$screen" "$file" "$@"; then
       return 0
     fi
     sleep "$interval"
@@ -41,7 +42,7 @@ wait_for_screen() {
 }
 
 # Resolve a reachable item for the actual catalog and baked room in this commit.
-fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd)
+fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd -- "$PWD/build/android-last-order.dat")
 read -r _ pick_x pick_y drop_x drop_y item_type <<< "$(grep '^ANDROID_DROP ' <<< "$fixture")"
 read -r _ wrong_x wrong_y wrong_type <<< "$(grep '^ANDROID_REJECT ' <<< "$fixture")"
 
@@ -327,3 +328,16 @@ if (( hidden * 10 > visible * 3 )); then
   exit 1
 fi
 adb shell cmd overlay disable "$cutout_overlay"
+
+# Restore a valid checkpoint at the far end of the carousel after the main smoke.
+read -r _ label_98 label_99 label_100 <<< "$(grep '^ANDROID_LAST_LABELS ' <<< "$fixture")"
+adb shell am force-stop "$package"
+adb shell wm size 960x540
+adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/android-last-order.dat
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_log 'COLLECTIONEER_CAROUSEL_CHANGED 100'
+wait_for_screen last_order build/android-last-order.png 1 "$label_98" "$label_99" "$label_100"
+adb shell input swipe "$label_100" 465 "$label_100" 418 400
+wait_for_log 'COLLECTIONEER_MANIFEST_SCROLLED 100'

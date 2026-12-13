@@ -3,7 +3,7 @@ import sys
 from PIL import Image
 
 
-def visible(image, screen):
+def visible(image, screen, centers=()):
     if screen in ("wide_room", "wide_inspect"):
         if image.size != (1170, 540):
             return False
@@ -17,6 +17,9 @@ def visible(image, screen):
 
     if image.size != (960, 540):
         return False
+    if screen == "last_order":
+        return len(centers) == 3 and labels_visible(image, centers)
+
     if screen == "menu":
         r, g, b = image.getpixel((350, 270))
         return max(abs(r - 241), abs(g - 189), abs(b - 114)) < 18
@@ -52,4 +55,4 @@ def labels_visible(image, centers):
 
 if __name__ == "__main__":
     with Image.open(sys.argv[2]) as screenshot:
-        sys.exit(0 if visible(screenshot.convert("RGB"), sys.argv[1]) else 1)
+        sys.exit(0 if visible(screenshot.convert("RGB"), sys.argv[1], tuple(map(int, sys.argv[3:]))) else 1)
