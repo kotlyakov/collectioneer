@@ -99,6 +99,8 @@ if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' bu
 fi
 wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
 grep -Eq 'COLLECTIONEER_GAMEPLAY_RESULT scale=100 .*drag\[p95' build/android-logcat.txt
+wait_for_log 'COLLECTIONEER_BATCH_RESULT scale=100'
+grep -Eq 'COLLECTIONEER_BATCH_RESULT scale=100 cells=[1-9][0-9]*' build/android-logcat.txt
 # Exercise the shared zoom path on the installed APK and inspect the scene
 # below the controls, above the carton list.
 adb exec-out screencap -p > build/android-before-zoom.png
@@ -152,7 +154,7 @@ adb shell input tap 115 40
 wait_for_log 'COLLECTIONEER_PHYSICS_RESULT rest'
 adb shell input tap 240 40
 wait_for_log 'COLLECTIONEER_PHYSICS_RESULT collision'
-grep -E 'COLLECTIONEER_(GAMEPLAY|PHYSICS)_RESULT ' build/android-logcat.txt > build/android-frame-times.txt
+grep -E 'COLLECTIONEER_(GAMEPLAY|PHYSICS|BATCH)_RESULT ' build/android-logcat.txt > build/android-frame-times.txt
 adb shell input tap 40 40
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 adb shell am force-stop "$package"
@@ -192,7 +194,7 @@ measure_pan() {
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 measure_pan 100 60 build/android-gameplay-pan-100.png
 measure_pan 75 800 build/android-gameplay-measure-75.png
-grep -E 'COLLECTIONEER_GAMEPLAY_RESULT ' build/android-logcat.txt >> build/android-frame-times.txt
+grep -E 'COLLECTIONEER_(GAMEPLAY|BATCH)_RESULT ' build/android-logcat.txt >> build/android-frame-times.txt
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-before-restart.log build/android-logcat.txt; then
   exit 1
 fi

@@ -229,7 +229,7 @@ func measure_gameplay(scale_3d := 1.0) -> void:
 	_previous_camera_pose = camera.transform
 	_previous_camera_fov = camera.fov
 	_measure_start = Time.get_ticks_usec() + 1_000_000
-	_previous_frame = _measure_start
+	_previous_frame = 0
 	_stats.text = "Замер игровой комнаты · 3D %d%%" % roundi(scale_3d * 100)
 	set_process(true)
 	print("COLLECTIONEER_GAMEPLAY_MEASURE scale=", roundi(scale_3d * 100))
@@ -237,6 +237,13 @@ func measure_gameplay(scale_3d := 1.0) -> void:
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	if now < _measure_start:
+		return
+	if _previous_frame == 0:
+		_previous_frame = now
+		_previous_camera_pose = camera.transform
+		_previous_camera_fov = camera.fov
+		if is_instance_valid(_item_render):
+			_item_render.start_batch_profile()
 		return
 	var frame_ms := (now - _previous_frame) / 1000.0
 	_frame_samples.append(frame_ms)
@@ -260,6 +267,8 @@ func _process(_delta: float) -> void:
 		_frame_summary(_idle_samples), _frame_summary(_camera_samples), _frame_summary(_drag_samples)
 	]
 	print("COLLECTIONEER_GAMEPLAY_RESULT scale=", percent, " ", _stats.text, " ", details)
+	if is_instance_valid(_item_render):
+		print("COLLECTIONEER_BATCH_RESULT scale=", percent, " ", _item_render.finish_batch_profile())
 
 static func _frame_summary(samples: Array[float]) -> String:
 	if samples.is_empty():

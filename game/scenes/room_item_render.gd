@@ -12,6 +12,23 @@ var _dirty: Dictionary[Vector2i, bool] = {}
 var _flush_pending := false
 var _material := StandardMaterial3D.new()
 
+var _profile_batches := false
+var _rebuilt_cells := 0
+var _batch_cpu_usec := 0
+var _peak_batch_usec := 0
+
+func start_batch_profile() -> void:
+	_rebuilt_cells = 0
+	_batch_cpu_usec = 0
+	_peak_batch_usec = 0
+	_profile_batches = true
+
+func finish_batch_profile() -> String:
+	_profile_batches = false
+	return "cells=%d total_ms=%.2f peak_flush_ms=%.2f" % [
+		_rebuilt_cells, _batch_cpu_usec / 1000.0, _peak_batch_usec / 1000.0
+	]
+
 func configure(geometry: Dictionary) -> void:
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
@@ -71,6 +88,7 @@ func _mark_dirty(cell: Vector2i) -> void:
 
 func _rebuild_dirty_cells() -> void:
 	_flush_pending = false
+	var started := Time.get_ticks_usec() if _profile_batches else 0
 	for cell: Vector2i in _dirty:
 		if _cells[cell].is_empty():
 			if _cell_meshes.has(cell):
@@ -85,6 +103,11 @@ func _rebuild_dirty_cells() -> void:
 			add_child(visual)
 			_cell_meshes[cell] = visual
 		visual.mesh = _merge_cell(_cells[cell])
+	if _profile_batches:
+		var elapsed := Time.get_ticks_usec() - started
+		_rebuilt_cells += _dirty.size()
+		_batch_cpu_usec += elapsed
+		_peak_batch_usec = maxi(_peak_batch_usec, elapsed)
 	_dirty.clear()
 
 func _merge_cell(members: Dictionary) -> ArrayMesh:
