@@ -420,6 +420,7 @@ func _run() -> void:
 		return
 	bad.position = Vector3(5.1, 0.6, 0.0)
 	game._index_resting(bad)
+	game._rejection_random.seed = 17
 	game.item_released.emit(bad, drop)
 	await physics_frame
 	await physics_frame
@@ -451,6 +452,7 @@ func _run() -> void:
 	bad.position = Vector3(0, 0.9, 0)
 	bad.contact_monitor = true
 	bad.max_contacts_reported = 8
+	game._rejection_random.seed = 24
 	game._index_resting(bad)
 	game.item_released.emit(bad, drop)
 	var touched_catalog_item := false

@@ -36,6 +36,7 @@ var _previous_render_scale := 1.0
 var _stats: Label
 var _dock: CanvasLayer
 var _item_render: Node3D
+var _rejection_random := RandomNumberGenerator.new()
 var _heap_bodies: Array[RigidBody3D] = []
 var _rest_cells: Dictionary[Vector3i, Dictionary] = {}
 var _moving: Dictionary[int, RigidBody3D] = {}
@@ -461,10 +462,8 @@ func _bounce_rejected_item(body: RigidBody3D) -> void:
 		return
 	_activate(body)
 	_wake_near(body)
-	var random := RandomNumberGenerator.new()
-	random.randomize()
 	# Toss toward a random point inside the heap rather than into a room edge.
-	var landing := Vector3(random.randf_range(-1.2, 1.2), body.position.y, random.randf_range(-0.9, 0.9))
+	var landing := Vector3(_rejection_random.randf_range(-1.2, 1.2), body.position.y, _rejection_random.randf_range(-0.9, 0.9))
 	# Aim above the floor so the item can meet the pile on descent.
 	const FLIGHT_TIME := 0.8
 	const LANDING_HEIGHT := 0.25
@@ -473,7 +472,7 @@ func _bounce_rejected_item(body: RigidBody3D) -> void:
 	launch.y = maxf(1.7, (LANDING_HEIGHT - body.position.y) / FLIGHT_TIME + 0.5 * gravity * FLIGHT_TIME)
 	body.linear_velocity = Vector3.ZERO
 	body.apply_central_impulse(launch * body.mass)
-	body.apply_torque_impulse(Vector3(random.randf_range(-0.2, 0.2), random.randf_range(-0.3, 0.3), random.randf_range(-0.2, 0.2)) * body.mass)
+	body.apply_torque_impulse(Vector3(_rejection_random.randf_range(-0.2, 0.2), _rejection_random.randf_range(-0.3, 0.3), _rejection_random.randf_range(-0.2, 0.2)) * body.mass)
 
 func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 	var packing: Dictionary = _packings.get(order_id, {})
