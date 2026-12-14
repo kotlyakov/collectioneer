@@ -18,7 +18,7 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	await process_frame
-	for type in ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case", "bike_spoked_wheel_model", "rotary_fabric_cutter", "stand_bakery_mixer", "cubic_pyrite_matrix", "diver_down_signal_float", "winter_ski_goggles", "segmented_white_cane_model", "tilting_camera_flash", "transparent_base_trim_router", "splayed_makeup_fan_brush", "beekeeping_smoker", "manual_typewriter_model", "cafe_two_group_espresso_model", "leaf_electroscope_model", "push_pin", "school_abacus", "hair_dryer", "egg_slicer", "iron", "clothes_peg", "french_press", "moka_pot", "butter_dish"]:
+	for type in ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case", "bike_spoked_wheel_model", "rotary_fabric_cutter", "stand_bakery_mixer", "cubic_pyrite_matrix", "diver_down_signal_float", "winter_ski_goggles", "segmented_white_cane_model", "tilting_camera_flash", "transparent_base_trim_router", "splayed_makeup_fan_brush", "beekeeping_smoker", "manual_typewriter_model", "cafe_two_group_espresso_model", "leaf_electroscope_model", "push_pin", "school_abacus", "hair_dryer", "egg_slicer", "iron", "clothes_peg", "french_press", "moka_pot", "butter_dish", "balloon_whisk", "pizza_wheel", "saucepan"]:
 		var sample := ItemMeshes.make(type, Vector3.ONE, Color("#c34332"))
 		var sample_material := sample.surface_get_material(0) as StandardMaterial3D
 		var sample_arrays := sample.surface_get_arrays(0)
@@ -214,6 +214,12 @@ func _run() -> void:
 					if vertex.y > 0.28 and absf(vertex.x) > 0.3:
 						if not require(sample_colors[index].to_html() == Color("#ede2c9").to_html(), "The upper corners of the ceramic lid must stay cream"):
 							return
+			"balloon_whisk":
+				required_colors = [Color("#90694b"), Color("#abb8c0")]
+			"pizza_wheel":
+				required_colors = [Color("#a24e3f"), Color("#abb8c0")]
+			"saucepan":
+				required_colors = [Color("#3d3b39"), Color("#a2afb4")]
 		for expected_color in required_colors:
 			if not require(palette.has(expected_color.to_html()), "Composite item part must use its intended color: " + type):
 				return
