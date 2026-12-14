@@ -1,0 +1,58 @@
+"""Recognize the expected screen at the smoke test's fixed 960 x 540 resolution."""
+import sys
+from PIL import Image
+
+
+def visible(image, screen, centers=()):
+    if screen in ("wide_room", "wide_inspect"):
+        if image.size != (1170, 540):
+            return False
+        for x in (8, 1161):
+            if max(image.getpixel((x, 270))) < 20:
+                return False
+        labels = labels_visible(image, (228, 613, 999))
+        if screen == "wide_inspect":
+            return not labels and image.crop((140, 180, 1030, 445)).getcolors(64) is None
+        return labels
+
+    if image.size != (960, 540):
+        return False
+    if screen == "order_labels":
+        return len(centers) == 3 and labels_visible(image, centers)
+
+    if screen == "menu":
+        r, g, b = image.getpixel((350, 270))
+        return max(abs(r - 241), abs(g - 189), abs(b - 114)) < 18
+
+    if screen == "performance_report":
+        # Sample the opaque dialog background across both report sections.
+        probes = [(130, 100), (145, 390), (825, 130), (810, 450), (480, 50)]
+        return all(max(abs(channel - 64) for channel in image.getpixel(point)) <= 3 for point in probes)
+
+    if screen == "rejection":
+        # The toast at the top is outside this band. Allow for the rejection
+        # panel's scale and alpha animation while requiring its long outline.
+        for y in range(199, 240):
+            outline = [image.getpixel((x, y)) for x in range(300, 660, 3)]
+            gold = sum(r > 135 and 18 < r - g < 80 and 28 < g - b < 100 for r, g, b in outline)
+            if gold >= len(outline) * 0.65:
+                return True
+        return False
+
+    # On a fresh session the first order is centered in the carousel region.
+    # Its paper manifest and the next two are visible to the right.
+    return labels_visible(image, (493, 691, 889))
+
+
+def labels_visible(image, centers):
+    for x in centers:
+        region = image.crop((x - 55, 418, x + 55, 461))
+        pixels = [region.getpixel((x, y)) for y in range(0, region.height, 3) for x in range(0, region.width, 3)]
+        if sum(r > 170 and r > g > b and r - b > 18 for r, g, b in pixels) < len(pixels) * .4:
+            return False
+    return True
+
+
+if __name__ == "__main__":
+    with Image.open(sys.argv[2]) as screenshot:
+        sys.exit(0 if visible(screenshot.convert("RGB"), sys.argv[1], tuple(map(int, sys.argv[3:]))) else 1)

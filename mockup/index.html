@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Собери ящик — макет</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#161c20;color:#fff4df;font:16px system-ui}
+main{min-height:100dvh;display:grid;grid-template-rows:minmax(220px,1fr) auto}
+.floor{position:relative;display:grid;place-items:center;overflow:hidden;background:repeating-linear-gradient(45deg,#323d42 0 1px,transparent 1px 48px),repeating-linear-gradient(-45deg,#323d42 0 1px,#252f34 1px 48px)}
+.progress{position:absolute;top:14px;left:16px;margin:0;background:#202529;padding:9px 13px;border-radius:8px}
+.pile{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:330px;padding:55px 16px 16px}
+.item{font-size:28px;background:#313d41;border:1px solid #536165;box-shadow:0 6px 12px #1118;transform:rotate(var(--angle));padding:8px;border-radius:9px}
+.dock{display:grid;grid-template-columns:minmax(215px,32%) minmax(0,1fr);gap:12px;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+.selected{border:2px solid #ebad69;background:#35291d;border-radius:10px;padding:8px 12px}
+h1{font-size:16px;margin:0 0 4px}ul{padding:0;margin:0;max-height:93px;overflow:auto;list-style:none}li{display:flex;align-items:center;gap:8px;padding:3px 0}li strong{margin-left:auto}
+.queue{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px}
+.rail{display:flex;gap:8px;overflow-x:auto;padding:5px 3px 10px;scrollbar-color:#b8844f #252329}
+button{color:inherit;background:#403124;border:1px solid #8e6344;border-radius:8px;min-height:44px;min-width:36px;font:inherit;cursor:pointer}
+.box{flex:0 0 106px;min-height:75px;padding:6px;white-space:nowrap}button[aria-pressed=true]{outline:2px solid #ffbc73;background:#624525}
+button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:565px){.dock{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<section class="floor" aria-label="Пол склада, схема">
+<p class="progress">Собрано 0 из 100 ящиков</p>
+<div class="pile" aria-hidden="true">
+<span class="item" style="--angle:-11deg">🔩</span><span class="item" style="--angle:15deg">🪛</span><span class="item" style="--angle:-8deg">🧥</span><span class="item" style="--angle:8deg">🧸</span><span class="item" style="--angle:-10deg">🏎️</span><span class="item" style="--angle:14deg">🧤</span><span class="item" style="--angle:-6deg">💵</span><span class="item" style="--angle:8deg">🧽</span>
+</div>
+</section>
+<section class="dock" aria-label="Заказы">
+<div class="selected" aria-live="polite"><h1 id="title"></h1><ul id="manifest" tabindex="0" aria-label="Содержимое выбранного ящика"></ul></div>
+<div class="queue">
+<button id="prev" aria-label="Прокрутить ящики влево">‹</button>
+<div class="rail" id="rail" aria-label="Лента ящиков"></div>
+<button id="next" aria-label="Прокрутить ящики вправо">›</button>
+</div>
+</section>
+</main>
+<script>
+const catalog = [
+  ["🔩", "Болт"], ["🪛", "Отвёртка"], ["💵", "100 рублей"], ["🧥", "Пиджак"],
+  ["🏎️", "Машинка"], ["🧸", "Медведь"], ["🧤", "Перчатки"], ["🧽", "Губка"]
+];
+const rail = document.getElementById("rail");
+const title = document.getElementById("title");
+const manifest = document.getElementById("manifest");
+const boxes = [];
+let selected = null;
+
+function orderFor(index) {
+  const count = index === 0 ? 5 : 2 + index % 7;
+  return Array.from({length: count}, (_, row) => {
+    const [icon, name] = catalog[(index + row) % catalog.length];
+    const quantity = index === 0 ? (row === 0 ? 2 : 1) : 1 + (index + row) % 3;
+    return {icon, name, quantity};
+  });
+}
+
+function select(index) {
+  selected?.setAttribute("aria-pressed", "false");
+  selected = boxes[index];
+  selected.setAttribute("aria-pressed", "true");
+  title.textContent = "Ящик " + (index + 1) + " из 100";
+  manifest.replaceChildren();
+  for (const {icon, name, quantity} of orderFor(index)) {
+    const row = document.createElement("li");
+    const count = document.createElement("strong");
+    count.textContent = "0 / " + quantity;
+    row.append(icon + " " + name, count);
+    manifest.append(row);
+  }
+  manifest.scrollTop = 0;
+}
+
+for (let index = 0; index < 100; index++) {
+  const box = document.createElement("button");
+  const icons = orderFor(index).slice(0, 3).map(item => item.icon).join(" ");
+  box.className = "box";
+  box.setAttribute("aria-pressed", "false");
+  box.append("Ящик " + (index + 1), document.createElement("br"), icons);
+  box.addEventListener("click", () => select(index));
+  boxes.push(box);
+  rail.append(box);
+}
+
+document.getElementById("prev").onclick = () => rail.scrollBy({left: -rail.clientWidth, behavior: "smooth"});
+document.getElementById("next").onclick = () => rail.scrollBy({left: rail.clientWidth, behavior: "smooth"});
+select(0);
+</script>
+</body>
+</html>
