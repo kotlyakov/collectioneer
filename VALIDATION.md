@@ -709,3 +709,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `cd4371e`, локальный `packing_warehouse_test.gd` и полный [Android CI №167](https://github.com/kotlyakov/collectioneer/actions/runs/49377652274). Вручную сверены плитки №948–950 на [листе 40](https://github.com/kotlyakov/collectioneer/actions/runs/49377652274/artifacts/16802349097).
 
 - PASS — `76d5471`, локальный `packing_warehouse_test.gd` и полный [Android CI №168](https://github.com/kotlyakov/collectioneer/actions/runs/49389711825). Вручную сверены плитки №951–953 на [листе 40](https://github.com/kotlyakov/collectioneer/actions/runs/49389711825/artifacts/16808062477).
+
+- PASS — `368058b`, локальный `packing_warehouse_test.gd` и полный [Android CI №169](https://github.com/kotlyakov/collectioneer/actions/runs/49401699505). Вручную сверены плитки №954–956 на [листе 40](https://github.com/kotlyakov/collectioneer/actions/runs/49401699505/artifacts/16815316024).
