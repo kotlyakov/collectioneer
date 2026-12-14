@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 30116)
+Total output lines: 676
+
 Warning: truncated output (original token count: 30120)
 Total output lines: 671
 
@@ -400,9 +403,7 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 ### Android CI #69 — 07.12.2026
 
 - Godot 4.7.2 scene import, 11 automated scene/integration tests, and arm64 APK export/signature verification: PASS.
-- Android API 35 emulator install, offline launch, room render, and one valid delivery: PASS.
-- Rejected-item gesture: FAIL. Diagnostic log had no `CO…120 tokens truncated… и восстановление после перезапуска прошли на эмуляторе API 35.
-- Диагностика: игровой замер на программном эмуляторе p95 224,4 мс при 100% и 337,0 мс при 75%; лабораторный режим p95 107,7–139,5 мс. Это тест SwiftShader/эмулятора, он не закрывает пользовательский отзыв и обязательные три замера на физическом Pixel 5a.
+- Android API 35 emulator install, offline launch, room render, and o…116 tokens truncated…лятора, он не закрывает пользовательский отзыв и обязательные три замера на физическом Pixel 5a.
 - Самопроверка скриншотов выявила наложение верхних диагностических подписей с сообщением игры. Исправленное расположение и отдельная статусная плашка проверены локальным `order_dock_test.gd`; повторный Android-кадр ожидает workflow на текущем коммите.
 
 - PASS — `godot --headless --path game --editor --import --quit` (Godot 4.7.2), `order_dock_test.gd`, `packing_warehouse_test.gd`, `git diff --check`. Плашка статуса не пересекается с кнопками замера и ярлыком версии; три крупных ящика и ошибочная сдача регрессий не внесли.
@@ -672,3 +673,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `081e168`, локальный `packing_warehouse_test.gd` и полный [Android CI №152](https://github.com/kotlyakov/collectioneer/actions/runs/49215131773). По `index.tsv` вручную сверены три модели на [обзорном листе кухни](https://github.com/kotlyakov/collectioneer/actions/runs/49215131773/artifacts/16718078805). Рукоятки отличимы от металлических деталей.
 
 - PASS — `30cd1cc`, локальный `packing_warehouse_test.gd` и полный [Android CI №153](https://github.com/kotlyakov/collectioneer/actions/runs/49222485076). Вручную сверены две плитки по `index.tsv` в [обзорных листах](https://github.com/kotlyakov/collectioneer/actions/runs/49222485076/artifacts/16721841763).
+
+- PASS — `ee6feeb`, локальный `packing_warehouse_test.gd` и полный [Android CI №154](https://github.com/kotlyakov/collectioneer/actions/runs/49230304302). Вручную сверены весы и тостер в [обзорных листах](https://github.com/kotlyakov/collectioneer/actions/runs/49230304302/artifacts/16724993639).
