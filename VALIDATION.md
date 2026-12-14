@@ -1,4 +1,7 @@
 Warning: truncated output (original token count: 30117)
+Total output lines: 693
+
+Warning: truncated output (original token count: 30117)
 Total output lines: 689
 
 Warning: truncated output (original token count: 30115)
@@ -416,10 +419,7 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/order_dock_test.gd` (Godot 4.7.2). Одновременно видны три увеличенных ящика на экране 960×540; у всех 100 ящиков есть этикетка, первый/последний заказ и длинный список сверяются с сессией.
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd`. Pinch удерживает точку фокуса, разрешает крупный план до заданной границы, затем отдаляет и сохраняет поворот/панорамирование.
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`. Проверены все 1000 цветных материалов, неподходящая сдача без зачёта, положительный физический импульс возврата и исчезновение сообщения после анимации.
-- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/full_session_test.gd`. Все 100 ящиков закрылись, 1000 вещей приняты…117 tokens truncated…ns/47904518679), SHA `e53199d`; коммит статуса, код игры идентичен №72.
-- SKIP — реальный Google Pixel 5a недоступен. Его замеры и проверка крупного плана/читаемости владельцем остаются открытыми.
-
-### T19 — первый многокомпонентный раскрас — 09.12.2026
+- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/full_session_tes…117 tokens truncated…онентный раскрас — 09.12.2026
 
 - RED — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`: тест остановился на ожидаемой проверке `Composite item must render distinct realistic part colors: toy_car`.
 - PASS — та же команда после изменения: проверены отдельные цвета четырёх моделей (`toy_car`, `book`, `mug`, `banknote`), использование вершинных цветов материалом, сохранение массива цветов в room mesh/LOD, каталог из 1000 моделей, вариативность палитры, физика и отказ сдачи.
@@ -689,3 +689,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `553e365`, локальный `packing_warehouse_test.gd` и полный [Android CI №159](https://github.com/kotlyakov/collectioneer/actions/runs/49279620464). Вручную сверена плитка №965 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49279620464/artifacts/16746569040).
 
 - PASS — `091613e`, локальный `packing_warehouse_test.gd` и полный [Android CI №160](https://github.com/kotlyakov/collectioneer/actions/runs/49290269051). Вручную сверены плитки №973–975 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49290269051/artifacts/16752778961).
+
+- PASS — `de31b97`, локальный `packing_warehouse_test.gd` и полный [Android CI №161](https://github.com/kotlyakov/collectioneer/actions/runs/49301665327). Вручную сверены плитки №976–977 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49301665327/artifacts/16759053463).
