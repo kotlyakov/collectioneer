@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 30120)
+Total output lines: 671
+
 Warning: truncated output (original token count: 30111)
 Total output lines: 671
 
@@ -398,7 +401,7 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 
 - Godot 4.7.2 scene import, 11 automated scene/integration tests, and arm64 APK export/signature verification: PASS.
 - Android API 35 emulator install, offline launch, room render, and one valid delivery: PASS.
-- Rejected-item gesture: FAIL. Diagnostic log had no `COLLECTIONEER_ITEM_REJECTED`; fixture selected `model_amphitheater` at screen y=308…111 tokens truncated…SS — [Android CI №71](https://github.com/kotlyakov/collectioneer/actions/runs/47895875148), SHA `9f8ae24`. Все 11 Godot-регрессий, экспорт/подпись arm64 APK, офлайн-запуск, сдача подходящей вещи, отклонение `school_abacus`, прокрутка ящиков, диагностические замеры и восстановление после перезапуска прошли на эмуляторе API 35.
+- Rejected-item gesture: FAIL. Diagnostic log had no `CO…120 tokens truncated… и восстановление после перезапуска прошли на эмуляторе API 35.
 - Диагностика: игровой замер на программном эмуляторе p95 224,4 мс при 100% и 337,0 мс при 75%; лабораторный режим p95 107,7–139,5 мс. Это тест SwiftShader/эмулятора, он не закрывает пользовательский отзыв и обязательные три замера на физическом Pixel 5a.
 - Самопроверка скриншотов выявила наложение верхних диагностических подписей с сообщением игры. Исправленное расположение и отдельная статусная плашка проверены локальным `order_dock_test.gd`; повторный Android-кадр ожидает workflow на текущем коммите.
 
@@ -667,3 +670,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `6a5ba94`, локальный `packing_warehouse_test.gd` и полный [Android CI №151](https://github.com/kotlyakov/collectioneer/actions/runs/49208145153). Вручную сверена плитка маслёнки по `index.tsv` в [обзорных листах](https://github.com/kotlyakov/collectioneer/actions/runs/49208145153/artifacts/16714564976). Коричневый цвет виден на ручке, крышка светлая.
 
 - PASS — `081e168`, локальный `packing_warehouse_test.gd` и полный [Android CI №152](https://github.com/kotlyakov/collectioneer/actions/runs/49215131773). По `index.tsv` вручную сверены три модели на [обзорном листе кухни](https://github.com/kotlyakov/collectioneer/actions/runs/49215131773/artifacts/16718078805). Рукоятки отличимы от металлических деталей.
+
+- PASS — `30cd1cc`, локальный `packing_warehouse_test.gd` и полный [Android CI №153](https://github.com/kotlyakov/collectioneer/actions/runs/49222485076). Вручную сверены две плитки по `index.tsv` в [обзорных листах](https://github.com/kotlyakov/collectioneer/actions/runs/49222485076/artifacts/16721841763).
