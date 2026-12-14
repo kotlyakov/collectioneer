@@ -236,6 +236,15 @@ func _run() -> void:
 				required_colors = [Color("#393735"), Color("#929fa3")]
 			"kitchen_order_ticket_rail":
 				required_colors = [Color("#8f9b9e"), Color("#666259"), Color("#eee3c5")]
+				var front_corners := 0
+				for index in sample_vertices.size():
+					var vertex := sample_vertices[index]
+					if absf(vertex.x) > 0.49 and vertex.z > 0:
+						front_corners += 1
+						if not require(sample_colors[index].to_html() == Color("#8f9b9e").to_html(), "Front rail corners must use the metal color"):
+							return
+				if not require(front_corners >= 4, "Expected four front rail corners"):
+					return
 		for expected_color in required_colors:
 			if not require(palette.has(expected_color.to_html()), "Composite item part must use its intended color: " + type):
 				return

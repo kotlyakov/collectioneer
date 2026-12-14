@@ -190,7 +190,7 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 				return Color("#393735")
 			return Color("#929fa3")
 		"kitchen_order_ticket_rail":
-			if point.z < 0.0:
+			if absf(point.x) > 0.46:
 				return Color("#8f9b9e")
 			if point.z > 0.245:
 				return Color("#666259")
