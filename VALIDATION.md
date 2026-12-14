@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 30183)
+Total output lines: 705
+
 Warning: truncated output (original token count: 30118)
 Total output lines: 701
 
@@ -427,10 +430,7 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/order_dock_test.gd` (Godot 4.7.2). Одновременно видны три увеличенных ящика на экране 960×540; у всех 100 ящиков есть этикетка, первый/последний заказ и длинный список сверяются с сессией.
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd`. Pinch удерживает точку фокуса, разрешает крупный план до заданной границы, затем отдаляет и сохраняет поворот/панорамирование.
-- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`. Проверены все 1000 цветных материалов, неподходящая сдача без зачёта, пол…118 tokens truncated…. Полный сценарий принял все 1000 вещей в 100 ящиков.
-- PASS — `godot --headless --path game --editor --import --quit`; `git diff --check`.
-- INFO — импорт выдал предупреждение `Unable to open Android 'build-tools' directory`; Android export в этой среде не запускался. Для headless drag test p95 составил 5,38 мс, что не подтверждает время GPU-кадра.
-- SKIP — визуальный Android-снимок, расход памяти/кадра на устройстве и ручная проверка на Pixel. T19 остаётся DOING.
+- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`. Проверены все 1000 цветных ма…183 tokens truncated…ка на Pixel. T19 остаётся DOING.
 
 10.12.2026 · B37. На сохранённых Android-кадрах №76 детектор отклонил пустой android-packing.png и кадр физической лаборатории, принял android-gameplay-measure.png с тремя этикетками. Проверка: python3 ci/frame_ready.py room <путь к кадру>. bash -n ci/android-smoke.sh прошёл. Результат нового эмуляторного прогона записывается отдельно.
 
@@ -701,3 +701,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `3151271`, локальный `packing_warehouse_test.gd` и полный [Android CI №163](https://github.com/kotlyakov/collectioneer/actions/runs/49326973376). Вручную сверены плитки №979 и №981 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49326973376/artifacts/16775602205).
 
 - PASS — `1744431`, локальный `packing_warehouse_test.gd` и полный [Android CI №164](https://github.com/kotlyakov/collectioneer/actions/runs/49340117971). Вручную сверены плитки №970 и №971 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49340117971/artifacts/16783007267).
+
+- PASS — `598e2fe`, локальный `packing_warehouse_test.gd` и полный [Android CI №165](https://github.com/kotlyakov/collectioneer/actions/runs/49352802240). На [листе 41](https://github.com/kotlyakov/collectioneer/actions/runs/49352802240/artifacts/16791767381) вручную сверены 19 моделей, у молочника №968 видны светлый обод и стальной корпус. SHA-256 [APK](https://github.com/kotlyakov/collectioneer/actions/runs/49352802240/artifacts/16791102747) совпал: `b365d5f233c14dc942007154e8827ce0413f25a5ed25265320c339407cd4fd10`.
