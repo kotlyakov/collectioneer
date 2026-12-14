@@ -1,4 +1,7 @@
 Warning: truncated output (original token count: 30118)
+Total output lines: 697
+
+Warning: truncated output (original token count: 30118)
 Total output lines: 695
 
 Warning: truncated output (original token count: 30117)
@@ -421,8 +424,7 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/order_dock_test.gd` (Godot 4.7.2). Одновременно видны три увеличенных ящика на экране 960×540; у всех 100 ящиков есть этикетка, первый/последний заказ и длинный список сверяются с сессией.
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd`. Pinch удерживает точку фокуса, разрешает крупный план до заданной границы, затем отдаляет и сохраняет поворот/панорамирование.
-- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`. Проверены все 1000 цветных материалов, неподходящая сдача без зачёта, положительный физический импульс возврата и исчезновение сообщения после анимации.
-- PASS — `…118 tokens truncated…проверены отдельные цвета четырёх моделей (`toy_car`, `book`, `mug`, `banknote`), использование вершинных цветов материалом, сохранение массива цветов в room mesh/LOD, каталог из 1000 моделей, вариативность палитры, физика и отказ сдачи.
+- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`. Проверены все 1000 цветных материалов, неподходящая сдача без зачёта, положительный физический импульс возврата и ис…118 tokens truncated… и отказ сдачи.
 - PASS — все 11 Godot-регрессий на Godot 4.7.2: `smoke_test.gd`, `order_dock_test.gd`, `warehouse_controls_test.gd`, `physics_lab_test.gd`, `order_session_test.gd`, `packing_layout_test.gd`, `order_fulfillment_test.gd`, `packing_warehouse_test.gd`, `profile_drag.gd`, `session_checkpoint_test.gd`, `full_session_test.gd`. Полный сценарий принял все 1000 вещей в 100 ящиков.
 - PASS — `godot --headless --path game --editor --import --quit`; `git diff --check`.
 - INFO — импорт выдал предупреждение `Unable to open Android 'build-tools' directory`; Android export в этой среде не запускался. Для headless drag test p95 составил 5,38 мс, что не подтверждает время GPU-кадра.
@@ -693,3 +695,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `de31b97`, локальный `packing_warehouse_test.gd` и полный [Android CI №161](https://github.com/kotlyakov/collectioneer/actions/runs/49301665327). Вручную сверены плитки №976–977 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49301665327/artifacts/16759053463).
 
 - PASS — `b131c6b`, локальный `packing_warehouse_test.gd` и полный [Android CI №162](https://github.com/kotlyakov/collectioneer/actions/runs/49313937947). Вручную сверены плитки №978 и №980 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49313937947/artifacts/16767995008).
+
+- PASS — `3151271`, локальный `packing_warehouse_test.gd` и полный [Android CI №163](https://github.com/kotlyakov/collectioneer/actions/runs/49326973376). Вручную сверены плитки №979 и №981 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49326973376/artifacts/16775602205).
