@@ -659,3 +659,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 
 - FAIL до исправления — B39, `packing_warehouse_test.gd`: отскок с x=5,1 м не достиг контрольной зоны кучи.
 - PASS — `e84673a` в пяти локальных прогонах `packing_warehouse_test.gd` и новом прогоне `session_checkpoint_test.gd`. Полный [Android CI №147](https://github.com/kotlyakov/collectioneer/actions/runs/49181270420) прошёл. Детектор проверен на кадре с предупреждением и кадре после исчезновения. SHA-256 APK совпал (`346172d160b8abb8f1663171bb6a7502acef37c5bcba26e5b3724fb198f93ce6`). Дальность проверена в Godot, а Android smoke подтвердил жест и интерфейс.
+
+- PASS — T19, `421bd5e`. Локально `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`. Полный [Android CI №148](https://github.com/kotlyakov/collectioneer/actions/runs/49187752089) прошёл. Вручную сверены три модели по индексу `index.tsv` в [обзорных листах](https://github.com/kotlyakov/collectioneer/actions/runs/49187752089/artifacts/16706594381). Проверка плавности на телефоне остаётся открытой.
