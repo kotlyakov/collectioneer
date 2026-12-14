@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 30160)
+Total output lines: 682
+
 Warning: truncated output (original token count: 30118)
 Total output lines: 679
 
@@ -405,9 +408,7 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 - SKIP — физический Pixel 5a недоступен. Производительность Pixel 5a остаётся открытой по T05/T11.
 ### Android CI #69 — 07.12.2026
 
-- Godot 4.7.2 scene import, 11 automated scene/integration tests, and arm64 APK export/signature verifica…118 tokens truncated…енное расположение и отдельная статусная плашка проверены локальным `order_dock_test.gd`; повторный Android-кадр ожидает workflow на текущем коммите.
-
-- PASS — `godot --headless --path game --editor --import --quit` (Godot 4.7.2), `order_dock_test.gd`, `packing_warehouse_test.gd`, `git diff --check`. Плашка статуса не пересекается с кнопками замера и ярлыком версии; три крупных ящика и ошибочная сдача регрессий не внесли.
+- Godot 4.7.2 scene impo…160 tokens truncated…упных ящика и ошибочная сдача регрессий не внесли.
 
 ### Android CI #72 — 08.12.2026
 
@@ -678,3 +679,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `ee6feeb`, локальный `packing_warehouse_test.gd` и полный [Android CI №154](https://github.com/kotlyakov/collectioneer/actions/runs/49230304302). Вручную сверены весы и тостер в [обзорных листах](https://github.com/kotlyakov/collectioneer/actions/runs/49230304302/artifacts/16724993639).
 
 - PASS — `185a778`, локальный `packing_warehouse_test.gd` и полный [Android CI №155](https://github.com/kotlyakov/collectioneer/actions/runs/49238698109). Вручную сверена вафельница на [обзорном листе кухни](https://github.com/kotlyakov/collectioneer/actions/runs/49238698109/artifacts/16727968468).
+
+- PASS — `2eff05b`, локальный `packing_warehouse_test.gd` и полный [Android CI №156](https://github.com/kotlyakov/collectioneer/actions/runs/49248057257). Вручную сверены три модели на [обзорных листах](https://github.com/kotlyakov/collectioneer/actions/runs/49248057257/artifacts/16733385293). На рейке бумага и строки различимы. Цвет металлической планки требует уточнения по её геометрии.
