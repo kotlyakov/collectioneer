@@ -711,3 +711,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `76d5471`, локальный `packing_warehouse_test.gd` и полный [Android CI №168](https://github.com/kotlyakov/collectioneer/actions/runs/49389711825). Вручную сверены плитки №951–953 на [листе 40](https://github.com/kotlyakov/collectioneer/actions/runs/49389711825/artifacts/16808062477).
 
 - PASS — `368058b`, локальный `packing_warehouse_test.gd` и полный [Android CI №169](https://github.com/kotlyakov/collectioneer/actions/runs/49401699505). Вручную сверены плитки №954–956 на [листе 40](https://github.com/kotlyakov/collectioneer/actions/runs/49401699505/artifacts/16815316024).
+
+- PASS — `a00902d`, повторный локальный `packing_warehouse_test.gd` и полный [Android CI №170](https://github.com/kotlyakov/collectioneer/actions/runs/49413148147). Вручную сверены [лист 40 и плитки №957–962](https://github.com/kotlyakov/collectioneer/actions/runs/49413148147/artifacts/16818168550). В одном предыдущем локальном прогоне проверка случайного контакта T18 не прошла. В CI и повторном локальном прогоне контакт зарегистрирован.
