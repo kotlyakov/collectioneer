@@ -161,7 +161,7 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
-	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case", "bike_spoked_wheel_model", "rotary_fabric_cutter", "stand_bakery_mixer", "cubic_pyrite_matrix", "diver_down_signal_float", "winter_ski_goggles", "segmented_white_cane_model", "tilting_camera_flash", "transparent_base_trim_router", "splayed_makeup_fan_brush", "beekeeping_smoker", "manual_typewriter_model", "cafe_two_group_espresso_model", "leaf_electroscope_model", "push_pin", "school_abacus", "hair_dryer", "egg_slicer", "iron", "clothes_peg", "french_press", "moka_pot", "butter_dish", "balloon_whisk", "pizza_wheel", "saucepan", "corkscrew", "can_opener", "kitchen_scale", "toaster", "waffle_iron", "bottomless_espresso_portafilter", "cafe_grounds_knock_box", "kitchen_order_ticket_rail", "cafe_hopper_grinder_model", "spindle_milkshake_mixer_model", "vacuum_coffee_brewer_model", "double_pass_heat_lamp_model", "restaurant_fryer_model", "salamander_broiler_model", "restaurant_bain_marie_model", "hood_glasswasher_model", "deli_slicer_model", "restaurant_ice_flaker_model", "dual_slush_dispenser_model", "whipped_cream_siphon", "plate_stack_dispenser_trolley", "bar_bottle_speed_rail", "barista_steaming_pitcher", "employee_time_clock_model", "mechanical_check_protector", "hand_crank_mimeograph_model", "upright_paper_shredder_model", "pouch_laminator", "comb_binding_machine_model"].has(type):
+	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case", "bike_spoked_wheel_model", "rotary_fabric_cutter", "stand_bakery_mixer", "cubic_pyrite_matrix", "diver_down_signal_float", "winter_ski_goggles", "segmented_white_cane_model", "tilting_camera_flash", "transparent_base_trim_router", "splayed_makeup_fan_brush", "beekeeping_smoker", "manual_typewriter_model", "cafe_two_group_espresso_model", "leaf_electroscope_model", "push_pin", "school_abacus", "hair_dryer", "egg_slicer", "iron", "clothes_peg", "french_press", "moka_pot", "butter_dish", "balloon_whisk", "pizza_wheel", "saucepan", "corkscrew", "can_opener", "kitchen_scale", "toaster", "waffle_iron", "bottomless_espresso_portafilter", "cafe_grounds_knock_box", "kitchen_order_ticket_rail", "cafe_hopper_grinder_model", "spindle_milkshake_mixer_model", "vacuum_coffee_brewer_model", "double_pass_heat_lamp_model", "restaurant_fryer_model", "salamander_broiler_model", "restaurant_bain_marie_model", "hood_glasswasher_model", "deli_slicer_model", "restaurant_ice_flaker_model", "dual_slush_dispenser_model", "whipped_cream_siphon", "plate_stack_dispenser_trolley", "bar_bottle_speed_rail", "barista_steaming_pitcher", "employee_time_clock_model", "mechanical_check_protector", "hand_crank_mimeograph_model", "upright_paper_shredder_model", "pouch_laminator", "comb_binding_machine_model", "gravity_coin_sorter_model", "banknote_counter_model", "queue_ticket_dispenser"].has(type):
 		material.albedo_color = color
 		surface.set_material(material)
 		return surface.commit()
@@ -213,6 +213,22 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 			if point.y < -0.398:
 				return Color("#434748")
 			return Color("#81969b")
+		"gravity_coin_sorter_model":
+			if point.z > 0.34 and point.y > -0.21:
+				return Color("#bac8ca")
+			if point.y > -0.325 and point.y < 0.24 and absf(point.x) < 0.42 and point.z > -0.07:
+				return Color("#82979b")
+			return Color("#47585b")
+		"banknote_counter_model":
+			if point.z > 0.06 and point.y > 0.115 and absf(point.x - 0.17) < 0.14:
+				return Color("#384844")
+			if point.y < -0.18:
+				return Color("#6a7475")
+			return Color("#b5b5a6")
+		"queue_ticket_dispenser":
+			if point.z > 0.427 and absf(point.x) < 0.17 and point.y < -0.16 and point.y > -0.34:
+				return Color("#eee4ca")
+			return Color("#a65e50") if point.y > -0.35 else Color("#4e5556")
 		"upright_paper_shredder_model":
 			if point.y > 0.44 and point.x > 0.18 and point.z > 0:
 				return Color("#648e69")
