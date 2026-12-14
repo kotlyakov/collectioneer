@@ -188,9 +188,9 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 				return Color("#363537")
 			return Color("#aeb6ba")
 		"butter_dish":
-			if point.y > 0.29:
+			if point.y > 0.24 and absf(point.x) < 0.16 and absf(point.z) < 0.11:
 				return Color("#846046")
-			if point.y < -0.31:
+			if point.y < -0.4 or absf(point.x) > 0.45:
 				return Color("#799286")
 			return Color("#ede2c9")
 		"iron":

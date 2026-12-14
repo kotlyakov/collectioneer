@@ -209,6 +209,11 @@ func _run() -> void:
 				required_colors = [Color("#363537"), Color("#aeb6ba")]
 			"butter_dish":
 				required_colors = [Color("#846046"), Color("#799286"), Color("#ede2c9")]
+				for index in sample_vertices.size():
+					var vertex := sample_vertices[index]
+					if vertex.y > 0.28 and absf(vertex.x) > 0.3:
+						if not require(sample_colors[index].to_html() == Color("#ede2c9").to_html(), "The upper corners of the ceramic lid must stay cream"):
+							return
 		for expected_color in required_colors:
 			if not require(palette.has(expected_color.to_html()), "Composite item part must use its intended color: " + type):
 				return
