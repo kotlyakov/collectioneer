@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 30115)
+Total output lines: 687
+
 Warning: truncated output (original token count: 30118)
 Total output lines: 683
 
@@ -410,10 +413,7 @@ PASS — [Android CI №68](https://github.com/kotlyakov/collectioneer/actions/r
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/order_dock_test.gd` (Godot 4.7.2). Одновременно видны три увеличенных ящика на экране 960×540; у всех 100 ящиков есть этикетка, первый/последний заказ и длинный список сверяются с сессией.
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd`. Pinch удерживает точку фокуса, разрешает крупный план до заданной границы, затем отдаляет и сохраняет поворот/панорамирование.
 - PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/packing_warehouse_test.gd`. Проверены все 1000 цветных материалов, неподходящая сдача без зачёта, положительный физический импульс возврата и исчезновение сообщения после анимации.
-- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/full_session_test.gd`. Все 100 ящиков закрылись, 1000 вещей приняты, показано завершение игры. Утечек объектов при выходе нет.
-- SKIP — физический Pixel 5a недост…118 tokens truncated…тделена от строки замера и служебных кнопок, версия сборки видна; три ящика и этикетки отображаются.
-- PASS — закрыт B36: новая компоновка устранила пересечение текста интерфейса.
-- Диагностика SwiftShader: игровой сценарий p95 200,9 мс при масштабе 100% и 205,4 мс при 75%; лабораторный режим p95 84,1 мс в покое и 77,8 мс при контакте. Эти числа не являются замером Pixel 5a.
+- PASS — `godot --headless --path game --fixed-fps 60 --script res://tests/full_session_test.gd`. Все 100 ящиков закрылись, 1000 вещей приняты, показано завершение игры. Утечек объектов …115 tokens truncated…hader: игровой сценарий p95 200,9 мс при масштабе 100% и 205,4 мс при 75%; лабораторный режим p95 84,1 мс в покое и 77,8 мс при контакте. Эти числа не являются замером Pixel 5a.
 - PASS — [Android CI №73](https://github.com/kotlyakov/collectioneer/actions/runs/47904518679), SHA `e53199d`; коммит статуса, код игры идентичен №72.
 - SKIP — реальный Google Pixel 5a недоступен. Его замеры и проверка крупного плана/читаемости владельцем остаются открытыми.
 
@@ -683,3 +683,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `d2f1286`, локальный `packing_warehouse_test.gd` проверил цвет передних углов рейки. Полный [Android CI №157](https://github.com/kotlyakov/collectioneer/actions/runs/49258626771) прошёл. Вручную сверена плитка №972 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49258626771/artifacts/16736409544).
 
 - PASS — `d47079c`, локальный `packing_warehouse_test.gd` и полный [Android CI №158](https://github.com/kotlyakov/collectioneer/actions/runs/49269323472). Вручную сверены плитки №964 и №969 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49269323472/artifacts/16742353374).
+
+- PASS — `553e365`, локальный `packing_warehouse_test.gd` и полный [Android CI №159](https://github.com/kotlyakov/collectioneer/actions/runs/49279620464). Вручную сверена плитка №965 на [обзорном листе](https://github.com/kotlyakov/collectioneer/actions/runs/49279620464/artifacts/16746569040).
