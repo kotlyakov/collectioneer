@@ -764,3 +764,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — T15, Godot `smoke_test.gd` и `warehouse_controls_test.gd`. Подтверждены исходный режим 100%, сохранение 125%, применение после загрузки склада и увеличение при реальном событии двухпальцевого ввода. `bash -n ci/android-smoke.sh` прошёл, проверка Android ожидается.
 
 - PASS — [Android CI №184](https://github.com/kotlyakov/collectioneer/actions/runs/49555843240), `f6a437b`. На эмуляторе нажата настройка 125%, значение подтверждено повторным открытием настроек после перезапуска и маркером загрузки склада. Двухпальцевый ввод проверен в Godot, ощущение чувствительности проверяется на телефоне. [Кадры](https://github.com/kotlyakov/collectioneer/actions/runs/49555843240/artifacts/16886593790). SHA-256 скачанного APK: `55fa28ba8ae362aff2ba1fffd08be6f2c95900a3e9a81c4bd070f0a7567b1438`.
+
+- PASS — T15, Godot `smoke_test.gd`. До исправления тест ловил наложение, после исправления статус скрывается и восстанавливается. Детектор победы принял реальный кадр Preview 178 и отклонил реальное стартовое меню, ошибочно сохранённое как победа в Preview 184. Android CI ожидается.

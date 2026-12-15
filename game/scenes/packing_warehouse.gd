@@ -40,7 +40,7 @@ var settings_path := Feedback.SETTINGS_PATH
 const GestureTutorial = preload("res://ui/gesture_tutorial.gd")
 
 var tutorial_path := ""
-var _tutorial: CanvasLayer
+var _tutorial: GestureTutorial
 var _dock: CanvasLayer
 var _item_render: Node3D
 var _rejection_random := RandomNumberGenerator.new()
@@ -111,6 +111,7 @@ func _ready() -> void:
 	if not tutorial_path.is_empty() and not _fulfillment.is_complete():
 		_tutorial = GestureTutorial.new(tutorial_path)
 		add_child(_tutorial)
+		_tutorial.hint_visibility_changed.connect(_dock.set_tutorial_visible)
 		_tutorial.offer("drag")
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
 

@@ -569,6 +569,9 @@ func close_order(order_id: int) -> void:
 	await get_tree().process_frame
 	_show_order(next - 1)
 
+func set_tutorial_visible(visible: bool) -> void:
+	_status_panel.visible = not visible and not fulfillment.is_complete()
+
 func show_status(message: String) -> void:
 	_status.text = message
 

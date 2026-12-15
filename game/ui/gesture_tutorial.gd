@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal hint_visibility_changed(visible: bool)
+
 const SAVE_PATH := "user://gesture-tutorial.cfg"
 const MESSAGES := {
 	"drag": "Перетащи вещь в открытый ящик",
@@ -61,6 +63,7 @@ func _show_next() -> void:
 	_active = _pending.pop_front()
 	_label.text = MESSAGES[_active]
 	_panel.show()
+	hint_visibility_changed.emit(true)
 	if OS.is_debug_build():
 		print("COLLECTIONEER_TUTORIAL_SHOWN ", _active)
 
@@ -72,5 +75,8 @@ func _dismiss() -> void:
 	if OS.is_debug_build():
 		print("COLLECTIONEER_TUTORIAL_DISMISSED ", _active)
 	_active = ""
-	_panel.hide()
-	_show_next()
+	if _pending.is_empty():
+		_panel.hide()
+		hint_visibility_changed.emit(false)
+	else:
+		_show_next()

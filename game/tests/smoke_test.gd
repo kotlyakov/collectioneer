@@ -79,11 +79,16 @@ func _run() -> void:
 	var dismiss := tutorial.find_child("DismissGestureHint", true, false) as Button
 	if not _require(tutorial._active == "drag" and dismiss.get_global_rect().get_center() == Vector2(480, 156), "Fresh launch must show an accessible drag tutorial"):
 		return
+	if not _require(not room._dock._status_panel.visible, "Tutorial must hide the overlapping status toast"):
+		return
+	room._dock.show_status("Предмет выбран")
 	dismiss.pressed.emit()
+	if not _require(room._dock._status_panel.visible and room._dock._status.text == "Предмет выбран", "Closing the tutorial must restore the latest status"):
+		return
 	tutorial.offer("pile")
 	tutorial.offer("zoom")
 	dismiss.pressed.emit()
-	if not _require(tutorial._active == "zoom", "Dismissing the pile hint must reveal the queued zoom hint"):
+	if not _require(tutorial._active == "zoom" and not room._dock._status_panel.visible, "Dismissing the pile hint must reveal the queued zoom hint"):
 		return
 	dismiss.pressed.emit()
 
