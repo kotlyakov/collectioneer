@@ -25,7 +25,7 @@
 
 T15 · Повтор после победы. Проверить `full_session_test.gd` и `ci/android-smoke.sh`: отмена сохраняет завершённый сеанс, подтверждение начинает с первого заказа и сохраняет сброс после перезапуска Android.
 
-T15 · Стартовое меню проверено в [Android CI №181](https://github.com/kotlyakov/collectioneer/actions/runs/49524566669). Настройки звука и вибрации прошли Android CI №182. Следующая часть T15 — обучение жестам при первом входе.
+T15 · Стартовое меню проверено в [Android CI №181](https://github.com/kotlyakov/collectioneer/actions/runs/49524566669). Настройки звука и вибрации прошли Android CI №182. Обучение жестам проверено в [Android CI №183](https://github.com/kotlyakov/collectioneer/actions/runs/49544217852). Следующая часть T15 — настройка чувствительности приближения.
 
 ## Контракт текущего пакета T15–T18
 
