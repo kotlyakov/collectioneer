@@ -467,9 +467,12 @@ for order in 1 100; do
   wait_for_screen menu "build/android-cutout-menu-$order.png"
   tap_frame "build/android-cutout-menu-$order.png" 270
   wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
-  wait_for_screen cutout_labels "build/android-cutout-order-$order.png"
   slot=0
-  if [[ "$order" == 100 ]]; then slot=2; fi
+  if [[ "$order" == 100 ]]; then
+    slot=2
+    wait_for_log "COLLECTIONEER_CAROUSEL_CHANGED $order"
+  fi
+  wait_for_screen cutout_labels "build/android-cutout-order-$order.png" 1 "$slot"
   verify_cutout_manifest_scroll "$order" "$slot" "build/android-cutout-order-$order.png" "build/android-cutout-order-$order-scrolled.png"
 done
 # Restore the compact fixture with one packed item and stable item positions.

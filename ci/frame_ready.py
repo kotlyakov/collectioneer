@@ -6,7 +6,12 @@ from PIL import Image
 
 def visible(image, screen, centers=()):
     if screen == "cutout_labels":
-        return three_cutout_labels(image)
+        if not three_cutout_labels(image):
+            return False
+        if not centers:
+            return True
+        left, right = cutout_label_spans(image)[centers[0]]
+        return abs((left + right) / 2 - image.width / 2) <= image.width * 0.075
     if screen == "cutout_tutorial":
         return visible(image, "tutorial") and three_cutout_labels(image)
 
