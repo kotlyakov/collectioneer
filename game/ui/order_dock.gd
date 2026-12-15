@@ -624,7 +624,7 @@ func _show_completion() -> void:
 	)
 	content.add_child(back)
 	_title = label
-	_status.text = ""
+	_status_panel.hide()
 	_manifest = null
 	_manifest_scroll = null
 	if OS.is_debug_build():
