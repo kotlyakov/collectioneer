@@ -723,3 +723,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `2f0e4c3`, локальный `packing_warehouse_test.gd` и полный [Android CI №174](https://github.com/kotlyakov/collectioneer/actions/runs/49450270399). Вручную сверены плитки №990–993 на [листе 42](https://github.com/kotlyakov/collectioneer/actions/runs/49450270399/artifacts/16837304838).
 
 - PASS — `97db17d`, локальный `packing_warehouse_test.gd` и полный [Android CI №175](https://github.com/kotlyakov/collectioneer/actions/runs/49458312647). Вручную сверены 19 моделей на [листе 42](https://github.com/kotlyakov/collectioneer/actions/runs/49458312647/artifacts/16842112602). SHA-256 APK совпал: `472a9d61909c9e3e31ceb0b267754fb3a5d0b28fa69c437054b9de6d1da7d1dd`.
+
+- PASS — `7e35201`, `python3 ci/check_catalog_index.py` принял реальный архив Preview 175 с 1000 уникальными плитками на 43 листах и отклонил копию индекса без последней строки. Полный [Android CI №176](https://github.com/kotlyakov/collectioneer/actions/runs/49466272469) прошёл и повторил проверку для нового архива.
