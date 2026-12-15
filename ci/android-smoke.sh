@@ -398,6 +398,44 @@ CHECK_CUTOUT
 wait_for_screen cutout_labels build/android-cutout-room.png
 visible=$(cutout_paper_ratio build/android-cutout-room.png)
 
+# Swipe inside the active paper label in native pixels with the cutout enabled.
+read -r label_x label_top label_bottom <<< "$(/usr/bin/python3 - build/android-cutout-room.png <<'PY'
+from PIL import Image
+import sys
+with Image.open(sys.argv[1]) as frame:
+    w, h = frame.size
+print(round(w * 0.52), round(h * 0.755), round(h * 0.88))
+PY
+)"
+adb shell input swipe "$label_x" "$label_bottom" "$label_x" "$label_top" 450
+wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED $((restored_order + 1))"
+for attempt in {1..10}; do
+  adb exec-out screencap -p > build/android-cutout-manifest-scroll.png
+  if /usr/bin/python3 - build/android-cutout-room.png build/android-cutout-manifest-scroll.png <<'PY'
+from PIL import Image, ImageChops
+import sys
+sys.path.insert(0, "ci")
+from frame_ready import three_cutout_labels
+
+with Image.open(sys.argv[1]) as before, Image.open(sys.argv[2]) as after:
+    if before.size != after.size or not three_cutout_labels(after.convert("RGB")):
+        sys.exit(1)
+    w, h = before.size
+    crop = (round(w * 0.43), round(h * 0.755), round(w * 0.61), round(h * 0.885))
+    delta = ImageChops.difference(before.convert("RGB").crop(crop), after.convert("RGB").crop(crop))
+    changed = sum(max(pixel) >= 30 for pixel in delta.getdata())
+    sys.exit(0 if changed >= delta.width * delta.height * 0.06 else 1)
+PY
+  then
+    manifest_scrolled=1
+    break
+  fi
+  sleep 1
+done
+[[ ${manifest_scrolled:-0} == 1 ]]
+last_order=$(awk '/COLLECTIONEER_CAROUSEL_CHANGED / { selected = $NF } END { print selected }' build/android-logcat.txt)
+[[ "$last_order" == "$((restored_order + 1))" ]]
+
 adb shell input tap "$inspect_x" "$inspect_y"
 sleep 2
 adb exec-out screencap -p > build/android-cutout-inspect.png
