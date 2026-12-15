@@ -530,6 +530,25 @@ func _exit_tree() -> void:
 		get_viewport().scaling_3d_scale = _previous_render_scale
 	save_checkpoint()
 
+func restart_completed_session() -> Error:
+	var tree := get_tree()
+	if tree.current_scene != self or not _fulfillment.is_complete():
+		return ERR_UNAVAILABLE
+	var scene := load(scene_file_path) as PackedScene
+	if scene == null:
+		return ERR_CANT_OPEN
+	var fresh := scene.instantiate()
+	fresh.save_path = save_path
+	if not save_path.is_empty() and FileAccess.file_exists(save_path):
+		var error := DirAccess.remove_absolute(save_path)
+		if error != OK:
+			fresh.free()
+			return error
+	_save_dirty = false
+	if OS.is_debug_build():
+		print("COLLECTIONEER_RESTART_CONFIRMED")
+	return tree.change_scene_to_node(fresh)
+
 func save_checkpoint() -> Error:
 	if not _save_dirty or save_path.is_empty() or not is_instance_valid(_dock) or has_meta("bake_heap"):
 		return OK
@@ -599,3 +618,4 @@ func _valid_pose(pose: Variant) -> bool:
 	var point: Vector3 = pose.origin
 	var determinant: float = pose.basis.determinant()
 	return absf(point.x) <= 6.1 and absf(point.z) <= 4.6 and point.y >= -0.10 and point.y <= 3.5 and absf(determinant - 1.0) < 0.05
+

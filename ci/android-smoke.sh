@@ -354,6 +354,44 @@ adb shell am start -W -n "$launcher"
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1000'
 wait_for_log 'COLLECTIONEER_VICTORY_READY'
 wait_for_screen victory build/android-victory.png
-adb shell input tap 480 360
+adb shell input tap 373 352
 wait_for_log 'COLLECTIONEER_VICTORY_DISMISSED'
 wait_for_screen victory_dismissed build/android-victory-dismissed.png
+
+# Reopen the completed session and exercise both confirmation choices.
+adb shell am force-stop "$package"
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1000'
+wait_for_log 'COLLECTIONEER_VICTORY_READY'
+wait_for_screen victory build/android-victory-reopened.png
+adb shell input tap 587 352
+wait_for_log 'COLLECTIONEER_RESTART_CONFIRMATION'
+adb shell input tap 373 352
+wait_for_log 'COLLECTIONEER_RESTART_CANCELLED'
+wait_for_screen victory build/android-victory-restart-cancelled.png
+adb shell input tap 587 352
+for ((attempt=0; attempt<30; attempt++)); do
+  adb logcat -d > build/android-logcat.txt
+  if [[ $(grep -Fc 'COLLECTIONEER_RESTART_CONFIRMATION' build/android-logcat.txt) -ge 2 ]]; then
+    break
+  fi
+  sleep 1
+done
+[[ $(grep -Fc 'COLLECTIONEER_RESTART_CONFIRMATION' build/android-logcat.txt) -ge 2 ]]
+adb shell input tap 587 352
+wait_for_log 'COLLECTIONEER_RESTART_CONFIRMED'
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+wait_for_screen room build/android-victory-restart-room.png
+
+# A process restart must still open order 1 with all items available.
+cp build/android-logcat.txt build/android-before-restart.log
+adb shell am force-stop "$package"
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+wait_for_screen room build/android-victory-restart-restored.png
+adb logcat -d > build/android-logcat.txt
+if grep -E 'COLLECTIONEER_VICTORY_READY|COLLECTIONEER_PROGRESS_RESTORED [1-9]|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
+  exit 1
+fi

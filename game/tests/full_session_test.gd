@@ -12,8 +12,9 @@ func require(condition: bool, message: String) -> bool:
 func _run() -> void:
 	root.size = Vector2i(960, 540)
 	var room := (load("res://scenes/packing_warehouse.tscn") as PackedScene).instantiate()
-	room.save_path = ""
+	room.save_path = "user://full-session-restart-%s.dat" % Crypto.new().generate_random_bytes(8).hex_encode()
 	root.add_child(room)
+	current_scene = room
 	await process_frame
 	await process_frame
 	var dock := room.get_node("OrderDock")
@@ -45,8 +46,32 @@ func _run() -> void:
 	if not require(victory != null and victory.visible, "The final delivery must display the victory panel"):
 		return
 	var back := victory.find_child("ReturnToRoom", true, false) as Button
+	var again := victory.find_child("PlayAgain", true, false) as Button
+	if not require(again != null, "Victory must offer Play Again"):
+		return
+	await process_frame
+	print("Restart buttons at ", back.get_global_rect().get_center(), " / ", again.get_global_rect().get_center())
+	var checkpoint_path: String = room.save_path
+	var completed := FileAccess.get_file_as_bytes(checkpoint_path)
+	if not require(not completed.is_empty(), "Completed session must be saved before restart"):
+		return
+	again.pressed.emit()
+	if not require(victory.visible and room._fulfillment.is_complete() and FileAccess.get_file_as_bytes(checkpoint_path) == completed, "Opening confirmation must preserve the saved session"):
+		return
+	back.pressed.emit()
+	if not require(victory.visible and room._fulfillment.is_complete() and FileAccess.get_file_as_bytes(checkpoint_path) == completed, "Cancelling must preserve the finished game"):
+		return
 	back.pressed.emit()
 	if not require(not victory.visible and room._fulfillment.is_complete(), "Returning to the room must preserve completion"):
 		return
-	print("PASS: all 100 orders and 1000 items complete through the real room and carousel")
+	victory.show()
+	again.pressed.emit()
+	again.pressed.emit()
+	await scene_changed
+	var fresh := current_scene
+	if not require(fresh._deliveries.is_empty() and fresh._heap_bodies.size() == 1000 and not fresh._fulfillment.is_complete() and fresh.get_node("OrderDock").selected_order == 1, "Confirming must restore the fresh playable room"):
+		return
+	if not require(not FileAccess.file_exists(checkpoint_path), "Confirming must clear the completed checkpoint"):
+		return
+	print("PASS: all 100 orders and 1000 items complete through the real room and carousel, and restart requires confirmation")
 	quit(0)

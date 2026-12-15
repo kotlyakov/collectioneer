@@ -742,3 +742,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 
 - PASS — `f5cc992`, локальный `full_session_test.gd` прошёл 100 заказов и 1000 предметов через игровой склад. Полный [Android CI №178](https://github.com/kotlyakov/collectioneer/actions/runs/49501595495) прошёл. Детектор принял реальный кадр `android-victory.png` и отклонил `android-victory-dismissed.png` после нажатия «В комнату». Оба кадра сохранены в [диагностике](https://github.com/kotlyakov/collectioneer/actions/runs/49501595495/artifacts/16859599948).
 - PASS — SHA-256 скачанного [APK](https://github.com/kotlyakov/collectioneer/actions/runs/49501595495/artifacts/16861415508) совпал с файлом контрольной суммы: `7c6fde2bd58379656869e6bac1bc9a8a4c6effbb1d0a407d9c66d80f7f78fc6d`.
+
+- PASS — T15, `godot --headless --path game --fixed-fps 60 --script res://tests/full_session_test.gd`. Тест завершил 100 заказов, проверил сохранение при отмене и возвращение к первому заказу с 1000 предметами после подтверждения. `bash -n ci/android-smoke.sh` прошёл. Проверка Android ожидается.

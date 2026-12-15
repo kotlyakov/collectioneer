@@ -613,16 +613,49 @@ func _show_completion() -> void:
 	summary.text = "Заказы выполнены: %d из %d" % [fulfillment.completed_orders, Session.BOX_COUNT]
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(summary)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	content.add_child(actions)
 	var back := Button.new()
 	back.name = "ReturnToRoom"
 	back.text = "В комнату"
 	back.custom_minimum_size.y = 46
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(back)
+	var again := Button.new()
+	again.name = "PlayAgain"
+	again.text = "Играть снова"
+	again.custom_minimum_size.y = 46
+	again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(again)
+	var victory_summary := summary.text
 	back.pressed.connect(func():
+		if back.text == "Отмена":
+			label.text = "Все ящики собраны"
+			summary.text = victory_summary
+			back.text = "В комнату"
+			again.text = "Играть снова"
+			if OS.is_debug_build():
+				print("COLLECTIONEER_RESTART_CANCELLED")
+			return
 		overlay.hide()
 		if OS.is_debug_build():
 			print("COLLECTIONEER_VICTORY_DISMISSED")
 	)
-	content.add_child(back)
+	again.pressed.connect(func():
+		if back.text != "Отмена":
+			label.text = "Начать заново?"
+			summary.text = "Результат текущей игры будет удалён."
+			back.text = "Отмена"
+			again.text = "Начать заново"
+			back.grab_focus()
+			if OS.is_debug_build():
+				print("COLLECTIONEER_RESTART_CONFIRMATION")
+			return
+		var error: Error = get_parent().restart_completed_session()
+		if error != OK:
+			summary.text = "Не удалось начать заново. Попробуй ещё раз."
+	)
 	_title = label
 	_status_panel.hide()
 	_manifest = null
@@ -806,3 +839,4 @@ static func _has_any(value: String, parts: Array[String]) -> bool:
 		if value.contains(part):
 			return true
 	return false
+
