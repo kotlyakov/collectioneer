@@ -737,3 +737,8 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `profile_drag.gd` и полный Android smoke в трёх прогонах. Счётчики панорамирования совпали при 100% и 75%. В разных прогонах эмулятора время кадра менялось. Приёмочный результат требует замера на устройстве по QA_RELEASE.md.
 
 - FAIL — [CI №177](https://github.com/kotlyakov/collectioneer/actions/runs/49482946736). Прогон дошёл до восстановления 1000 предметов и отрисовки победы. Две точки проверки фона попали на кнопку. Истёк пятиминутный лимит шага Android. Исправленный детектор принимает сохранённый реальный кадр; локальный тест полного сеанса прошёл.
+
+## T15 · завершение игры, Preview 178
+
+- PASS — `f5cc992`, локальный `full_session_test.gd` прошёл 100 заказов и 1000 предметов через игровой склад. Полный [Android CI №178](https://github.com/kotlyakov/collectioneer/actions/runs/49501595495) прошёл. Детектор принял реальный кадр `android-victory.png` и отклонил `android-victory-dismissed.png` после нажатия «В комнату». Оба кадра сохранены в [диагностике](https://github.com/kotlyakov/collectioneer/actions/runs/49501595495/artifacts/16859599948).
+- PASS — SHA-256 скачанного [APK](https://github.com/kotlyakov/collectioneer/actions/runs/49501595495/artifacts/16861415508) совпал с файлом контрольной суммы: `7c6fde2bd58379656869e6bac1bc9a8a4c6effbb1d0a407d9c66d80f7f78fc6d`.
