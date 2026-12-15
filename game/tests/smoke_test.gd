@@ -1,5 +1,8 @@
 extends SceneTree
 
+const Feedback = preload("res://session/game_feedback.gd")
+var _settings_path := "user://feedback-smoke-%d.cfg" % OS.get_process_id()
+
 var _path := "user://startup-smoke-%d.dat" % OS.get_process_id()
 
 func _initialize() -> void:
@@ -17,6 +20,7 @@ func _open_menu(scene: PackedScene) -> Node:
 	await process_frame
 	var menu := scene.instantiate()
 	menu.save_path = _path
+	menu.settings_path = _settings_path
 	change_scene_to_node(menu)
 	await scene_changed
 	return menu
@@ -37,6 +41,25 @@ func _run() -> void:
 		return
 	if not _require(resume.disabled, "Continue must be disabled before the first save"):
 		return
+	var settings := menu.find_child("Settings", true, false) as Button
+	if not _require(settings != null and settings.get_global_rect().get_center() == Vector2(480, 386), "Settings must stay within the startup panel"):
+		return
+	if FileAccess.file_exists(_settings_path):
+		DirAccess.remove_absolute(_settings_path)
+	settings.pressed.emit()
+	resume.pressed.emit()
+	if not _require(Feedback.read_settings(_settings_path) == Vector2i(0, 1), "Sound toggle must preserve vibration"):
+		return
+	new_game.pressed.emit()
+	settings.pressed.emit()
+	menu = await _open_menu(scene)
+	settings = menu.find_child("Settings", true, false) as Button
+	settings.pressed.emit()
+	if not _require(menu._settings == Vector2i.ZERO, "Settings must persist independently across menu instances"):
+		return
+	settings.pressed.emit()
+	DirAccess.remove_absolute(_settings_path)
+	new_game = menu.find_child("NewGame", true, false) as Button
 	new_game.pressed.emit()
 	await scene_changed
 	var room := current_scene

@@ -15,12 +15,13 @@ def visible(image, screen, centers=()):
             return not labels and image.crop((140, 180, 1030, 445)).getcolors(64) is None
         return labels
 
-    if screen == "menu":
+    if screen in ("menu", "settings"):
         width, height = image.size
         scale = min(width / 960, height / 540)
         probes = [(round(width / 2 + x * scale), round(height / 2 + y * scale))
                   for x in (-205, 205) for y in (-140, 140)]
-        return all(max(abs(a - b) for a, b in zip(image.getpixel(point), (38, 56, 60))) <= 4 for point in probes)
+        background = (38, 56, 60) if screen == "menu" else (48, 70, 73)
+        return all(max(abs(a - b) for a, b in zip(image.getpixel(point), background)) <= 4 for point in probes)
 
     if image.size != (960, 540):
         return False

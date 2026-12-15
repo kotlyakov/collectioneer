@@ -73,6 +73,26 @@ launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.acti
 adb shell am start -W -n "$launcher"
 wait_for_log 'COLLECTIONEER_START_MENU_READY 0'
 wait_for_screen menu build/android-start-menu.png
+adb shell input tap 480 386
+wait_for_log 'COLLECTIONEER_SETTINGS_READY sound=1 vibration=1'
+wait_for_screen settings build/android-start-settings.png
+adb shell input tap 480 270
+wait_for_log 'COLLECTIONEER_SETTINGS_SAVED sound=0 vibration=1'
+adb shell input tap 480 328
+wait_for_log 'COLLECTIONEER_SETTINGS_SAVED sound=0 vibration=0'
+
+# Restart the app before entering the room to prove the toggles persist.
+adb shell am force-stop "$package"
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 0'
+wait_for_screen menu build/android-start-menu-restored.png
+adb shell input tap 480 386
+wait_for_log 'COLLECTIONEER_SETTINGS_READY sound=0 vibration=0'
+wait_for_screen settings build/android-start-settings-muted.png
+adb shell input tap 480 386
+wait_for_log 'COLLECTIONEER_SETTINGS_CLOSED'
+wait_for_screen menu build/android-start-settings-closed.png
 adb shell input tap 480 328
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
@@ -84,6 +104,8 @@ adb exec-out screencap -p > build/android-gameplay-measure.png
 adb shell input swipe "$pick_x" "$pick_y" "$drop_x" "$drop_y" 1000
 wait_for_log "COLLECTIONEER_ITEM_GRABBED"
 wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"
+wait_for_log "COLLECTIONEER_FEEDBACK pickup sound=0 vibration=0"
+wait_for_log "COLLECTIONEER_FEEDBACK delivery sound=0 vibration=0"
 # Let the contact island awakened by the first delivery settle before the
 # second fixture swipe; the fixture simulates the same post-delivery state.
 sleep 4
@@ -105,6 +127,7 @@ for frame in build/rejection-frames/*.png; do
 done
 test -s build/android-rejection.png
 wait_for_log "COLLECTIONEER_ITEM_REJECTED 1 $wrong_type"
+wait_for_log "COLLECTIONEER_FEEDBACK rejection sound=0 vibration=0"
 # Check that the warning clears while the original room is still visible.
 wait_for_screen room build/android-rejection-cleared.png
 if /usr/bin/python3 ci/frame_ready.py rejection build/android-rejection-cleared.png; then

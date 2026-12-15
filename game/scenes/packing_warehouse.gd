@@ -34,6 +34,7 @@ var _measure_start := 0
 var _previous_frame := 0
 var _previous_render_scale := 1.0
 var _stats: Label
+var _feedback := preload("res://session/game_feedback.gd").new()
 var _dock: CanvasLayer
 var _item_render: Node3D
 var _rejection_random := RandomNumberGenerator.new()
@@ -50,6 +51,7 @@ func _enter_tree() -> void:
 	$OrderDock.fulfillment = _fulfillment
 
 func _ready() -> void:
+	add_child(_feedback)
 	field_bounds = Vector2(6, 4.5)
 	_distance = 8.0
 	grab_lift = 0.30
@@ -358,6 +360,7 @@ func _wake_item(body: RigidBody3D) -> void:
 	_wake_near(body)
 	_dock.show_status(_catalog[body.get_meta("item_type")].name)
 	_dock.mark_pickup(body, camera)
+	_feedback.play_cue("pickup")
 	_dock.begin_carry(_geometry[body.get_meta("item_type")][0])
 	if OS.is_debug_build():
 		print("COLLECTIONEER_ITEM_GRABBED")
@@ -450,6 +453,7 @@ func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 		return
 	if not _fulfillment.can_deliver(body.get_meta("item_id"), _dock.selected_order):
 		_dock.show_rejection("Эта вещь не нужна\nв ящике №%d" % _dock.selected_order)
+		_feedback.play_cue("rejection")
 		_bounce_rejected_item(body)
 		if OS.is_debug_build():
 			print("COLLECTIONEER_ITEM_REJECTED ", _dock.selected_order, " ", type)
@@ -515,6 +519,9 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 		_dock.show_status(message)
 		if _fulfillment.remaining(order_id) == 0:
 			_dock.close_order(order_id)
+			_feedback.play_cue("order_complete")
+		else:
+			_feedback.play_cue("delivery")
 		print("COLLECTIONEER_ITEM_PACKED ", order_id, " ", type)
 		return true
 	return false

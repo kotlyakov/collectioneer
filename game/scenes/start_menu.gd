@@ -5,6 +5,9 @@ const Session = preload("res://session/order_session.gd")
 const Dock = preload("res://ui/order_dock.gd")
 const Warehouse = preload("res://scenes/packing_warehouse.tscn")
 
+const Feedback = preload("res://session/game_feedback.gd")
+
+var settings_path := Feedback.SETTINGS_PATH
 var save_path := "user://room-checkpoint.dat"
 var _progress := -1
 var _confirming := false
@@ -12,6 +15,10 @@ var _title: Label
 var _summary: Label
 var _continue: Button
 var _new_game: Button
+var _settings_button: Button
+var _settings_open := false
+var _settings: Vector2i
+var _panel_style: StyleBoxFlat
 
 func _ready() -> void:
 	var checkpoint := Checkpoint.read_for_session(save_path, Session.generate(Dock.SESSION_SEED))
@@ -22,23 +29,25 @@ func _ready() -> void:
 	panel.offset_left = -230
 	panel.offset_right = 230
 	panel.offset_top = -160
-	panel.offset_bottom = 160
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#26383c")
-	style.border_color = Color("#efbd72")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(16)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.offset_bottom = 172
+	_panel_style = StyleBoxFlat.new()
+	_panel_style.bg_color = Color("#26383c")
+	_panel_style.border_color = Color("#efbd72")
+	_panel_style.set_border_width_all(2)
+	_panel_style.set_corner_radius_all(16)
+	panel.add_theme_stylebox_override("panel", _panel_style)
 	add_child(panel)
 
 	_title = _label(panel, 38, "Собери ящик", 34)
 	_summary = _label(panel, 99, "", 18)
 	_continue = _button(panel, 136, "ContinueGame")
 	_new_game = _button(panel, 194, "NewGame")
+	_settings_button = _button(panel, 252, "Settings")
+	_settings_button.pressed.connect(_settings_pressed)
 	_continue.pressed.connect(_continue_pressed)
 	_new_game.pressed.connect(_new_game_pressed)
 	var build := str(ProjectSettings.get_setting("application/config/version")).strip_edges()
-	_label(panel, 268, build if not build.is_empty() else "Разработка", 14)
+	_label(panel, 302, build if not build.is_empty() else "Разработка", 14)
 	_show_choices()
 	print("COLLECTIONEER_START_MENU_READY ", int(_progress >= 0))
 
@@ -64,6 +73,10 @@ func _button(panel: Control, y: float, node_name: String) -> Button:
 
 func _show_choices() -> void:
 	_confirming = false
+	_settings_open = false
+	_panel_style.bg_color = Color("#26383c")
+	_settings_button.text = "Настройки"
+	_settings_button.show()
 	_title.text = "Собери ящик"
 	_summary.text = "Собери 100 заказов"
 	if _progress >= 0:
@@ -73,6 +86,9 @@ func _show_choices() -> void:
 	_new_game.text = "Новая игра"
 
 func _continue_pressed() -> void:
+	if _settings_open:
+		_flip_setting(Vector2i(1, 0))
+		return
 	if _confirming:
 		_show_choices()
 		print("COLLECTIONEER_START_CANCELLED")
@@ -80,8 +96,12 @@ func _continue_pressed() -> void:
 		_open_warehouse(false)
 
 func _new_game_pressed() -> void:
+	if _settings_open:
+		_flip_setting(Vector2i(0, 1))
+		return
 	if _progress >= 0 and not _confirming:
 		_confirming = true
+		_settings_button.hide()
 		_title.text = "Начать заново?"
 		_summary.text = "Текущий результат будет удалён"
 		_continue.text = "Отмена"
@@ -90,6 +110,34 @@ func _new_game_pressed() -> void:
 		print("COLLECTIONEER_START_CONFIRMATION")
 		return
 	_open_warehouse(true)
+
+func _settings_pressed() -> void:
+	if _settings_open:
+		_show_choices()
+		print("COLLECTIONEER_SETTINGS_CLOSED")
+		return
+	_settings_open = true
+	_settings = Feedback.read_settings(settings_path)
+	_panel_style.bg_color = Color("#304649")
+	_settings_button.text = "Назад"
+	_continue.disabled = false
+	_title.text = "Настройки"
+	_show_settings()
+	print("COLLECTIONEER_SETTINGS_READY ", Feedback.describe(_settings))
+
+func _show_settings() -> void:
+	_summary.text = ""
+	_continue.text = "Звук · " + ("вкл" if _settings.x else "выкл")
+	_new_game.text = "Вибрация · " + ("вкл" if _settings.y else "выкл")
+
+func _flip_setting(axis: Vector2i) -> void:
+	var next := Vector2i(_settings.x ^ axis.x, _settings.y ^ axis.y)
+	if Feedback.save_settings(settings_path, next) != OK:
+		_summary.text = "Не удалось сохранить настройки"
+		return
+	_settings = next
+	_show_settings()
+	print("COLLECTIONEER_SETTINGS_SAVED ", Feedback.describe(_settings))
 
 func _open_warehouse(reset: bool) -> void:
 	var room := Warehouse.instantiate()
