@@ -172,6 +172,8 @@ jobs:
           if grep -Eq '^[[:space:]]*(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/closeup.log"; then exit 1; fi
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --audio-driver Dummy --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd -- --wide "$PWD/build/smallest-item-closeup-wide.png" 2>&1 | tee "$RUNNER_TEMP/closeup-wide.log"
           if grep -Eq '^[[:space:]]*(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/closeup-wide.log"; then exit 1; fi
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --audio-driver Dummy --path game --fixed-fps 60 --script res://tests/warehouse_controls_test.gd -- --compact "$PWD/build/smallest-item-closeup-compact.png" 2>&1 | tee "$RUNNER_TEMP/closeup-compact.log"
+          if grep -Eq '^[[:space:]]*(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/closeup-compact.log"; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: collectioneer-smallest-item-closeup

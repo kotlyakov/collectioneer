@@ -18,9 +18,14 @@ func _drag(index: int, point: Vector2) -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	root.size = Vector2i(1170 if "--wide" in args else 960, 540)
+	var width := 960
 	if "--wide" in args:
-		args.remove_at(args.find("--wide"))
+		width = 1170
+		args.erase("--wide")
+	if "--compact" in args:
+		width = 1080
+		args.erase("--compact")
+	root.size = Vector2i(width, 540)
 	var warehouse := (load("res://scenes/warehouse.tscn") as PackedScene).instantiate()
 	var capture_path := args
 	var order_dock := warehouse.get_node("OrderDock")
@@ -120,7 +125,7 @@ func _run() -> void:
 	var dock := preload("res://ui/order_dock.gd")
 	var base: Color = smallest.get("color", dock.realistic_item_color(smallest.type, session.CATALOG.find(smallest)))
 	var model := meshes.make(smallest.type, smallest.size_m, base)
-	var edge := Vector2(140, 230)
+	var edge := Vector2(root.get_visible_rect().size.x * 0.13, 230)
 	var edge_position: Vector3 = warehouse._project(edge, Plane(Vector3.UP, 1.2))
 	var edge_item := RigidBody3D.new()
 	edge_item.freeze = true
@@ -129,6 +134,9 @@ func _run() -> void:
 	shape.size = model.get_aabb().size
 	collision.shape = shape
 	edge_item.add_child(collision)
+	var edge_mesh := MeshInstance3D.new()
+	edge_mesh.mesh = model
+	edge_item.add_child(edge_mesh)
 	edge_item.position = edge_position
 	warehouse.add_child(edge_item)
 	await physics_frame
@@ -140,21 +148,27 @@ func _run() -> void:
 		return
 	var edge_anchor: Vector3 = edge_hit.position
 	var edge_distance: float = warehouse._distance
+	var model_top := Vector3(0, model.get_aabb().end.y, 0)
+	var model_bottom := Vector3(0, model.get_aabb().position.y, 0)
+	var edge_height_before := camera.unproject_position(edge_item.to_global(model_top)).distance_to(
+		camera.unproject_position(edge_item.to_global(model_bottom)))
 	warehouse.pinch_zoom_sensitivity = 1.25
 	_tap(0, edge - Vector2(40, 0), true)
 	_tap(1, edge + Vector2(40, 0), true)
 	_drag(1, edge + Vector2(100, 0))
 	var anchor_error := camera.unproject_position(edge_anchor).distance_to(edge + Vector2(30, 0))
+	var edge_height_after := camera.unproject_position(edge_item.to_global(model_top)).distance_to(
+		camera.unproject_position(edge_item.to_global(model_bottom)))
 	_tap(0, edge - Vector2(40, 0), false)
 	_tap(1, edge + Vector2(100, 0), false)
 	edge_item.free()
 	var expected_distance := edge_distance * pow(80.0 / 140.0, 1.25 * 0.5)
 	warehouse.pinch_zoom_sensitivity = 1.0
-	if not is_equal_approx(warehouse._distance, expected_distance) or anchor_error > 2.0 or warehouse._grabbed != null:
+	if not is_equal_approx(warehouse._distance, expected_distance) or anchor_error > 2.0 or edge_height_after <= edge_height_before or warehouse._grabbed != null:
 		push_error("An off-centre pinch must zoom around its actual hit without grabbing")
 		quit(1)
 		return
-	print("PASS: small item edge pinch anchor error: ", anchor_error, " px")
+	print("PASS: ", smallest.type, " edge pinch at ", root.size, " anchor error ", anchor_error, " px, projected height ", edge_height_before, " → ", edge_height_after)
 	var vertices := PackedVector3Array()
 	for surface in range(model.get_surface_count()):
 		vertices.append_array(model.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
