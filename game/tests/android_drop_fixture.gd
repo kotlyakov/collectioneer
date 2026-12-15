@@ -51,6 +51,14 @@ func _run() -> void:
 				var panel: Control = dock._manifest_panels[label_id]
 				centers.append(str(roundi(panel.get_global_rect().get_center().x)))
 			print("ANDROID_ORDER_LABELS ", order_id, " ", " ".join(centers))
+		var deliveries: Array[Vector2i] = []
+		for item in room._session.items:
+			deliveries.append(Vector2i(item.id, item.order_id))
+		var file := args[0].path_join("android-completed.dat")
+		if room.Checkpoint.write(file, {"version": room.Checkpoint.VERSION, "seed": room._session.seed, "deliveries": deliveries, "poses": {}, "selected": 100}) != OK:
+			push_error("Could not save completed checkpoint")
+			quit(1)
+			return
 	quit(0)
 
 func _find_pick(room: Node, matching: bool, accepted_point := Vector2.ZERO) -> Dictionary:

@@ -141,6 +141,7 @@ jobs:
             build/android-rejection.mp4
             build/android-manifest-scroll.png
             build/android-order-*.png
+            build/android-victory*.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

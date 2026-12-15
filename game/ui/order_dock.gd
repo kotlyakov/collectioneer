@@ -575,25 +575,60 @@ func show_status(message: String) -> void:
 func _show_completion() -> void:
 	if _title != null and is_instance_valid(_title) and _title.name == "Completion":
 		return
+	var overlay := CenterContainer.new()
+	overlay.name = "Victory"
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(460, 254)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#26383c")
+	style.border_color = Color("#efbd72")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(16)
+	style.content_margin_top = 18
+	style.content_margin_bottom = 18
+	style.content_margin_left = 22
+	style.content_margin_right = 22
+	panel.add_theme_stylebox_override("panel", style)
+	overlay.add_child(panel)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 10)
+	panel.add_child(content)
+	var icon := TextureRect.new()
+	icon.texture = _closed_box
+	icon.custom_minimum_size = Vector2(96, 72)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	content.add_child(icon)
 	var label := Label.new()
 	label.name = "Completion"
 	label.text = "Все ящики собраны"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 28)
 	label.add_theme_color_override("font_color", Color("#fff1cf"))
-	label.add_theme_color_override("font_outline_color", Color("#3d2c20"))
-	label.add_theme_constant_override("outline_size", 6)
-	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	label.offset_left = -270
-	label.offset_top = -32
-	label.offset_right = 270
-	label.offset_bottom = 32
-	add_child(label)
+	content.add_child(label)
+	var summary := Label.new()
+	summary.text = "Заказы выполнены: %d из %d" % [fulfillment.completed_orders, Session.BOX_COUNT]
+	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(summary)
+	var back := Button.new()
+	back.name = "ReturnToRoom"
+	back.text = "В комнату"
+	back.custom_minimum_size.y = 46
+	back.pressed.connect(func():
+		overlay.hide()
+		if OS.is_debug_build():
+			print("COLLECTIONEER_VICTORY_DISMISSED")
+	)
+	content.add_child(back)
 	_title = label
-	_status.text = "Поздравляем!"
+	_status.text = ""
 	_manifest = null
 	_manifest_scroll = null
+	if OS.is_debug_build():
+		print("COLLECTIONEER_VICTORY_READY")
 
 func show_rejection(message: String) -> void:
 	if _rejection_tween != null and _rejection_tween.is_running():

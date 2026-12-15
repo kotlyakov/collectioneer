@@ -345,3 +345,15 @@ for order in 50 100; do
   adb shell input swipe "$label_x" 465 "$label_x" 418 400
   wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED $order"
 done
+
+# Restore a completed session, verify the victory screen, then return to the room.
+adb shell am force-stop "$package"
+adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/android-completed.dat
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1000'
+wait_for_log 'COLLECTIONEER_VICTORY_READY'
+wait_for_screen victory build/android-victory.png
+adb shell input tap 480 360
+wait_for_log 'COLLECTIONEER_VICTORY_DISMISSED'
+wait_for_screen victory_dismissed build/android-victory-dismissed.png

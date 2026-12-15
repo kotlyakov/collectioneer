@@ -41,5 +41,12 @@ func _run() -> void:
 			return
 	if not require(room._fulfillment.is_complete() and room._deliveries.size() == 1000 and room._heap_bodies.is_empty() and dock._buttons.is_empty() and dock._title.text == "Все ящики собраны", "Full session must finish with all items packed and a final message"):
 		return
+	var victory := dock.get_node_or_null("Victory") as Control
+	if not require(victory != null and victory.visible, "The final delivery must display the victory panel"):
+		return
+	var back := victory.find_child("ReturnToRoom", true, false) as Button
+	back.pressed.emit()
+	if not require(not victory.visible and room._fulfillment.is_complete(), "Returning to the room must preserve completion"):
+		return
 	print("PASS: all 100 orders and 1000 items complete through the real room and carousel")
 	quit(0)

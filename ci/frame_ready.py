@@ -20,6 +20,10 @@ def visible(image, screen, centers=()):
     if screen == "order_labels":
         return len(centers) == 3 and labels_visible(image, centers)
 
+    if screen in ("victory", "victory_dismissed"):
+        probes = [(275, 175), (685, 175), (275, 335), (685, 335)]
+        panel = all(max(abs(a - b) for a, b in zip(image.getpixel(point), (38, 56, 60))) <= 4 for point in probes)
+        return panel if screen == "victory" else not panel
     if screen == "menu":
         r, g, b = image.getpixel((350, 270))
         return max(abs(r - 241), abs(g - 189), abs(b - 114)) < 18
