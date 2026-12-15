@@ -476,10 +476,29 @@ func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 		_feedback.play_cue("rejection")
 		_bounce_rejected_item(body)
 		if OS.is_debug_build():
+			_trace_rebound_contact(body, _dock.selected_order, type)
 			print("COLLECTIONEER_ITEM_REJECTED ", _dock.selected_order, " ", type)
 		return
 	if _pack(body, _dock.selected_order):
 		_dock.finish_carry(point)
+
+func _trace_rebound_contact(body: RigidBody3D, order: int, type: String) -> void:
+	if body.contact_monitor:
+		return
+	body.max_contacts_reported = 8
+	body.contact_monitor = true
+	var on_contact := func(other: Node) -> void:
+		if other is RigidBody3D and other.has_meta("item_id") and not body.has_meta("rebound_contact_reported"):
+			body.set_meta("rebound_contact_reported", true)
+			print("COLLECTIONEER_REBOUND_HEAP_CONTACT ", order, " ", type)
+	body.body_entered.connect(on_contact)
+	get_tree().create_timer(2.5).timeout.connect(func():
+		if is_instance_valid(body):
+			body.body_entered.disconnect(on_contact)
+			body.contact_monitor = false
+			body.max_contacts_reported = 0
+			body.remove_meta("rebound_contact_reported")
+	)
 
 func _bounce_rejected_item(body: RigidBody3D) -> void:
 	if not is_instance_valid(body) or body.is_queued_for_deletion():

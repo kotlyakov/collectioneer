@@ -4,7 +4,9 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	root.size = Vector2i(960, 540)
+	var args := OS.get_cmdline_user_args()
+	var cutout := args.has("--cutout")
+	root.size = Vector2i(1080, 540) if cutout else Vector2i(960, 540)
 	var room := preload("res://scenes/packing_warehouse.tscn").instantiate()
 	room.save_path = ""
 	root.add_child(room)
@@ -33,9 +35,9 @@ func _run() -> void:
 		return
 	print("ANDROID_DROP %d %d %d %d %s" % [int(accepted.point.x), int(accepted.point.y), drop.x, drop.y, accepted.type])
 	print("ANDROID_REJECT %d %d %s" % [int(rejected.point.x), int(rejected.point.y), rejected.type])
-	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
-		for order_id in [1, 50, 100]:
+		var orders := [1] if cutout else [1, 50, 100]
+		for order_id in orders:
 			dock.restore_selection(order_id)
 			await process_frame
 			await process_frame
@@ -51,6 +53,9 @@ func _run() -> void:
 				var panel: Control = dock._manifest_panels[label_id]
 				centers.append(str(roundi(panel.get_global_rect().get_center().x)))
 			print("ANDROID_ORDER_LABELS ", order_id, " ", " ".join(centers))
+		if cutout:
+			quit(0)
+			return
 		var deliveries: Array[Vector2i] = []
 		for item in room._session.items:
 			deliveries.append(Vector2i(item.id, item.order_id))

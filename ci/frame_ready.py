@@ -36,6 +36,23 @@ def visible(image, screen, centers=()):
                   for x in (-220, 220) for y in (94, 160)]
         panel = all(max(abs(a - b) for a, b in zip(image.getpixel(point), (48, 70, 73))) <= 4 for point in probes)
         return panel if screen == "tutorial" else not panel
+    if screen == "rejection":
+        width, height = image.size
+        scaled_width = round(width * 540 / height)
+        if scaled_width < 960:
+            return False
+        if image.size != (960, 540):
+            left = (scaled_width - 960) // 2
+            image = image.resize((scaled_width, 540)).crop((left, 0, left + 960, 540))
+        # The toast at the top is outside this band. Allow for the rejection
+        # panel's scale and alpha animation while requiring its long outline.
+        for y in range(199, 240):
+            outline = [image.getpixel((x, y)) for x in range(300, 660, 3)]
+            gold = sum(r > 135 and 18 < r - g < 80 and 28 < g - b < 100 for r, g, b in outline)
+            if gold >= len(outline) * 0.65:
+                return True
+        return False
+
     if image.size != (960, 540):
         return False
     if screen == "order_labels":
@@ -52,16 +69,6 @@ def visible(image, screen, centers=()):
         # Sample the opaque dialog background across both report sections.
         probes = [(130, 100), (145, 390), (825, 130), (810, 450), (480, 50)]
         return all(max(abs(channel - 64) for channel in image.getpixel(point)) <= 3 for point in probes)
-
-    if screen == "rejection":
-        # The toast at the top is outside this band. Allow for the rejection
-        # panel's scale and alpha animation while requiring its long outline.
-        for y in range(199, 240):
-            outline = [image.getpixel((x, y)) for x in range(300, 660, 3)]
-            gold = sum(r > 135 and 18 < r - g < 80 and 28 < g - b < 100 for r, g, b in outline)
-            if gold >= len(outline) * 0.65:
-                return True
-        return False
 
     # On a fresh session the first order is centered in the carousel region.
     # Its paper manifest and the next two are visible to the right.

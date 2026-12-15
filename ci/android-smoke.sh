@@ -472,6 +472,54 @@ for order in 1 100; do
   if [[ "$order" == 100 ]]; then slot=2; fi
   verify_cutout_manifest_scroll "$order" "$slot" "build/android-cutout-order-$order.png" "build/android-cutout-order-$order-scrolled.png"
 done
+# Restore the compact fixture with one packed item and stable item positions.
+mkdir -p build/cutout
+cutout_fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd -- "$PWD/build/cutout" --cutout)
+read -r _ _ _ cutout_drop_x cutout_drop_y _ <<< "$(grep '^ANDROID_DROP ' <<< "$cutout_fixture")"
+read -r _ cutout_pick_x cutout_pick_y cutout_type <<< "$(grep '^ANDROID_REJECT ' <<< "$cutout_fixture")"
+adb shell am force-stop "$package"
+adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/cutout/android-order-1.dat
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+wait_for_screen menu build/android-cutout-rejection-menu.png
+tap_frame build/android-cutout-rejection-menu.png 270
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_screen cutout_labels build/android-cutout-rejection-before.png
+read -r pick_px pick_py drop_px drop_py <<< "$(/usr/bin/python3 - build/android-cutout-rejection-before.png "$cutout_pick_x" "$cutout_pick_y" "$cutout_drop_x" "$cutout_drop_y" <<'PY'
+from PIL import Image
+import sys
+with Image.open(sys.argv[1]) as frame:
+    scale = frame.width / 1080
+print(*(round(int(value) * scale) for value in sys.argv[2:]))
+PY
+)"
+adb shell screenrecord --time-limit 5 /sdcard/collectioneer-cutout-rejection.mp4 &
+cutout_recording=$!
+sleep 1
+adb shell input swipe "$pick_px" "$pick_py" "$drop_px" "$drop_py" 1000
+wait "$cutout_recording"
+adb pull /sdcard/collectioneer-cutout-rejection.mp4 build/android-cutout-rejection.mp4
+mkdir -p build/cutout-rejection-frames
+ffmpeg -v error -i build/android-cutout-rejection.mp4 -vf fps=10 build/cutout-rejection-frames/%03d.png
+for frame in build/cutout-rejection-frames/*.png; do
+  if /usr/bin/python3 ci/frame_ready.py rejection "$frame"; then
+    cp "$frame" build/android-cutout-rejection.png
+    break
+  fi
+done
+test -s build/android-cutout-rejection.png
+wait_for_log "COLLECTIONEER_ITEM_REJECTED 1 $cutout_type"
+wait_for_log "COLLECTIONEER_REBOUND_HEAP_CONTACT 1 $cutout_type"
+if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
+  exit 1
+fi
+cp build/android-logcat.txt build/android-cutout-rejection.log
+wait_for_screen cutout_labels build/android-cutout-rejection-cleared.png
+if /usr/bin/python3 ci/frame_ready.py rejection build/android-cutout-rejection-cleared.png; then
+  echo 'Rejection warning remained visible on the cutout display' >&2
+  exit 1
+fi
 adb shell cmd overlay disable "$cutout_overlay"
 
 # Validate both a middle order and the far end of the carousel.
