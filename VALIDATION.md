@@ -773,3 +773,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - FAIL — T17, стартовый кадр `android-tutorial-drag-cutout.png` в той же диагностике. Третья этикетка выходит за правый край. Существующий порог площади бумаги это не обнаруживал.
 
 - PASS — T17, Godot `order_dock_test.gd` и `smoke_test.gd`. На реальных кадрах Android №186 новый детектор принял ленту из трёх этикеток и отклонил промежуточный кадр с двумя этикетками, меню и осмотр. Android CI ожидается.
+
+- PASS — [Android CI №187](https://github.com/kotlyakov/collectioneer/actions/runs/49594993862), `85de4c8`. Godot подтвердил три этикетки в крайних и среднем положении. На Android вручную сверены три целые этикетки рядом с первой подсказкой в кадре 640×320. Покадровый детектор требует три отдельные области бумаги и отклоняет кадр осмотра. [Кадры](https://github.com/kotlyakov/collectioneer/actions/runs/49594993862/artifacts/16906677585). SHA-256 APK: `cf819e67ac265076f494edacd1e6eae892cca3fbfebd447845bf1bc889b8c780`.
