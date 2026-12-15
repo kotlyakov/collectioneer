@@ -717,3 +717,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `ffdc0c0`, пять прогонов `packing_warehouse_test.gd` подтвердили контакт с кучей и пик 4 активных тел. Полный [Android CI №171](https://github.com/kotlyakov/collectioneer/actions/runs/49423523786) прошёл. Тест использует фиксированные начальные значения генератора. Обычная игра сохраняет случайный отскок. Контакт в произвольной расстановке на телефоне остаётся частью ручной проверки.
 
 - PASS — `bd0a9fc`, локальный `packing_warehouse_test.gd` и полный [Android CI №172](https://github.com/kotlyakov/collectioneer/actions/runs/49435381713). Вручную сверены плитки №982–985 на [листе 42](https://github.com/kotlyakov/collectioneer/actions/runs/49435381713/artifacts/16832115356).
+
+- PASS — `649c43d`, локальный `packing_warehouse_test.gd` и полный [Android CI №173](https://github.com/kotlyakov/collectioneer/actions/runs/49441751032). Вручную сверены плитки №986–988 на [листе 42](https://github.com/kotlyakov/collectioneer/actions/runs/49441751032/artifacts/16833752022).
