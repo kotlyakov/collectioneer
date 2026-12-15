@@ -152,6 +152,7 @@ jobs:
           set -euo pipefail
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --audio-driver Dummy --path game --script res://tests/render_catalog.gd -- "$PWD/build/catalog-sheets" 2>&1 | tee "$RUNNER_TEMP/catalog-render.log"
           if grep -Eq '^[[:space:]]*(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/catalog-render.log"; then exit 1; fi
+          /usr/bin/python3 ci/check_catalog_index.py build/catalog-sheets
       - uses: actions/upload-artifact@v4
         with:
           name: collectioneer-catalog-sheets
