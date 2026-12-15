@@ -3,6 +3,7 @@ extends SceneTree
 const Feedback = preload("res://session/game_feedback.gd")
 var _settings_path := "user://feedback-smoke-%d.cfg" % OS.get_process_id()
 
+var _tutorial_path := "user://tutorial-smoke-%d.cfg" % OS.get_process_id()
 var _path := "user://startup-smoke-%d.dat" % OS.get_process_id()
 
 func _initialize() -> void:
@@ -20,6 +21,7 @@ func _open_menu(scene: PackedScene) -> Node:
 	await process_frame
 	var menu := scene.instantiate()
 	menu.save_path = _path
+	menu.tutorial_path = _tutorial_path
 	menu.settings_path = _settings_path
 	change_scene_to_node(menu)
 	await scene_changed
@@ -63,6 +65,19 @@ func _run() -> void:
 	new_game.pressed.emit()
 	await scene_changed
 	var room := current_scene
+	await process_frame
+	var tutorial = room._tutorial
+	var dismiss := tutorial.find_child("DismissGestureHint", true, false) as Button
+	if not _require(tutorial._active == "drag" and dismiss.get_global_rect().get_center() == Vector2(480, 156), "Fresh launch must show an accessible drag tutorial"):
+		return
+	dismiss.pressed.emit()
+	tutorial.offer("pile")
+	tutorial.offer("zoom")
+	dismiss.pressed.emit()
+	if not _require(tutorial._active == "zoom", "Dismissing the pile hint must reveal the queued zoom hint"):
+		return
+	dismiss.pressed.emit()
+
 	var camera := room.get_node_or_null("Camera3D") as Camera3D
 	if not _require(camera != null and camera.current and room._session.items.size() == 1000 and room._session.orders.size() == 100 and not room.has_node("SampleBox"), "New Game must open the real, playable warehouse"):
 		return
@@ -70,6 +85,8 @@ func _run() -> void:
 		if room._fulfillment.can_deliver(body.get_meta("item_id"), 1):
 			room._pack(body, 1)
 			break
+	if not _require(tutorial._active.is_empty(), "Dismissing the final tutorial must hide it"):
+		return
 	menu = await _open_menu(scene)
 	var before := FileAccess.get_file_as_bytes(_path)
 	new_game = menu.find_child("NewGame", true, false) as Button
@@ -84,6 +101,8 @@ func _run() -> void:
 		return
 	resume.pressed.emit()
 	await scene_changed
+	if not _require(current_scene._tutorial._active.is_empty(), "Completed hints must stay hidden after Continue"):
+		return
 	if not _require(current_scene._deliveries.size() == 1, "Continue must restore the actual accepted item"):
 		return
 	menu = await _open_menu(scene)
@@ -100,5 +119,9 @@ func _run() -> void:
 	if not _require(menu.find_child("ContinueGame", true, false).disabled, "An invalid checkpoint must disable Continue"):
 		return
 	DirAccess.remove_absolute(_path)
+	menu.find_child("Settings", true, false).pressed.emit()
+	menu.find_child("ResetTutorial", true, false).pressed.emit()
+	if not _require(not FileAccess.file_exists(_tutorial_path), "Settings must reset tutorial progress"):
+		return
 	print("PASS: default project opens the start menu, restores a valid session, and safely starts a new one")
 	quit(0)

@@ -756,3 +756,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — T15, `godot --headless --path game --fixed-fps 60 --script res://tests/smoke_test.gd`. Подтверждены отдельные переключатели, сохранение выбора, переход из настроек в меню и старт игры. `bash -n ci/android-smoke.sh` прошёл, проверка Android ожидается.
 
 - PASS — [Android CI №182](https://github.com/kotlyakov/collectioneer/actions/runs/49533580632), `8f21e24`. Переключатели проверены раздельно, затем сохранён режим без звука и вибрации. Реальные кадры открытых настроек распознаны, кадры после закрытия и со складом отклонены. [Кадры](https://github.com/kotlyakov/collectioneer/actions/runs/49533580632/artifacts/16877232021). SHA-256 скачанного APK совпал: `80921a268de0b1f567405cde9e56fa6e4622a4fcbba68fcc132bdd531faa52ea`. Ощущение вибрации и громкость проверяются на телефоне.
+
+- PASS — T15, `godot --headless --path game --fixed-fps 60 --script res://tests/smoke_test.gd`. Подтверждены показ и закрытие трёх подсказок, сохранение выбора, отсутствие повторов и сброс из настроек. `bash -n ci/android-smoke.sh` прошёл, проверка Android ожидается.

@@ -25,6 +25,10 @@ def visible(image, screen, centers=()):
 
     if image.size != (960, 540):
         return False
+    if screen in ("tutorial", "tutorial_dismissed"):
+        probes = [(260, 94), (700, 94), (260, 160), (700, 160)]
+        panel = all(max(abs(a - b) for a, b in zip(image.getpixel(point), (48, 70, 73))) <= 4 for point in probes)
+        return panel if screen == "tutorial" else not panel
     if screen == "order_labels":
         return len(centers) == 3 and labels_visible(image, centers)
 

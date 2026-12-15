@@ -8,6 +8,9 @@ const Warehouse = preload("res://scenes/packing_warehouse.tscn")
 const Feedback = preload("res://session/game_feedback.gd")
 
 var settings_path := Feedback.SETTINGS_PATH
+const GestureTutorial = preload("res://ui/gesture_tutorial.gd")
+
+var tutorial_path := GestureTutorial.SAVE_PATH
 var save_path := "user://room-checkpoint.dat"
 var _progress := -1
 var _confirming := false
@@ -16,6 +19,7 @@ var _summary: Label
 var _continue: Button
 var _new_game: Button
 var _settings_button: Button
+var _tutorial_reset: Button
 var _settings_open := false
 var _settings: Vector2i
 var _panel_style: StyleBoxFlat
@@ -42,6 +46,9 @@ func _ready() -> void:
 	_summary = _label(panel, 99, "", 18)
 	_continue = _button(panel, 136, "ContinueGame")
 	_new_game = _button(panel, 194, "NewGame")
+	_tutorial_reset = _button(panel, 81, "ResetTutorial")
+	_tutorial_reset.text = "Повторить обучение"
+	_tutorial_reset.pressed.connect(_reset_tutorial)
 	_settings_button = _button(panel, 252, "Settings")
 	_settings_button.pressed.connect(_settings_pressed)
 	_continue.pressed.connect(_continue_pressed)
@@ -77,6 +84,8 @@ func _show_choices() -> void:
 	_panel_style.bg_color = Color("#26383c")
 	_settings_button.text = "Настройки"
 	_settings_button.show()
+	_tutorial_reset.hide()
+	_tutorial_reset.disabled = false
 	_title.text = "Собери ящик"
 	_summary.text = "Собери 100 заказов"
 	if _progress >= 0:
@@ -122,8 +131,17 @@ func _settings_pressed() -> void:
 	_settings_button.text = "Назад"
 	_continue.disabled = false
 	_title.text = "Настройки"
+	_tutorial_reset.text = "Повторить обучение"
+	_tutorial_reset.show()
 	_show_settings()
 	print("COLLECTIONEER_SETTINGS_READY ", Feedback.describe(_settings))
+
+func _reset_tutorial() -> void:
+	if FileAccess.file_exists(tutorial_path) and DirAccess.remove_absolute(tutorial_path) != OK:
+		_tutorial_reset.text = "Не удалось сбросить обучение"
+		return
+	_tutorial_reset.text = "Обучение будет показано снова"
+	_tutorial_reset.disabled = true
 
 func _show_settings() -> void:
 	_summary.text = ""
@@ -142,6 +160,7 @@ func _flip_setting(axis: Vector2i) -> void:
 func _open_warehouse(reset: bool) -> void:
 	var room := Warehouse.instantiate()
 	room.save_path = save_path
+	room.tutorial_path = tutorial_path
 	if reset and FileAccess.file_exists(save_path):
 		var error := DirAccess.remove_absolute(save_path)
 		if error != OK:

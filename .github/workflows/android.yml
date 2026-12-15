@@ -143,6 +143,7 @@ jobs:
             build/android-order-*.png
             build/android-victory*.png
             build/android-start-*.png
+            build/android-tutorial-*.png
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

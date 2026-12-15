@@ -35,6 +35,10 @@ var _previous_frame := 0
 var _previous_render_scale := 1.0
 var _stats: Label
 var _feedback := preload("res://session/game_feedback.gd").new()
+const GestureTutorial = preload("res://ui/gesture_tutorial.gd")
+
+var tutorial_path := ""
+var _tutorial: CanvasLayer
 var _dock: CanvasLayer
 var _item_render: Node3D
 var _rejection_random := RandomNumberGenerator.new()
@@ -97,6 +101,10 @@ func _ready() -> void:
 	set_process(false)
 	if not _fulfillment.is_complete():
 		_dock.show_status("Перетащи вещь в открытый ящик посередине")
+	if not tutorial_path.is_empty() and not _fulfillment.is_complete():
+		_tutorial = GestureTutorial.new(tutorial_path)
+		add_child(_tutorial)
+		_tutorial.offer("drag")
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
 
 func _add_boundary(point: Vector3, size: Vector3) -> void:
@@ -361,6 +369,8 @@ func _wake_item(body: RigidBody3D) -> void:
 	_dock.show_status(_catalog[body.get_meta("item_type")].name)
 	_dock.mark_pickup(body, camera)
 	_feedback.play_cue("pickup")
+	if _tutorial != null:
+		_tutorial.offer("pile")
 	_dock.begin_carry(_geometry[body.get_meta("item_type")][0])
 	if OS.is_debug_build():
 		print("COLLECTIONEER_ITEM_GRABBED")
@@ -447,6 +457,8 @@ func _release() -> void:
 func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 	if not body.has_meta("item_id"):
 		return
+	if _tutorial != null:
+		_tutorial.offer("zoom")
 	var type: String = body.get_meta("item_type")
 	if not _dock.accepts_drop(point):
 		_dock.show_status(_catalog[type].name)
@@ -546,6 +558,7 @@ func restart_completed_session() -> Error:
 		return ERR_CANT_OPEN
 	var fresh := scene.instantiate()
 	fresh.save_path = save_path
+	fresh.tutorial_path = tutorial_path
 	if not save_path.is_empty() and FileAccess.file_exists(save_path):
 		var error := DirAccess.remove_absolute(save_path)
 		if error != OK:

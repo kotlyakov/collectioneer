@@ -97,6 +97,11 @@ adb shell input tap 480 328
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 wait_for_screen room build/android-packing.png
+wait_for_log 'COLLECTIONEER_TUTORIAL_SHOWN drag'
+wait_for_screen tutorial build/android-tutorial-drag.png
+adb shell input tap 480 156
+wait_for_log 'COLLECTIONEER_TUTORIAL_DISMISSED drag'
+wait_for_screen tutorial_dismissed build/android-tutorial-drag-dismissed.png
 adb shell input tap 60 40
 wait_for_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=100'
 sleep 2
@@ -106,6 +111,13 @@ wait_for_log "COLLECTIONEER_ITEM_GRABBED"
 wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"
 wait_for_log "COLLECTIONEER_FEEDBACK pickup sound=0 vibration=0"
 wait_for_log "COLLECTIONEER_FEEDBACK delivery sound=0 vibration=0"
+for cue in pile zoom; do
+  wait_for_log "COLLECTIONEER_TUTORIAL_SHOWN $cue"
+  wait_for_screen tutorial "build/android-tutorial-$cue.png"
+  adb shell input tap 480 156
+  wait_for_log "COLLECTIONEER_TUTORIAL_DISMISSED $cue"
+done
+wait_for_screen tutorial_dismissed build/android-tutorial-complete.png
 # Let the contact island awakened by the first delivery settle before the
 # second fixture swipe; the fixture simulates the same post-delivery state.
 sleep 4
@@ -214,6 +226,12 @@ adb shell am start -W -n "$launcher"
 wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
 adb shell input tap 480 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+wait_for_screen tutorial_dismissed build/android-tutorial-restored.png
+if grep -F 'COLLECTIONEER_TUTORIAL_SHOWN ' build/android-logcat.txt; then
+  echo 'Dismissed tutorial was shown again after restart' >&2
+  exit 1
+fi
 restored_order=$(awk '/COLLECTIONEER_CAROUSEL_CHANGED / { selected = $NF } END { print selected }' build/android-logcat.txt)
 if [[ "$restored_order" != "$selected_order" ]]; then
   printf 'Expected active order %s after restart, got %s\n' "$selected_order" "${restored_order:-missing}" >&2
