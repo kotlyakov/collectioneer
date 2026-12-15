@@ -76,6 +76,9 @@ func _run() -> void:
 	DirAccess.remove_absolute(_settings_path)
 	await process_frame
 	var tutorial = room._tutorial
+	if not _require(tutorial._active.is_empty(), "Do not draw the tutorial over the unsnapped carousel"):
+		return
+	await room._dock.carousel_positioned
 	var dismiss := tutorial.find_child("DismissGestureHint", true, false) as Button
 	if not _require(tutorial._active == "drag" and dismiss.get_global_rect().get_center() == Vector2(480, 156), "Fresh launch must show an accessible drag tutorial"):
 		return

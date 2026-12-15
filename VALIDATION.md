@@ -771,3 +771,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 
 - PASS — [Android CI №186](https://github.com/kotlyakov/collectioneer/actions/runs/49581309071), `32e8d72`, полный набор Godot и Android smoke. Вручную сверены четыре реальных кадра настроек и подсказок в 1170×540 и 640×320 с вырезом. [Кадры](https://github.com/kotlyakov/collectioneer/actions/runs/49581309071/artifacts/16902370365).
 - FAIL — T17, стартовый кадр `android-tutorial-drag-cutout.png` в той же диагностике. Третья этикетка выходит за правый край. Существующий порог площади бумаги это не обнаруживал.
+
+- PASS — T17, Godot `order_dock_test.gd` и `smoke_test.gd`. На реальных кадрах Android №186 новый детектор принял ленту из трёх этикеток и отклонил промежуточный кадр с двумя этикетками, меню и осмотр. Android CI ожидается.

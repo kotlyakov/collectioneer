@@ -112,7 +112,7 @@ func _ready() -> void:
 		_tutorial = GestureTutorial.new(tutorial_path)
 		add_child(_tutorial)
 		_tutorial.hint_visibility_changed.connect(_dock.set_tutorial_visible)
-		_tutorial.offer("drag")
+		_dock.carousel_positioned.connect(_tutorial.offer.bind("drag"), CONNECT_ONE_SHOT)
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
 
 func _add_boundary(point: Vector3, size: Vector3) -> void:

@@ -1,9 +1,15 @@
 """Recognize the expected screen at the smoke test's fixed 960 x 540 resolution."""
 import sys
+from itertools import groupby
 from PIL import Image
 
 
 def visible(image, screen, centers=()):
+    if screen == "cutout_labels":
+        return three_cutout_labels(image)
+    if screen == "cutout_tutorial":
+        return visible(image, "tutorial") and three_cutout_labels(image)
+
     if screen in ("wide_room", "wide_inspect"):
         if image.size != (1170, 540):
             return False
@@ -60,6 +66,26 @@ def visible(image, screen, centers=()):
     # On a fresh session the first order is centered in the carousel region.
     # Its paper manifest and the next two are visible to the right.
     return labels_visible(image, (493, 691, 889))
+
+
+def three_cutout_labels(image):
+    width, height = image.size
+    rows = range(round(height * 0.76), round(height * 0.89))
+    columns = []
+    for x in range(width):
+        paper = 0
+        for y in rows:
+            r, g, b = image.getpixel((x, y))
+            paper += r > 170 and r > g > b and r - b > 18
+        columns.append(paper >= len(rows) * 0.45)
+    spans = []
+    x = 0
+    for paper, run in groupby(columns):
+        length = sum(1 for _ in run)
+        if paper and length >= width * 0.10:
+            spans.append((x, x + length))
+        x += length
+    return len(spans) == 3 and spans[0][0] > width * 0.015 and spans[-1][1] < width * 0.985
 
 
 def labels_visible(image, centers):

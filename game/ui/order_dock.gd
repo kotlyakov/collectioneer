@@ -2,6 +2,7 @@ extends CanvasLayer
 
 const Session = preload("res://session/order_session.gd")
 signal order_selected(order_id: int)
+signal carousel_positioned
 
 const SESSION_SEED := 4524
 var _orders: Array[Dictionary] = Session.generate(SESSION_SEED).orders
@@ -498,7 +499,13 @@ func _resize_carousel() -> void:
 
 func _center_after_layout(order_id: int) -> void:
 	await get_tree().process_frame
+	if order_id != selected_order or _closing:
+		return
 	_center_card(order_id)
+	# ScrollContainer applies the new scroll offset during its next layout.
+	await get_tree().process_frame
+	if order_id == selected_order and not _closing:
+		carousel_positioned.emit()
 
 func _center_card(order_id: int) -> void:
 	if order_id != selected_order or _closing:

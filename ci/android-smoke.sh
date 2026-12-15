@@ -71,7 +71,9 @@ verify_adaptive_settings() {
   wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
   wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
   wait_for_log 'COLLECTIONEER_TUTORIAL_SHOWN drag'
-  wait_for_screen tutorial "build/android-tutorial-drag-$size.png"
+  local tutorial_screen=tutorial
+  if [[ "$size" == cutout ]]; then tutorial_screen=cutout_tutorial; fi
+  wait_for_screen "$tutorial_screen" "build/android-tutorial-drag-$size.png"
   tap_frame "build/android-tutorial-drag-$size.png" 156
   wait_for_log 'COLLECTIONEER_TUTORIAL_DISMISSED drag'
 }
@@ -393,23 +395,17 @@ with Image.open(sys.argv[1]) as frame:
 CHECK_CUTOUT
 }
 
-# The Godot readiness log can precede the first presented room frame.
-visible=0
-for attempt in {1..20}; do
-  adb exec-out screencap -p > build/android-cutout-room.png
-  visible=$(cutout_paper_ratio build/android-cutout-room.png)
-  if (( visible >= 50 )); then break; fi
-  sleep 1
-done
-if (( visible < 50 )); then
-  echo 'No visible carousel in the cutout room' >&2
-  exit 1
-fi
+wait_for_screen cutout_labels build/android-cutout-room.png
+visible=$(cutout_paper_ratio build/android-cutout-room.png)
 
 adb shell input tap "$inspect_x" "$inspect_y"
 sleep 2
 adb exec-out screencap -p > build/android-cutout-inspect.png
 hidden=$(cutout_paper_ratio build/android-cutout-inspect.png)
+if /usr/bin/python3 ci/frame_ready.py cutout_labels build/android-cutout-inspect.png; then
+  echo "Three carousel labels remained visible in inspection mode" >&2
+  exit 1
+fi
 if (( hidden * 10 > visible * 3 )); then
   echo 'Inspection button did not visibly hide the carousel with the cutout enabled' >&2
   exit 1

@@ -155,5 +155,19 @@ func _run() -> void:
 		push_error("The default control placement must return when the cutout disappears")
 		quit(1)
 		return
+	# The 640×320 Android frame expands the 960×540 design viewport to 1080×540.
+	root.size = Vector2i(1080, 540)
+	for visible_orders in [[1, 2, 3], [49, 50, 52], [98, 99, 100]]:
+		var selection: int = visible_orders[0] if visible_orders[0] == 1 else visible_orders[1]
+		if visible_orders[2] == 100:
+			selection = 100
+		dock._buttons[selection].pressed.emit()
+		await dock.carousel_positioned
+		for order_id: int in visible_orders:
+			var label: Control = dock._manifest_panels[order_id]
+			if not queue.get_global_rect().encloses(label.get_global_rect()) or label.size.x < 130.0:
+				push_error("Compact carousel must show complete labels on first, middle and last orders")
+				quit(1)
+				return
 	print("PASS: three visible large crates, shipping labels, scrolling, and correct item quantities")
 	quit(0)
