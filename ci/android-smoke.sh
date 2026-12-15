@@ -41,6 +41,41 @@ wait_for_screen() {
   return 1
 }
 
+# Tap coordinates are expressed in the 960×540 design space and mapped to
+# the presented frame. Centered controls stay centered with aspect expansion.
+tap_frame() {
+  local frame=$1 y=$2 offset_x=${3:-0} x pixel_y
+  read -r x pixel_y <<< "$(/usr/bin/python3 - "$frame" "$y" "$offset_x" <<'PY'
+from PIL import Image
+import sys
+with Image.open(sys.argv[1]) as frame:
+    w, h = frame.size
+scale = min(w / 960, h / 540)
+print(round(w / 2 + int(sys.argv[3]) * scale), round(h / 2 + (int(sys.argv[2]) - 270) * scale))
+PY
+)"
+  adb shell input tap "$x" "$pixel_y"
+}
+
+verify_adaptive_settings() {
+  local size=$1
+  wait_for_screen menu "build/android-start-menu-$size.png"
+  tap_frame "build/android-start-menu-$size.png" 386
+  wait_for_log 'COLLECTIONEER_SETTINGS_READY sound=0 vibration=0 zoom=125'
+  wait_for_screen settings "build/android-start-settings-$size.png"
+  tap_frame "build/android-start-settings-$size.png" 215 -95
+  tap_frame "build/android-start-settings-$size.png" 386
+  wait_for_log 'COLLECTIONEER_SETTINGS_CLOSED'
+  wait_for_screen menu "build/android-start-menu-$size.png"
+  tap_frame "build/android-start-menu-$size.png" 270
+  wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+  wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+  wait_for_log 'COLLECTIONEER_TUTORIAL_SHOWN drag'
+  wait_for_screen tutorial "build/android-tutorial-drag-$size.png"
+  tap_frame "build/android-tutorial-drag-$size.png" 156
+  wait_for_log 'COLLECTIONEER_TUTORIAL_DISMISSED drag'
+}
+
 # Resolve a reachable item for the actual catalog and baked room in this commit.
 fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd -- "$PWD/build")
 read -r _ pick_x pick_y drop_x drop_y item_type <<< "$(grep '^ANDROID_DROP ' <<< "$fixture")"
@@ -314,10 +349,7 @@ adb shell wm size 1170x540
 adb logcat -c
 adb shell am start -W -n "$launcher"
 wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
-wait_for_screen menu build/android-start-menu-wide.png
-adb shell input tap 585 270
-wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
-wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+verify_adaptive_settings wide
 wait_for_screen wide_room build/android-packing-wide.png
 adb shell input swipe 613 462 613 417 400
 wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED $restored_order"
@@ -341,11 +373,7 @@ adb shell cmd overlay enable-exclusive --category "$cutout_overlay"
 adb logcat -c
 adb shell am start -W -n "$launcher"
 wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
-wait_for_screen menu build/android-start-menu-cutout.png
-read -r menu_x menu_y <<< "$(/usr/bin/python3 -c 'from PIL import Image; import sys; w, h = Image.open(sys.argv[1]).size; print(w // 2, h // 2)' build/android-start-menu-cutout.png)"
-adb shell input tap "$menu_x" "$menu_y"
-wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
-wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+verify_adaptive_settings cutout
 adb shell dumpsys window displays > build/android-cutout-window.txt
 grep -E 'DisplayCutout[{]insets=Rect[(][^)]*[1-9]' build/android-cutout-window.txt >/dev/null
 wait_for_log 'COLLECTIONEER_INSPECT_SAFE 1 '
