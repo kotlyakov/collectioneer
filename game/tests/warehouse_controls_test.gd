@@ -140,6 +140,7 @@ func _run() -> void:
 		return
 	var edge_anchor: Vector3 = edge_hit.position
 	var edge_distance: float = warehouse._distance
+	warehouse.pinch_zoom_sensitivity = 1.25
 	_tap(0, edge - Vector2(40, 0), true)
 	_tap(1, edge + Vector2(40, 0), true)
 	_drag(1, edge + Vector2(100, 0))
@@ -147,7 +148,9 @@ func _run() -> void:
 	_tap(0, edge - Vector2(40, 0), false)
 	_tap(1, edge + Vector2(100, 0), false)
 	edge_item.free()
-	if warehouse._distance >= edge_distance or anchor_error > 2.0 or warehouse._grabbed != null:
+	var expected_distance := edge_distance * pow(80.0 / 140.0, 1.25 * 0.5)
+	warehouse.pinch_zoom_sensitivity = 1.0
+	if not is_equal_approx(warehouse._distance, expected_distance) or anchor_error > 2.0 or warehouse._grabbed != null:
 		push_error("An off-centre pinch must zoom around its actual hit without grabbing")
 		quit(1)
 		return

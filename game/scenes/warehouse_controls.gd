@@ -8,6 +8,7 @@ var _target := Vector3.ZERO
 var _azimuth := 0.0
 var _distance := 7.8
 var _pinch_height := 0.0
+var pinch_zoom_sensitivity := 1.0
 var _touches: Dictionary[int, Vector2] = {}
 var _grabbed: RigidBody3D
 var _grab_plane: Plane
@@ -64,7 +65,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var after: Vector2 = event.position - other
 			if before.length() > 5.0 and after.length() > 5.0:
 				_zoom_at((previous + other) * 0.5, (event.position + other) * 0.5,
-					before.length() / after.length(), _pinch_height, before.angle_to(after))
+					pow(before.length() / after.length(), pinch_zoom_sensitivity), _pinch_height, before.angle_to(after))
 		elif _touches.size() == 1 and not _pick_pending and not is_instance_valid(_grabbed):
 			var ground := Plane(Vector3.UP, _target.y)
 			var old_point: Variant = _project(previous, ground)

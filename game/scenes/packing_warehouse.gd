@@ -34,7 +34,9 @@ var _measure_start := 0
 var _previous_frame := 0
 var _previous_render_scale := 1.0
 var _stats: Label
-var _feedback := preload("res://session/game_feedback.gd").new()
+const Feedback = preload("res://session/game_feedback.gd")
+var _feedback := Feedback.new()
+var settings_path := Feedback.SETTINGS_PATH
 const GestureTutorial = preload("res://ui/gesture_tutorial.gd")
 
 var tutorial_path := ""
@@ -55,7 +57,12 @@ func _enter_tree() -> void:
 	$OrderDock.fulfillment = _fulfillment
 
 func _ready() -> void:
+	var zoom := Feedback.read_zoom(settings_path)
+	pinch_zoom_sensitivity = zoom / 100.0
+	_feedback.settings = Feedback.read_settings(settings_path)
 	add_child(_feedback)
+	if OS.is_debug_build():
+		print("COLLECTIONEER_ZOOM_APPLIED ", zoom)
 	field_bounds = Vector2(6, 4.5)
 	_distance = 8.0
 	grab_lift = 0.30
@@ -559,6 +566,7 @@ func restart_completed_session() -> Error:
 	var fresh := scene.instantiate()
 	fresh.save_path = save_path
 	fresh.tutorial_path = tutorial_path
+	fresh.settings_path = settings_path
 	if not save_path.is_empty() and FileAccess.file_exists(save_path):
 		var error := DirAccess.remove_absolute(save_path)
 		if error != OK:

@@ -20,6 +20,8 @@ var _continue: Button
 var _new_game: Button
 var _settings_button: Button
 var _tutorial_reset: Button
+var _zoom_button: Button
+var _zoom: int
 var _settings_open := false
 var _settings: Vector2i
 var _panel_style: StyleBoxFlat
@@ -47,7 +49,14 @@ func _ready() -> void:
 	_continue = _button(panel, 136, "ContinueGame")
 	_new_game = _button(panel, 194, "NewGame")
 	_tutorial_reset = _button(panel, 81, "ResetTutorial")
-	_tutorial_reset.text = "Повторить обучение"
+	_tutorial_reset.position.x = 44
+	_tutorial_reset.size.x = 182
+	_tutorial_reset.add_theme_font_size_override("font_size", 16)
+	_zoom_button = _button(panel, 81, "ZoomSensitivity")
+	_zoom_button.position.x = 234
+	_zoom_button.size.x = 182
+	_zoom_button.add_theme_font_size_override("font_size", 16)
+	_zoom_button.pressed.connect(_cycle_zoom)
 	_tutorial_reset.pressed.connect(_reset_tutorial)
 	_settings_button = _button(panel, 252, "Settings")
 	_settings_button.pressed.connect(_settings_pressed)
@@ -85,6 +94,7 @@ func _show_choices() -> void:
 	_settings_button.text = "Настройки"
 	_settings_button.show()
 	_tutorial_reset.hide()
+	_zoom_button.hide()
 	_tutorial_reset.disabled = false
 	_title.text = "Собери ящик"
 	_summary.text = "Собери 100 заказов"
@@ -127,24 +137,37 @@ func _settings_pressed() -> void:
 		return
 	_settings_open = true
 	_settings = Feedback.read_settings(settings_path)
+	_zoom = Feedback.read_zoom(settings_path)
 	_panel_style.bg_color = Color("#304649")
 	_settings_button.text = "Назад"
 	_continue.disabled = false
 	_title.text = "Настройки"
 	_tutorial_reset.text = "Повторить обучение"
 	_tutorial_reset.show()
+	_zoom_button.show()
 	_show_settings()
-	print("COLLECTIONEER_SETTINGS_READY ", Feedback.describe(_settings))
+	print("COLLECTIONEER_SETTINGS_READY ", Feedback.describe(_settings), " zoom=", _zoom)
 
 func _reset_tutorial() -> void:
 	if FileAccess.file_exists(tutorial_path) and DirAccess.remove_absolute(tutorial_path) != OK:
-		_tutorial_reset.text = "Не удалось сбросить обучение"
+		_tutorial_reset.text = "Ошибка сброса"
 		return
-	_tutorial_reset.text = "Обучение будет показано снова"
+	_tutorial_reset.text = "Обучение сброшено"
 	_tutorial_reset.disabled = true
+
+func _cycle_zoom() -> void:
+	var presets := Feedback.ZOOM_PRESETS
+	var next := presets[(presets.find(_zoom) + 1) % presets.size()]
+	if Feedback.save_zoom(settings_path, next) != OK:
+		_summary.text = "Не удалось сохранить настройки"
+		return
+	_zoom = next
+	_show_settings()
+	print("COLLECTIONEER_ZOOM_SAVED ", _zoom)
 
 func _show_settings() -> void:
 	_summary.text = ""
+	_zoom_button.text = "Приближение · %d%%" % _zoom
 	_continue.text = "Звук · " + ("вкл" if _settings.x else "выкл")
 	_new_game.text = "Вибрация · " + ("вкл" if _settings.y else "выкл")
 
@@ -161,6 +184,7 @@ func _open_warehouse(reset: bool) -> void:
 	var room := Warehouse.instantiate()
 	room.save_path = save_path
 	room.tutorial_path = tutorial_path
+	room.settings_path = settings_path
 	if reset and FileAccess.file_exists(save_path):
 		var error := DirAccess.remove_absolute(save_path)
 		if error != OK:

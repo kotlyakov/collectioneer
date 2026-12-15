@@ -760,3 +760,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — T15, `godot --headless --path game --fixed-fps 60 --script res://tests/smoke_test.gd`. Подтверждены показ и закрытие трёх подсказок, сохранение выбора, отсутствие повторов и сброс из настроек. `bash -n ci/android-smoke.sh` прошёл, проверка Android ожидается.
 
 - PASS — [Android CI №183](https://github.com/kotlyakov/collectioneer/actions/runs/49544217852), `13d79ac`. Проверены показ и закрытие трёх подсказок в игровом складе. Детектор принял три разных реальных кадра с подсказками и отклонил два кадра после закрытия. Журнал перезапуска не содержит повторного показа. Сброс обучения проверен в Godot. [Кадры и журнал](https://github.com/kotlyakov/collectioneer/actions/runs/49544217852/artifacts/16881318229). SHA-256 APK: `70c4f38bec80e14bc1830cfeb4f0c404e8b1788affa5ed3e85006a62ac796cb8`.
+
+- PASS — T15, Godot `smoke_test.gd` и `warehouse_controls_test.gd`. Подтверждены исходный режим 100%, сохранение 125%, применение после загрузки склада и увеличение при реальном событии двухпальцевого ввода. `bash -n ci/android-smoke.sh` прошёл, проверка Android ожидается.

@@ -1,6 +1,7 @@
 extends AudioStreamPlayer
 
 const SETTINGS_PATH := "user://feedback.cfg"
+const ZOOM_PRESETS: Array[int] = [100, 125, 75]
 const CUES := {
 	"pickup": [220.0, 0.045, 10],
 	"delivery": [310.0, 0.07, 15],
@@ -21,8 +22,21 @@ static func read_settings(path: String) -> Vector2i:
 
 static func save_settings(path: String, values: Vector2i) -> Error:
 	var config := ConfigFile.new()
+	config.load(path)
 	config.set_value("feedback", "sound", bool(values.x))
 	config.set_value("feedback", "vibration", bool(values.y))
+	return config.save(path)
+
+static func read_zoom(path: String) -> int:
+	var config := ConfigFile.new()
+	config.load(path)
+	var value: Variant = config.get_value("camera", "pinch_sensitivity", 100)
+	return value if value is int and ZOOM_PRESETS.has(value) else 100
+
+static func save_zoom(path: String, value: int) -> Error:
+	var config := ConfigFile.new()
+	config.load(path)
+	config.set_value("camera", "pinch_sensitivity", value)
 	return config.save(path)
 
 static func describe(values: Vector2i) -> String:

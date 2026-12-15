@@ -52,19 +52,28 @@ func _run() -> void:
 	resume.pressed.emit()
 	if not _require(Feedback.read_settings(_settings_path) == Vector2i(0, 1), "Sound toggle must preserve vibration"):
 		return
+	var zoom := menu.find_child("ZoomSensitivity", true, false) as Button
+	await process_frame
+	if not _require(zoom != null and zoom.get_global_rect().get_center() == Vector2(575, 215), "Zoom control must fit alongside the tutorial reset"):
+		return
+	if not _require(Feedback.read_zoom(_settings_path) == 100, "Existing settings must use normal sensitivity by default"):
+		return
+	zoom.pressed.emit()
 	new_game.pressed.emit()
 	settings.pressed.emit()
 	menu = await _open_menu(scene)
 	settings = menu.find_child("Settings", true, false) as Button
 	settings.pressed.emit()
-	if not _require(menu._settings == Vector2i.ZERO, "Settings must persist independently across menu instances"):
+	if not _require(menu._settings == Vector2i.ZERO and menu._zoom == 125, "Feedback and sensitivity must persist independently across menu instances"):
 		return
 	settings.pressed.emit()
-	DirAccess.remove_absolute(_settings_path)
 	new_game = menu.find_child("NewGame", true, false) as Button
 	new_game.pressed.emit()
 	await scene_changed
 	var room := current_scene
+	if not _require(is_equal_approx(room.pinch_zoom_sensitivity, 1.25), "Warehouse must load the saved sensitivity"):
+		return
+	DirAccess.remove_absolute(_settings_path)
 	await process_frame
 	var tutorial = room._tutorial
 	var dismiss := tutorial.find_child("DismissGestureHint", true, false) as Button
