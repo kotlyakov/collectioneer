@@ -296,7 +296,9 @@ adb shell cmd overlay enable-exclusive --category "$cutout_overlay"
 adb logcat -c
 adb shell am start -W -n "$launcher"
 wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
-adb shell input tap 585 270
+wait_for_screen menu build/android-start-menu-cutout.png
+read -r menu_x menu_y <<< "$(/usr/bin/python3 -c 'from PIL import Image; import sys; w, h = Image.open(sys.argv[1]).size; print(w // 2, h // 2)' build/android-start-menu-cutout.png)"
+adb shell input tap "$menu_x" "$menu_y"
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 adb shell dumpsys window displays > build/android-cutout-window.txt

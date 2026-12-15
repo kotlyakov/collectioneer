@@ -748,3 +748,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — [Android CI №179](https://github.com/kotlyakov/collectioneer/actions/runs/49512451563), `38ea544`. Проверены возвращение в комнату, отмена сброса, подтверждение и перезапуск процесса. [Журнал и снимки](https://github.com/kotlyakov/collectioneer/actions/runs/49512451563/artifacts/16866530076). SHA-256 скачанного APK совпал: `0485ff0c6be9240c55f3f5a7c41993e19fcdc397be574a1b8f7685bdbc3810fe`.
 
 - PASS — T15, `godot --headless --path game --fixed-fps 60 --script res://tests/smoke_test.gd`. Проверены новая игра, продолжение с реальным сохранением, отмена сброса и недоступность продолжения при повреждённом файле. Сценарий Android прошёл `bash -n`; ожидается прогон.
+
+15.12.2026 · [Android CI №180](https://github.com/kotlyakov/collectioneer/actions/runs/49523267134) дошёл до сценария системного выреза. После сброса размера эмулятора точка нажатия осталась от режима 1170×540. Исправлено определение центра по фактическому кадру. Детектор проверен на двух реальных кадрах меню и кадре склада. Далее — полный Android smoke с системным вырезом.

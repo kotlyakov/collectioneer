@@ -16,10 +16,10 @@ def visible(image, screen, centers=()):
         return labels
 
     if screen == "menu":
-        if image.size not in ((960, 540), (1170, 540)):
-            return False
-        center = image.width // 2
-        probes = [(x, y) for x in (center - 205, center + 205) for y in (130, 410)]
+        width, height = image.size
+        scale = min(width / 960, height / 540)
+        probes = [(round(width / 2 + x * scale), round(height / 2 + y * scale))
+                  for x in (-205, 205) for y in (-140, 140)]
         return all(max(abs(a - b) for a, b in zip(image.getpixel(point), (38, 56, 60))) <= 4 for point in probes)
 
     if image.size != (960, 540):
