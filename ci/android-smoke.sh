@@ -523,6 +523,41 @@ if /usr/bin/python3 ci/frame_ready.py rejection build/android-cutout-rejection-c
   echo 'Rejection warning remained visible on the cutout display' >&2
   exit 1
 fi
+# Inspect the actual smallest warehouse model through the Android controls.
+inspection=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_inspect_fixture.gd -- "$PWD/build/android-pin.dat")
+read -r _ pin_type zoom_steps _ _ _ _ <<< "$(grep '^ANDROID_INSPECT ' <<< "$inspection")"
+[[ "$pin_type" == push_pin ]]
+adb shell am force-stop "$package"
+adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/android-pin.dat
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+wait_for_screen menu build/android-cutout-pin-menu.png
+tap_frame build/android-cutout-pin-menu.png 270
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+wait_for_log 'COLLECTIONEER_INSPECT_SAFE 1 '
+read -r inspect_x inspect_y <<< "$(awk '/COLLECTIONEER_INSPECT_SAFE 1 / {x=$(NF-1); y=$NF} END {print x,y}' build/android-logcat.txt)"
+wait_for_screen cutout_labels build/android-cutout-pin-before.png 1 0
+adb shell input tap "$inspect_x" "$inspect_y"
+sleep 1
+adb exec-out screencap -p > build/android-cutout-pin-unzoomed.png
+if /usr/bin/python3 ci/frame_ready.py pin_closeup build/android-cutout-pin-unzoomed.png; then
+  echo 'The unzoomed inspection frame was mistaken for a close-up' >&2
+  exit 1
+fi
+for ((tap=0; tap<zoom_steps; tap++)); do
+  adb shell input tap "$((inspect_x + 22))" "$((inspect_y - 34))"
+done
+wait_for_screen pin_closeup build/android-cutout-pin-closeup.png
+for ((tap=0; tap<zoom_steps; tap++)); do
+  adb shell input tap "$((inspect_x - 11))" "$((inspect_y - 34))"
+done
+adb shell input tap "$inspect_x" "$inspect_y"
+wait_for_screen cutout_labels build/android-cutout-pin-return.png 1 0
+if /usr/bin/python3 ci/frame_ready.py pin_closeup build/android-cutout-pin-return.png; then
+  echo 'Close-up remained visible after returning to the warehouse overview' >&2
+  exit 1
+fi
 adb shell cmd overlay disable "$cutout_overlay"
 
 # Validate both a middle order and the far end of the carousel.

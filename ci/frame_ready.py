@@ -5,6 +5,8 @@ from PIL import Image
 
 
 def visible(image, screen, centers=()):
+    if screen == "pin_closeup":
+        return pin_closeup(image)
     if screen == "cutout_labels":
         if not three_cutout_labels(image):
             return False
@@ -78,6 +80,32 @@ def visible(image, screen, centers=()):
     # On a fresh session the first order is centered in the carousel region.
     # Its paper manifest and the next two are visible to the right.
     return labels_visible(image, (493, 691, 889))
+
+
+def pin_closeup(image):
+    if three_cutout_labels(image):
+        return False
+    width, height = image.size
+    # In a centered close-up the red head and dark metal point form one
+    # tall silhouette. Ignore the edges and bottom status toast.
+    pixels = image.load()
+    center = width // 2
+    red_rows = []
+    for y in range(round(height * 0.06), round(height * 0.85)):
+        red = sum(r > 95 and r - g > 38 and r - b > 42
+                  for r, g, b in (pixels[x, y]
+                                  for x in range(center - width // 7, center + width // 7)))
+        if red >= height * 0.045:
+            red_rows.append(y)
+    if len(red_rows) < height * 0.4:
+        return False
+    tip = red_rows[-1]
+    for y in range(tip + 1, round(height * 0.86)):
+        if any(max(pixels[x, y]) <= 35 for x in range(center - width // 45, center + width // 45)):
+            tip = y
+        elif y - tip > 2:
+            break
+    return tip - red_rows[0] + 1 >= height * 0.60
 
 
 def cutout_label_spans(image):
