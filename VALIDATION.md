@@ -768,3 +768,6 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — T15, Godot `smoke_test.gd`. До исправления тест ловил наложение, после исправления статус скрывается и восстанавливается. Детектор победы принял реальный кадр Preview 178 и отклонил реальное стартовое меню, ошибочно сохранённое как победа в Preview 184. Android CI ожидается.
 
 - PASS — [Android CI №185](https://github.com/kotlyakov/collectioneer/actions/runs/49568244442), `cf19f0c`. Godot `smoke_test.gd` и `order_dock_test.gd` прошли. На свежих Android-кадрах проверены отсутствие наложения при первой подсказке и экран победы с числом 100 из 100. [Кадры и журнал](https://github.com/kotlyakov/collectioneer/actions/runs/49568244442/artifacts/16894543284). SHA-256 скачанного APK: `22bbcd08f568922f1c8643cbdb40dcdb56171113883fa548b6b63b3a1a4e45ee`.
+
+- PASS — [Android CI №186](https://github.com/kotlyakov/collectioneer/actions/runs/49581309071), `32e8d72`, полный набор Godot и Android smoke. Вручную сверены четыре реальных кадра настроек и подсказок в 1170×540 и 640×320 с вырезом. [Кадры](https://github.com/kotlyakov/collectioneer/actions/runs/49581309071/artifacts/16902370365).
+- FAIL — T17, стартовый кадр `android-tutorial-drag-cutout.png` в той же диагностике. Третья этикетка выходит за правый край. Существующий порог площади бумаги это не обнаруживал.
