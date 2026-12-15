@@ -376,21 +376,26 @@ func _run() -> void:
 		else:
 			for vertex_color in vertex_colors:
 				material_colors[vertex_color.to_html()] = true
-		if material.vertex_color_use_as_albedo:
-			var lod_colors: PackedColorArray = ItemMeshes.make_room_mesh(mesh).surface_get_arrays(0)[Mesh.ARRAY_COLOR]
-			var batch_colors: PackedColorArray = game._item_render._meshes[entry.type].surface_get_arrays(0)[Mesh.ARRAY_COLOR]
-			if not require(batch_colors == lod_colors, "Room batching must preserve every painted part: " + entry.type):
-				return
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		if not lod_color_probe and indices.size() > 600:
+		if material.vertex_color_use_as_albedo:
 			var room_mesh := ItemMeshes.make_room_mesh(mesh)
+			var room_arrays := room_mesh.surface_get_arrays(0)
+			var room_vertices: PackedVector3Array = room_arrays[Mesh.ARRAY_VERTEX]
+			var room_colors: PackedColorArray = room_arrays[Mesh.ARRAY_COLOR]
+			var batch_colors: PackedColorArray = game._item_render._meshes[entry.type].surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			if not require(room_vertices == vertices and room_colors == vertex_colors, "Room LOD must preserve the source positions and their pigments: " + entry.type):
+				return
+			if not require(batch_colors == room_colors, "Room batching must preserve every painted part: " + entry.type):
+				return
 			if room_mesh != mesh:
-				var room_arrays := room_mesh.surface_get_arrays(0)
-				var room_vertices: PackedVector3Array = room_arrays[Mesh.ARRAY_VERTEX]
-				var room_colors: PackedColorArray = room_arrays[Mesh.ARRAY_COLOR] if room_arrays[Mesh.ARRAY_COLOR] != null else PackedColorArray()
-				if not require(room_colors.size() == room_vertices.size(), "Generated room LOD must preserve per-part colors: " + entry.type):
-					return
+				var room_indices: PackedInt32Array = room_arrays[Mesh.ARRAY_INDEX]
+				var indexed_palette := {}
+				for vertex_index in room_indices:
+					indexed_palette[room_colors[vertex_index].to_rgba32()] = true
+				for vertex_index in indices:
+					if not require(indexed_palette.has(vertex_colors[vertex_index].to_rgba32()), "Room LOD triangles must retain every source pigment: " + entry.type):
+						return
 				lod_color_probe = true
 		var normalized := PackedVector3Array()
 		for vertex: Vector3 in vertices:
@@ -414,6 +419,17 @@ func _run() -> void:
 		return
 	if not require(lod_color_probe, "At least one detailed item must generate a lower-detail mesh while preserving color"):
 		return
+	for cell in game._item_render._cells:
+		var expected := PackedColorArray()
+		for body: RigidBody3D in game._item_render._cells[cell].values():
+			var type: String = body.get_meta("item_type")
+			expected.append_array(game._item_render._meshes[type].surface_get_arrays(0)[Mesh.ARRAY_COLOR])
+		var visual: MeshInstance3D = game._item_render._cell_meshes[cell]
+		var merged: PackedColorArray = visual.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		var material := visual.mesh.surface_get_material(0) as StandardMaterial3D
+		if not require(merged == expected and material != null and material.vertex_color_use_as_albedo and material.vertex_color_is_srgb, "Rendered cell must preserve each item's pigments through merging: " + str(cell)):
+			return
+
 	var wanted: RigidBody3D
 	var wanted_type := ""
 	var bad: RigidBody3D
