@@ -161,7 +161,7 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 				push_error("Missing mesh for catalog type " + type)
 				_box(surface, size, Vector3.ZERO, Vector3.ONE)
 	var material := StandardMaterial3D.new()
-	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case", "bike_spoked_wheel_model", "rotary_fabric_cutter", "stand_bakery_mixer", "cubic_pyrite_matrix", "diver_down_signal_float", "winter_ski_goggles", "segmented_white_cane_model", "tilting_camera_flash", "transparent_base_trim_router", "splayed_makeup_fan_brush", "beekeeping_smoker", "manual_typewriter_model", "cafe_two_group_espresso_model", "leaf_electroscope_model", "push_pin", "school_abacus", "hair_dryer", "egg_slicer", "iron", "clothes_peg", "french_press", "moka_pot", "butter_dish", "balloon_whisk", "pizza_wheel", "saucepan", "corkscrew", "can_opener", "kitchen_scale", "toaster", "waffle_iron", "bottomless_espresso_portafilter", "cafe_grounds_knock_box", "kitchen_order_ticket_rail", "cafe_hopper_grinder_model", "spindle_milkshake_mixer_model", "vacuum_coffee_brewer_model", "double_pass_heat_lamp_model", "restaurant_fryer_model", "salamander_broiler_model", "restaurant_bain_marie_model", "hood_glasswasher_model", "deli_slicer_model", "restaurant_ice_flaker_model", "dual_slush_dispenser_model", "whipped_cream_siphon", "plate_stack_dispenser_trolley", "bar_bottle_speed_rail", "barista_steaming_pitcher", "employee_time_clock_model", "mechanical_check_protector", "hand_crank_mimeograph_model", "upright_paper_shredder_model", "pouch_laminator", "comb_binding_machine_model", "gravity_coin_sorter_model", "banknote_counter_model", "queue_ticket_dispenser", "safe_with_open_door_model", "rack_key_custody", "receipt_spindle", "desktop_rubber_stamp_stand", "desk_business_card_holder", "acrylic_counter_pass_through_tray", "mechanical_tally_counter", "desk_telephone_switchboard_model", "executive_desk_pen_socket", "optical_rail_bench_model", "pinhole_camera_obscura", "newton_rings_apparatus_model", "crossed_polarizer_stand", "semicircle_refraction_stage", "concave_mirror_yoke_model", "gridded_light_projection_screen"].has(type):
+	if not ["toy_car", "book", "mug", "banknote", "driver", "pencil", "dice", "eraser", "rocket", "glue", "domino", "stapler", "spinning_top", "airplane", "drum", "bottle", "flashlight", "camera", "camp_lantern", "rubber_duck", "toy_penguin", "toy_piano", "headphones", "vinyl_record", "kalimba", "food_pineapple", "food_corn", "food_eggplant", "potted_cactus", "bonsai", "garden_gnome", "mini_basketball_hoop", "rubber_boot", "toy_kick_scooter", "toy_hot_air_balloon", "bench_vise", "mini_laptop", "crt_tv_model", "desk_lamp", "model_windmill", "animal_ladybug", "toy_flat_mop", "tripod_survey_prism", "tomato_pincushion", "amateur_refractor", "kettle_grill_model", "ribbed_rolling_suitcase", "aquarium_hang_on_filter", "rodent_drinking_bottle", "capped_postbox_model", "book_spine_paste_brush", "weather_windsock_model", "turntable_record_weight", "backgammon_case", "bike_spoked_wheel_model", "rotary_fabric_cutter", "stand_bakery_mixer", "cubic_pyrite_matrix", "diver_down_signal_float", "winter_ski_goggles", "segmented_white_cane_model", "tilting_camera_flash", "transparent_base_trim_router", "splayed_makeup_fan_brush", "beekeeping_smoker", "manual_typewriter_model", "cafe_two_group_espresso_model", "leaf_electroscope_model", "push_pin", "school_abacus", "hair_dryer", "egg_slicer", "iron", "clothes_peg", "french_press", "moka_pot", "butter_dish", "balloon_whisk", "pizza_wheel", "saucepan", "corkscrew", "can_opener", "kitchen_scale", "toaster", "waffle_iron", "bottomless_espresso_portafilter", "cafe_grounds_knock_box", "kitchen_order_ticket_rail", "cafe_hopper_grinder_model", "spindle_milkshake_mixer_model", "vacuum_coffee_brewer_model", "double_pass_heat_lamp_model", "restaurant_fryer_model", "salamander_broiler_model", "restaurant_bain_marie_model", "hood_glasswasher_model", "deli_slicer_model", "restaurant_ice_flaker_model", "dual_slush_dispenser_model", "whipped_cream_siphon", "plate_stack_dispenser_trolley", "bar_bottle_speed_rail", "barista_steaming_pitcher", "employee_time_clock_model", "mechanical_check_protector", "hand_crank_mimeograph_model", "upright_paper_shredder_model", "pouch_laminator", "comb_binding_machine_model", "gravity_coin_sorter_model", "banknote_counter_model", "queue_ticket_dispenser", "safe_with_open_door_model", "rack_key_custody", "receipt_spindle", "desktop_rubber_stamp_stand", "desk_business_card_holder", "acrylic_counter_pass_through_tray", "mechanical_tally_counter", "desk_telephone_switchboard_model", "executive_desk_pen_socket", "optical_rail_bench_model", "pinhole_camera_obscura", "newton_rings_apparatus_model", "crossed_polarizer_stand", "semicircle_refraction_stage", "concave_mirror_yoke_model", "gridded_light_projection_screen", "tangent_galvanometer_model", "graduated_lever_tower", "fixed_moving_pulley_tower", "inclined_cart_track_model"].has(type):
 		material.albedo_color = color
 		surface.set_material(material)
 		return surface.commit()
@@ -485,6 +485,28 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 			if point.y >= -0.115:
 				return Color("#e6e2d4")
 			return Color("#62807b")
+		"tangent_galvanometer_model":
+			if point.y > -0.32 and absf(point.z + 0.069) < 0.16 and Vector2(point.x, point.y - 0.069).length() > 0.23:
+				return Color("#aa7552")
+			if point.y > 0.10 and point.z > 0.03:
+				return Color("#c6c7b2")
+			return Color("#52676a")
+		"graduated_lever_tower":
+			if point.z > 0.14 and point.y > 0.08:
+				return Color("#514839")
+			if absf(point.y - 0.14) < 0.055:
+				return Color("#d2b686")
+			return Color("#718689")
+		"fixed_moving_pulley_tower":
+			if absf(point.x) < 0.34 and point.y > -0.34 and point.y < 0.39 and (point.z > -0.09 or point.z < -0.15):
+				return Color("#b08858")
+			return Color("#728588")
+		"inclined_cart_track_model":
+			if point.y > 0.216 and point.x < -0.016 and absf(point.z) < 0.35:
+				return Color("#b45b48")
+			if absf(point.z) > 0.23 and point.y > -0.36:
+				return Color("#a7b3b6")
+			return Color("#635849")
 		"leaf_electroscope_model":
 			if point.y > 0.38 or (absf(point.x) < 0.17 and absf(point.z) < 0.17 and point.y > -0.34 and point.y < 0.26):
 				return Color("#bf9950")
