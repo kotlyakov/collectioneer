@@ -725,3 +725,13 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `97db17d`, локальный `packing_warehouse_test.gd` и полный [Android CI №175](https://github.com/kotlyakov/collectioneer/actions/runs/49458312647). Вручную сверены 19 моделей на [листе 42](https://github.com/kotlyakov/collectioneer/actions/runs/49458312647/artifacts/16842112602). SHA-256 APK совпал: `472a9d61909c9e3e31ceb0b267754fb3a5d0b28fa69c437054b9de6d1da7d1dd`.
 
 - PASS — `7e35201`, `python3 ci/check_catalog_index.py` принял реальный архив Preview 175 с 1000 уникальными плитками на 43 листах и отклонил копию индекса без последней строки. Полный [Android CI №176](https://github.com/kotlyakov/collectioneer/actions/runs/49466272469) прошёл и повторил проверку для нового архива.
+
+## T19 · влияние окраски на профиль отрисовки
+
+| Сборка | Godot: пакеты / треугольники / пик активных | Android: вызовы / примитивы при панорамировании | Android: p95/p99 камеры при 100%, мс |
+| --- | --- | --- | --- |
+| [147](https://github.com/kotlyakov/collectioneer/actions/runs/49181270420/artifacts/16704168440) | 101 / 118 484 / 48 | 125 / 118 696 | 285,1 / 285,1 |
+| [175](https://github.com/kotlyakov/collectioneer/actions/runs/49458312647/artifacts/16842161725) | 101 / 118 484 / 48 | 125 / 118 696 | 220,6 / 241,2 |
+| [176](https://github.com/kotlyakov/collectioneer/actions/runs/49466272469/artifacts/16845372071) | 101 / 118 484 / 48 | 125 / 118 696 | 144,0 / 180,7 |
+
+- PASS — `profile_drag.gd` и полный Android smoke в трёх прогонах. Счётчики панорамирования совпали при 100% и 75%. В разных прогонах эмулятора время кадра менялось. Приёмочный результат требует замера на устройстве по QA_RELEASE.md.
