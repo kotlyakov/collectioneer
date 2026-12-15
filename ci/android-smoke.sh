@@ -398,43 +398,52 @@ CHECK_CUTOUT
 wait_for_screen cutout_labels build/android-cutout-room.png
 visible=$(cutout_paper_ratio build/android-cutout-room.png)
 
-# Swipe inside the active paper label in native pixels with the cutout enabled.
-read -r label_x label_top label_bottom <<< "$(/usr/bin/python3 - build/android-cutout-room.png <<'PY'
+verify_cutout_manifest_scroll() {
+  local order=$1 slot=$2 before=$3 after=$4 label_x label_top label_bottom last_order attempt
+  local manifest_scrolled=0
+  read -r label_x label_top label_bottom <<< "$(/usr/bin/python3 - "$before" "$slot" <<'PY'
 from PIL import Image
 import sys
+sys.path.insert(0, "ci")
+from frame_ready import cutout_label_spans
 with Image.open(sys.argv[1]) as frame:
-    w, h = frame.size
-print(round(w * 0.52), round(h * 0.755), round(h * 0.88))
+    h = frame.height
+    left, right = cutout_label_spans(frame.convert("RGB"))[int(sys.argv[2])]
+print((left + right) // 2, round(h * 0.755), round(h * 0.88))
 PY
-)"
-adb shell input swipe "$label_x" "$label_bottom" "$label_x" "$label_top" 450
-wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED $((restored_order + 1))"
-for attempt in {1..10}; do
-  adb exec-out screencap -p > build/android-cutout-manifest-scroll.png
-  if /usr/bin/python3 - build/android-cutout-room.png build/android-cutout-manifest-scroll.png <<'PY'
+  )"
+  adb shell input swipe "$label_x" "$label_bottom" "$label_x" "$label_top" 450
+  wait_for_log "COLLECTIONEER_MANIFEST_SCROLLED $order"
+  for attempt in {1..10}; do
+    adb exec-out screencap -p > "$after"
+    if /usr/bin/python3 - "$before" "$after" "$slot" <<'PY'
 from PIL import Image, ImageChops
 import sys
 sys.path.insert(0, "ci")
-from frame_ready import three_cutout_labels
+from frame_ready import cutout_label_spans, three_cutout_labels
 
 with Image.open(sys.argv[1]) as before, Image.open(sys.argv[2]) as after:
     if before.size != after.size or not three_cutout_labels(after.convert("RGB")):
         sys.exit(1)
-    w, h = before.size
-    crop = (round(w * 0.43), round(h * 0.755), round(w * 0.61), round(h * 0.885))
+    h = before.height
+    left, right = cutout_label_spans(before.convert("RGB"))[int(sys.argv[3])]
+    crop = (left, round(h * 0.755), right, round(h * 0.885))
     delta = ImageChops.difference(before.convert("RGB").crop(crop), after.convert("RGB").crop(crop))
     changed = sum(max(pixel) >= 30 for pixel in delta.getdata())
     sys.exit(0 if changed >= delta.width * delta.height * 0.06 else 1)
 PY
-  then
-    manifest_scrolled=1
-    break
-  fi
-  sleep 1
-done
-[[ ${manifest_scrolled:-0} == 1 ]]
-last_order=$(awk '/COLLECTIONEER_CAROUSEL_CHANGED / { selected = $NF } END { print selected }' build/android-logcat.txt)
-[[ "$last_order" == "$((restored_order + 1))" ]]
+    then
+      manifest_scrolled=1
+      break
+    fi
+    sleep 1
+  done
+  [[ "$manifest_scrolled" == 1 ]]
+  last_order=$(awk '/COLLECTIONEER_CAROUSEL_CHANGED / { selected = $NF } END { print selected }' build/android-logcat.txt)
+  [[ "${last_order:-1}" == "$order" ]]
+}
+
+verify_cutout_manifest_scroll "$((restored_order + 1))" 1 build/android-cutout-room.png build/android-cutout-manifest-scroll.png
 
 adb shell input tap "$inspect_x" "$inspect_y"
 sleep 2
@@ -448,6 +457,21 @@ if (( hidden * 10 > visible * 3 )); then
   echo 'Inspection button did not visibly hide the carousel with the cutout enabled' >&2
   exit 1
 fi
+# Check both end positions on the same display and with the same cutout.
+for order in 1 100; do
+  adb shell am force-stop "$package"
+  adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < "build/android-order-$order.dat"
+  adb logcat -c
+  adb shell am start -W -n "$launcher"
+  wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+  wait_for_screen menu "build/android-cutout-menu-$order.png"
+  tap_frame "build/android-cutout-menu-$order.png" 270
+  wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+  wait_for_screen cutout_labels "build/android-cutout-order-$order.png"
+  slot=0
+  if [[ "$order" == 100 ]]; then slot=2; fi
+  verify_cutout_manifest_scroll "$order" "$slot" "build/android-cutout-order-$order.png" "build/android-cutout-order-$order-scrolled.png"
+done
 adb shell cmd overlay disable "$cutout_overlay"
 
 # Validate both a middle order and the far end of the carousel.

@@ -35,7 +35,7 @@ func _run() -> void:
 	print("ANDROID_REJECT %d %d %s" % [int(rejected.point.x), int(rejected.point.y), rejected.type])
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
-		for order_id in [50, 100]:
+		for order_id in [1, 50, 100]:
 			dock.restore_selection(order_id)
 			await process_frame
 			await process_frame
@@ -46,7 +46,7 @@ func _run() -> void:
 				quit(1)
 				return
 			var centers := PackedStringArray()
-			var first := mini(order_id - 1, 98)
+			var first := clampi(order_id - 1, 1, 98)
 			for label_id in range(first, first + 3):
 				var panel: Control = dock._manifest_panels[label_id]
 				centers.append(str(roundi(panel.get_global_rect().get_center().x)))

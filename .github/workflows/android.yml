@@ -101,7 +101,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install, start and open physics on Android
-        timeout-minutes: 8
+        timeout-minutes: 10
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -130,6 +130,7 @@ jobs:
             build/android-packing-wide-swiped.png
             build/android-inspect-wide.png
             build/android-cutout-room.png
+            build/android-cutout-order-*.png
             build/android-cutout-manifest-scroll.png
             build/android-cutout-window.txt
             build/android-cutout-inspect.png

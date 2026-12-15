@@ -68,7 +68,7 @@ def visible(image, screen, centers=()):
     return labels_visible(image, (493, 691, 889))
 
 
-def three_cutout_labels(image):
+def cutout_label_spans(image):
     width, height = image.size
     rows = range(round(height * 0.76), round(height * 0.89))
     columns = []
@@ -85,7 +85,12 @@ def three_cutout_labels(image):
         if paper and length >= width * 0.10:
             spans.append((x, x + length))
         x += length
-    return len(spans) == 3 and spans[0][0] > width * 0.015 and spans[-1][1] < width * 0.985
+    return spans
+
+
+def three_cutout_labels(image):
+    spans = cutout_label_spans(image)
+    return len(spans) == 3 and spans[0][0] > image.width * 0.015 and spans[-1][1] < image.width * 0.985
 
 
 def labels_visible(image, centers):
