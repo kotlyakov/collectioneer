@@ -566,7 +566,7 @@ func _write_checkpoint(pending_delivery := Vector2i.ZERO) -> Error:
 		if item_id == pending_delivery.x:
 			continue
 		var pose := body.transform
-		if not _valid_pose(pose):
+		if not Checkpoint.valid_pose(pose):
 			pose = body.get_meta("spawn_pose")
 		poses[item_id] = pose
 	var deliveries := _deliveries.duplicate()
@@ -583,39 +583,19 @@ func _write_checkpoint(pending_delivery := Vector2i.ZERO) -> Error:
 func _restore_checkpoint() -> void:
 	if save_path.is_empty() or has_meta("bake_heap"):
 		return
-	var state := Checkpoint.read(save_path)
-	if state.get("version") != Checkpoint.VERSION or state.get("seed") != _session.seed:
+	var state := Checkpoint.read_for_session(save_path, _session)
+	if state.is_empty():
 		return
-	var deliveries: Variant = state.get("deliveries")
-	var poses: Variant = state.get("poses")
-	var selected: Variant = state.get("selected")
-	if not deliveries is Array or not poses is Dictionary or not selected is int:
-		return
-	if deliveries.size() + poses.size() != _session.items.size():
-		return
+	var deliveries: Array = state.deliveries
+	var poses: Dictionary = state.poses
 	var bodies: Dictionary[int, RigidBody3D] = {}
 	for body: RigidBody3D in _heap_bodies:
 		bodies[body.get_meta("item_id")] = body
-	var trial := Fulfillment.new(_session)
-	for entry in deliveries:
-		if not entry is Vector2i or poses.has(entry.x) or not trial.deliver(entry.x, entry.y):
-			return
-	for id in poses:
-		if not id is int or not bodies.has(id) or not _valid_pose(poses[id]):
-			return
 	for entry: Vector2i in deliveries:
 		_pack(bodies[entry.x], entry.y, true)
 	for id: int in poses:
 		var body := bodies[id]
 		body.transform = poses[id]
 		_index_resting(body)
-	_dock.restore_selection(selected)
+	_dock.restore_selection(state.selected)
 	print("COLLECTIONEER_PROGRESS_RESTORED ", deliveries.size())
-
-func _valid_pose(pose: Variant) -> bool:
-	if not pose is Transform3D or not pose.origin.is_finite() or not pose.basis.is_finite():
-		return false
-	var point: Vector3 = pose.origin
-	var determinant: float = pose.basis.determinant()
-	return absf(point.x) <= 6.1 and absf(point.z) <= 4.6 and point.y >= -0.10 and point.y <= 3.5 and absf(determinant - 1.0) < 0.05
-

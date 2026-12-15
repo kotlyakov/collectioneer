@@ -15,6 +15,13 @@ def visible(image, screen, centers=()):
             return not labels and image.crop((140, 180, 1030, 445)).getcolors(64) is None
         return labels
 
+    if screen == "menu":
+        if image.size not in ((960, 540), (1170, 540)):
+            return False
+        center = image.width // 2
+        probes = [(x, y) for x in (center - 205, center + 205) for y in (130, 410)]
+        return all(max(abs(a - b) for a, b in zip(image.getpixel(point), (38, 56, 60))) <= 4 for point in probes)
+
     if image.size != (960, 540):
         return False
     if screen == "order_labels":
@@ -24,9 +31,6 @@ def visible(image, screen, centers=()):
         probes = [(260, 175), (700, 175), (260, 335), (700, 335)]
         panel = all(max(abs(a - b) for a, b in zip(image.getpixel(point), (38, 56, 60))) <= 4 for point in probes)
         return panel if screen == "victory" else not panel
-    if screen == "menu":
-        r, g, b = image.getpixel((350, 270))
-        return max(abs(r - 241), abs(g - 189), abs(b - 114)) < 18
 
     if screen == "performance_report":
         # Sample the opaque dialog background across both report sections.

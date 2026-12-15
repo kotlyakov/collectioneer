@@ -71,6 +71,9 @@ adb logcat -c
 launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$package" | tr -d "\r" | tail -n 1)
 [[ "$launcher" == "$package/"* ]]
 adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 0'
+wait_for_screen menu build/android-start-menu.png
+adb shell input tap 480 328
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 wait_for_screen room build/android-packing.png
@@ -185,6 +188,8 @@ adb shell am force-stop "$package"
 cp build/android-logcat.txt build/android-before-restart.log
 adb logcat -c
 adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+adb shell input tap 480 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 restored_order=$(awk '/COLLECTIONEER_CAROUSEL_CHANGED / { selected = $NF } END { print selected }' build/android-logcat.txt)
 if [[ "$restored_order" != "$selected_order" ]]; then
@@ -229,6 +234,8 @@ cp build/android-logcat.txt build/android-before-report-restart.log
 adb shell am force-stop "$package"
 adb logcat -c
 adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+adb shell input tap 480 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 adb shell run-as "$package" cat files/performance-report.cfg | cmp - build/android-performance-report.cfg
@@ -261,6 +268,9 @@ adb shell am force-stop "$package"
 adb shell wm size 1170x540
 adb logcat -c
 adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+wait_for_screen menu build/android-start-menu-wide.png
+adb shell input tap 585 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 wait_for_screen wide_room build/android-packing-wide.png
@@ -285,6 +295,8 @@ adb shell cmd overlay list | grep -F "$cutout_overlay" >/dev/null
 adb shell cmd overlay enable-exclusive --category "$cutout_overlay"
 adb logcat -c
 adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+adb shell input tap 585 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 adb shell dumpsys window displays > build/android-cutout-window.txt
@@ -337,6 +349,8 @@ for order in 50 100; do
   adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < "build/android-order-$order.dat"
   adb logcat -c
   adb shell am start -W -n "$launcher"
+  wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+  adb shell input tap 480 270
   wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
   wait_for_log "COLLECTIONEER_CAROUSEL_CHANGED $order"
   wait_for_screen order_labels "build/android-order-$order.png" 1 "$left" "$center" "$right"
@@ -351,6 +365,8 @@ adb shell am force-stop "$package"
 adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/android-completed.dat
 adb logcat -c
 adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+adb shell input tap 480 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1000'
 wait_for_log 'COLLECTIONEER_VICTORY_READY'
 wait_for_screen victory build/android-victory.png
@@ -362,6 +378,8 @@ wait_for_screen victory_dismissed build/android-victory-dismissed.png
 adb shell am force-stop "$package"
 adb logcat -c
 adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+adb shell input tap 480 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1000'
 wait_for_log 'COLLECTIONEER_VICTORY_READY'
 wait_for_screen victory build/android-victory-reopened.png
@@ -389,9 +407,37 @@ cp build/android-logcat.txt build/android-before-restart.log
 adb shell am force-stop "$package"
 adb logcat -c
 adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 0'
+adb shell input tap 480 328
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 wait_for_screen room build/android-victory-restart-restored.png
 adb logcat -d > build/android-logcat.txt
 if grep -E 'COLLECTIONEER_VICTORY_READY|COLLECTIONEER_PROGRESS_RESTORED [1-9]|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
+  exit 1
+fi
+
+# Confirming New Game from the start screen must clear saved progress.
+adb shell am force-stop "$package"
+adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/android-completed.dat
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+wait_for_screen menu build/android-start-menu-saved.png
+adb shell input tap 480 328
+wait_for_log 'COLLECTIONEER_START_CONFIRMATION'
+adb exec-out screencap -p > build/android-start-confirmation.png
+adb shell input tap 480 270
+wait_for_log 'COLLECTIONEER_START_CANCELLED'
+adb shell -T "run-as $package cat files/room-checkpoint.dat" | cmp - build/android-completed.dat
+adb logcat -d >> build/android-before-restart.log
+adb logcat -c
+adb shell input tap 480 328
+wait_for_log 'COLLECTIONEER_START_CONFIRMATION'
+adb shell input tap 480 328
+wait_for_log 'COLLECTIONEER_START_NEW_GAME'
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+wait_for_screen room build/android-start-new-game.png
+if adb shell run-as "$package" test -f files/room-checkpoint.dat; then
+  echo 'Completed checkpoint remained after New Game' >&2
   exit 1
 fi

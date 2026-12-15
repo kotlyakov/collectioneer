@@ -1,29 +1,81 @@
 extends SceneTree
 
+var _path := "user://startup-smoke-%d.dat" % OS.get_process_id()
+
 func _initialize() -> void:
-    call_deferred("_run")
+	_run.call_deferred()
 
 func _require(condition: bool, message: String) -> bool:
-    if not condition:
-        push_error(message)
-        quit(1)
-    return condition
+	if not condition:
+		push_error(message)
+		quit(1)
+	return condition
+
+func _open_menu(scene: PackedScene) -> Node:
+	# Let deferred warehouse layout finish before simulating a relaunch.
+	await process_frame
+	await process_frame
+	var menu := scene.instantiate()
+	menu.save_path = _path
+	change_scene_to_node(menu)
+	await scene_changed
+	return menu
 
 func _run() -> void:
-    if not _require(ProjectSettings.get_setting("application/boot_splash/show_image") == false, "Boot splash image must remain disabled"):
-        return
-    var scene := load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene
-    if not _require(scene != null, "Project must load the warehouse scene"):
-        return
-    var room := scene.instantiate()
-    room.save_path = ""
-    root.add_child(room)
-    var camera := room.get_node_or_null("Camera3D") as Camera3D
-    if not _require(camera != null and camera.current, "The playable room must have an active camera"):
-        return
-    if not _require(room._session.items.size() == 1000 and room._session.orders.size() == 100, "Launch must load the complete gameplay session"):
-        return
-    if not _require(not room.has_node("SampleBox"), "Launch must load the real room"):
-        return
-    print("PASS: default scene opens the playable room with 1000 items and 100 orders")
-    quit(0)
+	DirAccess.remove_absolute(_path)
+	root.size = Vector2i(960, 540)
+	if not _require(ProjectSettings.get_setting("application/boot_splash/show_image") == false, "Boot splash image must remain disabled"):
+		return
+	var scene := load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene
+	var menu := await _open_menu(scene)
+	if not _require(menu.name == "StartMenu", "Project must load the start menu"):
+		return
+	var new_game := menu.find_child("NewGame", true, false) as Button
+	var resume := menu.find_child("ContinueGame", true, false) as Button
+	await process_frame
+	if not _require(new_game.get_global_rect().get_center() == Vector2(480, 328) and resume.get_global_rect().get_center() == Vector2(480, 270), "Startup controls must be centered at 960×540"):
+		return
+	if not _require(resume.disabled, "Continue must be disabled before the first save"):
+		return
+	new_game.pressed.emit()
+	await scene_changed
+	var room := current_scene
+	var camera := room.get_node_or_null("Camera3D") as Camera3D
+	if not _require(camera != null and camera.current and room._session.items.size() == 1000 and room._session.orders.size() == 100 and not room.has_node("SampleBox"), "New Game must open the real, playable warehouse"):
+		return
+	for body in room._heap_bodies:
+		if room._fulfillment.can_deliver(body.get_meta("item_id"), 1):
+			room._pack(body, 1)
+			break
+	menu = await _open_menu(scene)
+	var before := FileAccess.get_file_as_bytes(_path)
+	new_game = menu.find_child("NewGame", true, false) as Button
+	resume = menu.find_child("ContinueGame", true, false) as Button
+	if not _require(not before.is_empty() and not resume.disabled, "A valid checkpoint must enable Continue"):
+		return
+	new_game.pressed.emit()
+	if not _require(menu._confirming and FileAccess.get_file_as_bytes(_path) == before, "New Game must ask before deleting progress"):
+		return
+	resume.pressed.emit()
+	if not _require(not menu._confirming and FileAccess.get_file_as_bytes(_path) == before, "Cancelling must preserve the checkpoint bytes"):
+		return
+	resume.pressed.emit()
+	await scene_changed
+	if not _require(current_scene._deliveries.size() == 1, "Continue must restore the actual accepted item"):
+		return
+	menu = await _open_menu(scene)
+	new_game = menu.find_child("NewGame", true, false) as Button
+	new_game.pressed.emit()
+	new_game.pressed.emit()
+	await scene_changed
+	if not _require(not FileAccess.file_exists(_path) and current_scene._heap_bodies.size() == 1000 and current_scene._deliveries.is_empty(), "Confirmed New Game must clear progress and start a fresh room"):
+		return
+	var corrupt := FileAccess.open(_path, FileAccess.WRITE)
+	corrupt.store_string("invalid save")
+	corrupt.close()
+	menu = await _open_menu(scene)
+	if not _require(menu.find_child("ContinueGame", true, false).disabled, "An invalid checkpoint must disable Continue"):
+		return
+	DirAccess.remove_absolute(_path)
+	print("PASS: default project opens the start menu, restores a valid session, and safely starts a new one")
+	quit(0)

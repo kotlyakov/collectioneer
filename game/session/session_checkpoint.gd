@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Fulfillment = preload("res://session/order_fulfillment.gd")
+
 const VERSION := 31
 const MAX_BYTES := 160_000
 
@@ -33,3 +35,32 @@ static func read(path: String) -> Dictionary:
 		return {}
 	var data: Variant = bytes_to_var(bytes)
 	return data if data is Dictionary else {}
+
+static func read_for_session(path: String, session: Dictionary) -> Dictionary:
+	var state := read(path)
+	if state.get("version") != VERSION or state.get("seed") != session.seed:
+		return {}
+	var deliveries: Variant = state.get("deliveries")
+	var poses: Variant = state.get("poses")
+	if not deliveries is Array or not poses is Dictionary or not state.get("selected") is int:
+		return {}
+	if deliveries.size() + poses.size() != session.items.size():
+		return {}
+	var valid_ids := {}
+	for item: Dictionary in session.items:
+		valid_ids[item.id] = true
+	var trial := Fulfillment.new(session)
+	for entry in deliveries:
+		if not entry is Vector2i or poses.has(entry.x) or not trial.deliver(entry.x, entry.y):
+			return {}
+	for id in poses:
+		if not id is int or not valid_ids.has(id) or not valid_pose(poses[id]):
+			return {}
+	return state
+
+static func valid_pose(pose: Variant) -> bool:
+	if not pose is Transform3D or not pose.origin.is_finite() or not pose.basis.is_finite():
+		return false
+	var point: Vector3 = pose.origin
+	var determinant: float = pose.basis.determinant()
+	return absf(point.x) <= 6.1 and absf(point.z) <= 4.6 and point.y >= -0.10 and point.y <= 3.5 and absf(determinant - 1.0) < 0.05
