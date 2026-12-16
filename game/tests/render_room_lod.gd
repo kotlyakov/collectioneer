@@ -66,6 +66,10 @@ func _render() -> void:
 			renderer.free()
 			_fail("The merged mug has an open seam between the body and the rim")
 			return
+		if type == "manual_typewriter_model" and (not _typewriter_carriage_has_support(detail, size) or not _typewriter_carriage_has_support(merged, size)):
+			renderer.free()
+			_fail("The typewriter carriage is disconnected from the rear housing")
+			return
 		var caption: String = SHORT_CAPTIONS.get(type, item.name)
 		_add_tile(viewport, detail, row, 0, size, "Подробная", caption)
 		_add_tile(viewport, merged, row, 1, size, "Склад", caption)
@@ -152,6 +156,20 @@ func _mug_rim_joins_body(mesh: ArrayMesh, height: float) -> bool:
 		if relative_y > 0.085 and relative_y < 0.145 and normals[index].y < -0.5:
 			rim_bottom = minf(rim_bottom, relative_y)
 	return body_top > rim_bottom
+
+func _typewriter_carriage_has_support(mesh: ArrayMesh, size: Vector3) -> bool:
+	var arrays := mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for offset in range(0, indices.size(), 3):
+		var a := positions[indices[offset]] / size
+		var b := positions[indices[offset + 1]] / size
+		var c := positions[indices[offset + 2]] / size
+		if maxf(a.z, maxf(b.z, c.z)) >= -0.10:
+			continue
+		if minf(a.y, minf(b.y, c.y)) < -0.13 and maxf(a.y, maxf(b.y, c.y)) > 0.225:
+			return true
+	return false
 
 func _all_tiles_visible(image: Image) -> bool:
 	var background := image.get_pixel(0, 0)

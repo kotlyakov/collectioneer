@@ -30,6 +30,7 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			for row in 3:
 				for key in 6:
 					shapes._box(surface, size, Vector3((key - 2.5) * 0.12, -0.023 + row * 0.026, 0.31 - row * 0.13), Vector3(0.088, 0.08, 0.103))
+			shapes._box(surface, size, Vector3(0, 0.055, -0.29), Vector3(0.78, 0.44, 0.28))
 			_roller(surface, shapes, size, Vector3(0, 0.32, -0.29), 0.86, 0.22, 0.23)
 			_tilt(surface, shapes, size, Vector3(0, 0.31, -0.41), Vector3(0.67, 0.34, 0.06), 0.11)
 			shapes._box(surface, size, Vector3(0.445, 0.38, -0.22), Vector3(0.10, 0.08, 0.28))
