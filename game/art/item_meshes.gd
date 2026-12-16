@@ -56,7 +56,8 @@ static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
 			cup.rings = 8
 			cup.ring_segments = 6
 			_append(surface, cup, size, Vector3(-0.13, 0.15, 0), Vector3(0.74, 0.6, 1))
-			_cylinder(surface, size, Vector3(-0.13, -0.21, 0), Vector3(0.72, 0.55, 0.95), 16)
+			# Join the body to the lower rim so the reduced mesh has no daylight seam.
+			_cylinder(surface, size, Vector3(-0.13, -0.1775, 0), Vector3(0.72, 0.615, 0.95), 16)
 			_append(surface, cup, size, Vector3(0.28, 0.02, 0), Vector3(0.43, 0.66, 0.31), Basis(Vector3.RIGHT, PI / 2))
 		"ball":
 			var ball := SphereMesh.new()

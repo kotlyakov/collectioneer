@@ -4,7 +4,10 @@ const Session := preload("res://session/order_session.gd")
 const ItemMeshes := preload("res://art/item_meshes.gd")
 const Dock := preload("res://ui/order_dock.gd")
 const RoomItemRender := preload("res://scenes/room_item_render.gd")
-const REQUIRED_ITEMS := ["bike_spoked_wheel_model", "manual_typewriter_model"]
+const SHORT_CAPTIONS := {
+	"bike_spoked_wheel_model": "Велосипедное колесо",
+	"manual_typewriter_model": "Пишущая машинка",
+}
 const TILE := 256
 const ROWS := 3
 
@@ -21,11 +24,11 @@ func _render() -> void:
 	var simplified_type := ""
 	for index in Session.CATALOG.size():
 		var item: Dictionary = Session.CATALOG[index]
-		if not item.type in REQUIRED_ITEMS and not simplified_type.is_empty():
+		if not item.type in SHORT_CAPTIONS and not simplified_type.is_empty():
 			continue
 		var color: Color = item.get("color", Dock.realistic_item_color(item.type, index))
 		var detail := ItemMeshes.make(item.type, item.size_m, color)
-		if item.type in REQUIRED_ITEMS:
+		if item.type in SHORT_CAPTIONS:
 			samples[item.type] = item.merged({"detail": detail})
 		elif _triangles(detail) > 200 and _palette(detail).size() > 1:
 			var reduced := ItemMeshes.make_room_mesh(detail)
@@ -42,7 +45,7 @@ func _render() -> void:
 	var renderer := RoomItemRender.new()
 	renderer.configure(geometry)
 	var viewport := _create_viewport()
-	var types := REQUIRED_ITEMS + [simplified_type]
+	var types := SHORT_CAPTIONS.keys() + [simplified_type]
 	for row in types.size():
 		var type: String = types[row]
 		var item: Dictionary = samples[type]
@@ -59,8 +62,13 @@ func _render() -> void:
 			_fail("Unexpected visible warehouse palette or detail level for " + type)
 			return
 		var size: Vector3 = item.size_m
-		_add_tile(viewport, detail, row, 0, size, "Подробная", item.name)
-		_add_tile(viewport, merged, row, 1, size, "Склад", item.name)
+		if type == "mug" and not _mug_rim_joins_body(merged, size.y):
+			renderer.free()
+			_fail("The merged mug has an open seam between the body and the rim")
+			return
+		var caption: String = SHORT_CAPTIONS.get(type, item.name)
+		_add_tile(viewport, detail, row, 0, size, "Подробная", caption)
+		_add_tile(viewport, merged, row, 1, size, "Склад", caption)
 		print("ROOM_LOD ", type, " triangles=", _triangles(detail), "/", _triangles(merged), " colors=", full_palette.size())
 	renderer.free()
 	if not args.is_empty():
@@ -108,6 +116,7 @@ func _add_tile(viewport: SubViewport, mesh: ArrayMesh, row: int, column: int, si
 	label.text = "%s\n%s · %d треуг." % [item_name, detail, _triangles(mesh)]
 	label.position = Vector2(column * TILE + 8, row * TILE + 207)
 	label.size.x = TILE - 16
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	viewport.add_child(label)
 
@@ -124,6 +133,25 @@ func _palette(mesh: ArrayMesh) -> Array:
 	var keys := unique.keys()
 	keys.sort()
 	return keys
+
+func _mug_rim_joins_body(mesh: ArrayMesh, height: float) -> bool:
+	var arrays := mesh.surface_get_arrays(0)
+	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var body_top := -INF
+	var rim_bottom := INF
+	for index: int in arrays[Mesh.ARRAY_INDEX]:
+		# Use the left half, away from the handle, and sample the upward
+		# cylinder cap and downward lower surface of the rounded rim.
+		var point := positions[index]
+		if point.x >= 0.0:
+			continue
+		var relative_y := point.y / height
+		if relative_y > 0.05 and relative_y < 0.145 and normals[index].y > 0.9:
+			body_top = maxf(body_top, relative_y)
+		if relative_y > 0.085 and relative_y < 0.145 and normals[index].y < -0.5:
+			rim_bottom = minf(rim_bottom, relative_y)
+	return body_top > rim_bottom
 
 func _all_tiles_visible(image: Image) -> bool:
 	var background := image.get_pixel(0, 0)
