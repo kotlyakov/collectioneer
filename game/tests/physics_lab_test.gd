@@ -67,6 +67,11 @@ func _run() -> void:
 	parcel.angular_velocity = Vector3.ZERO
 	for frame in range(45):
 		await physics_frame
+	var parcel_shape := parcel.get_node("Collision") as CollisionShape3D
+	var parcel_mesh := parcel.get_node("Mesh") as MeshInstance3D
+	var box := parcel_shape.shape as BoxShape3D
+	var resting_size := box.size
+	var resting_bottom := parcel_shape.position.y - resting_size.y * 0.5
 	var load_body := RigidBody3D.new()
 	load_body.mass = 4.0
 	load_body.position = parcel.position + Vector3.UP * 0.30
@@ -77,16 +82,34 @@ func _run() -> void:
 	load_body.add_child(collision)
 	lab.add_child(load_body)
 	var peak := 0.0
+	var minimum_height := resting_size.y
 	for frame in range(100):
 		await physics_frame
 		peak = maxf(peak, parcel.compression)
+		minimum_height = minf(minimum_height, box.size.y)
+		var visual_height := parcel_mesh.get_aabb().size.y * parcel_mesh.scale.y
+		if not require(is_equal_approx(visual_height, box.size.y)
+				and is_equal_approx(parcel_mesh.position.y, parcel_shape.position.y),
+				"Visible parcel and collision bounds must agree under load"):
+			return
+		if not require(is_equal_approx(parcel_shape.position.y - box.size.y * 0.5, resting_bottom)
+				and is_equal_approx(box.size.x, resting_size.x) and is_equal_approx(box.size.z, resting_size.z),
+				"Compression must preserve the parcel floor face"):
+			return
 	if not require(peak > 0.05, "An actual overhead contact must compress the parcel, observed %.3f" % peak):
+		return
+	if not require(minimum_height < resting_size.y * 0.95, "The collision box must actually shrink under load"):
 		return
 	load_body.queue_free()
 	for frame in range(70):
 		await physics_frame
 	if not require(parcel.compression < 0.01, "Unloaded parcel must recover"):
 		return
+	if not require(box.size.is_equal_approx(resting_size) and parcel_mesh.scale.is_equal_approx(Vector3.ONE)
+			and is_zero_approx(parcel_shape.position.y) and is_zero_approx(parcel_mesh.position.y),
+			"Collision box and visible mesh must return to the rest pose"):
+		return
+	print("PASS: soft parcel collision height %.3f → %.3f → %.3f m" % [resting_size.y, minimum_height, box.size.y])
 	lab._disturb_and_measure()
 	for frame in range(180):
 		await physics_frame
