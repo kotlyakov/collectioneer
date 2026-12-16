@@ -48,8 +48,8 @@ func _run() -> void:
 		return
 	light.queue_free()
 	heavy.queue_free()
-	for frame in range(240):
-		await physics_frame
+	if not await _check_floor_drop(lab):
+		return
 	var hidden := 0
 	for item: RigidBody3D in lab.items:
 		var center := item.global_position
@@ -120,3 +120,57 @@ func _run() -> void:
 		names[item.name] = true
 	print("PASS: 1000 unique bodies, reproducible placement, mass response, collision and reversible compression %.3f" % peak)
 	quit(0)
+
+
+func _check_floor_drop(lab: Node3D) -> bool:
+	const RADIUS := 0.1
+	const DROP_HEIGHT := 3.9
+	const PENETRATION_TOLERANCE := 0.035
+	const REST_TOLERANCE := 0.012
+	var probes: Array[RigidBody3D] = []
+	var contacts := {}
+	var lowest_points := []
+	for mass in [0.25, 2.0]:
+		var probe := RigidBody3D.new()
+		probe.mass = mass
+		# Both lanes sit outside the central heap and inside the floor edges.
+		probe.position = Vector3(-5.35 if probes.is_empty() else 5.35, DROP_HEIGHT + RADIUS, 0)
+		probe.contact_monitor = true
+		probe.max_contacts_reported = 4
+		var collider := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = RADIUS
+		collider.shape = sphere
+		probe.add_child(collider)
+		probe.body_entered.connect(func(body: Node):
+			if body is StaticBody3D and body.position.y < 0.0 and not contacts.has(probe.mass):
+				contacts[probe.mass] = Engine.get_physics_frames()
+		)
+		lab.add_child(probe)
+		probes.append(probe)
+		lowest_points.append(probe.position.y - RADIUS)
+
+	var started := Engine.get_physics_frames()
+	for frame in range(240):
+		await physics_frame
+		for index in probes.size():
+			lowest_points[index] = minf(lowest_points[index], probes[index].position.y - RADIUS)
+
+	var floor_contact_frames: Array[int] = []
+	for index in probes.size():
+		var probe := probes[index]
+		if not require(contacts.has(probe.mass), "A dropped probe must contact the floor"):
+			return false
+		var contact_frame: int = contacts[probe.mass] - started
+		var rest_bottom := probe.position.y - RADIUS
+		if not require(lowest_points[index] >= -PENETRATION_TOLERANCE
+				and absf(rest_bottom) <= REST_TOLERANCE and probe.linear_velocity.length() < 0.02,
+				"Drop must settle at the floor without tunneling, mass %.2f minimum %.4f rest %.4f" %
+				[probe.mass, lowest_points[index], rest_bottom]):
+			return false
+		floor_contact_frames.append(contact_frame)
+		print("PASS: drop %.2f kg from %.2f m, floor contact tick %d, lowest %.4f m, rested %.4f m" %
+				[probe.mass, DROP_HEIGHT, contact_frame, lowest_points[index], rest_bottom])
+		probe.queue_free()
+	return require(abs(floor_contact_frames[0] - floor_contact_frames[1]) <= 1,
+			"Both masses dropped from the same height must contact the floor on the same physics tick")
