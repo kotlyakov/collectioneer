@@ -313,6 +313,26 @@ grep -E 'COLLECTIONEER_(GAMEPLAY|BATCH|RENDER)_RESULT ' build/android-logcat.txt
 adb shell run-as "$package" cat files/performance-report.cfg > build/android-performance-report.cfg
 grep -Fq '[100]' build/android-performance-report.cfg
 grep -Fq '[75]' build/android-performance-report.cfg
+/usr/bin/python3 - <<'PY'
+import json
+import os
+from pathlib import Path
+import re
+
+# Godot's summary is a multiline quoted Variant, so parse just metadata keys.
+sections = re.split(r"^\[(100|75)\]\s*$", Path("build/android-performance-report.cfg").read_text(), flags=re.M)
+report = dict(zip(sections[1::2], sections[2::2]))
+seeds = []
+for scale in ("100", "75"):
+    entry = {key: json.loads(value) for key, value in re.findall(
+        r"^(build|os|os_version|viewport_width|viewport_height|seed)=(.+)$", report[scale], flags=re.M
+    )}
+    assert entry["build"] == os.environ["BUILD_LABEL"], scale
+    assert entry["os"] == "Android" and entry["os_version"].strip(), scale
+    assert (entry["viewport_width"], entry["viewport_height"]) == (960, 540), scale
+    seeds.append(entry["seed"])
+assert isinstance(seeds[0], int) and seeds[0] == seeds[1]
+PY
 adb shell input tap 906 40
 wait_for_log 'COLLECTIONEER_PERFORMANCE_REPORT_OPENED'
 wait_for_screen performance_report build/android-performance-report.png

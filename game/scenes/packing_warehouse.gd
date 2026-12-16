@@ -30,6 +30,7 @@ var _previous_camera_pose := Transform3D.IDENTITY
 var _previous_camera_fov := 0.0
 var _idle_render_peak := Vector3i.ZERO
 var _camera_render_peak := Vector3i.ZERO
+var _measure_viewport_size := Vector2i.ZERO
 var _measure_start := 0
 var _previous_frame := 0
 var _previous_render_scale := 1.0
@@ -242,11 +243,11 @@ func _physics_process(delta: float) -> void:
 	for body: RigidBody3D in _moving.values():
 		_stabilize_floor_contact(body)
 
-const PERFORMANCE_REPORT_PATH := "user://performance-report.cfg"
+var performance_report_path := "user://performance-report.cfg"
 
 func performance_report() -> String:
 	var report := ConfigFile.new()
-	report.load(PERFORMANCE_REPORT_PATH)
+	report.load(performance_report_path)
 	var entries := PackedStringArray()
 	for scale in ["100", "75"]:
 		if report.has_section_key(scale, "summary"):
@@ -258,6 +259,7 @@ func performance_report() -> String:
 func measure_gameplay(scale_3d := 1.0) -> void:
 	if is_processing():
 		return
+	_measure_viewport_size = Vector2i(get_viewport().get_visible_rect().size)
 	_previous_render_scale = get_viewport().scaling_3d_scale
 	get_viewport().scaling_3d_scale = scale_3d
 	_frame_samples.clear()
@@ -320,14 +322,23 @@ func _process(_delta: float) -> void:
 	])
 	if OS.is_debug_build():
 		var report := ConfigFile.new()
-		report.load(PERFORMANCE_REPORT_PATH)
-		var build := str(ProjectSettings.get_setting("application/config/version"))
+		report.load(performance_report_path)
+		var build := str(ProjectSettings.get_setting("application/config/version", "")).strip_edges()
+		if build.is_empty():
+			build = "Разработка"
 		var summary := "%s · 3D %d%%\nОбщий: %s\nБез жеста: %s\nКамера: %s\nПеретаскивание: %s\nМеши: %s\nВызовы отрисовки — покой %d, камера %d" % [
 			build, percent, _stats.text, idle_summary, camera_summary, drag_summary, batch_summary,
 			_idle_render_peak.x, _camera_render_peak.x
 		]
-		report.set_value(str(percent), "summary", summary)
-		if report.save(PERFORMANCE_REPORT_PATH) != OK:
+		var section := str(percent)
+		report.set_value(section, "summary", summary)
+		report.set_value(section, "build", build)
+		report.set_value(section, "os", OS.get_name())
+		report.set_value(section, "os_version", OS.get_version())
+		report.set_value(section, "viewport_width", _measure_viewport_size.x)
+		report.set_value(section, "viewport_height", _measure_viewport_size.y)
+		report.set_value(section, "seed", _session.seed)
+		if report.save(performance_report_path) != OK:
 			push_warning("Could not save gameplay performance report")
 
 func _render_counters() -> Vector3i:

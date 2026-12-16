@@ -641,5 +641,36 @@ func _run() -> void:
 		await physics_frame
 	if not require(game._item_render._body_cells.has(neighbor_id) and not game._item_render._moving_meshes.has(neighbor_id), "A stabilized body must return to the resting batch"):
 		return
+	if not _check_performance_report(game):
+		return
 	print("PASS: heap, delivery, carousel snap, auto-close and removal, static room furniture")
 	quit(0)
+
+
+func _check_performance_report(game: Node) -> bool:
+	var path := "user://performance-report-test-%d.cfg" % OS.get_process_id()
+	game.performance_report_path = path
+	var legacy := ConfigFile.new()
+	legacy.set_value("100", "summary", "Legacy summary")
+	if not require(legacy.save(path) == OK and game.performance_report() == "Legacy summary",
+			"Older reports without metadata must remain readable"):
+		return false
+	game.measure_gameplay(0.75)
+	# Exercise the normal completion path without a ten-second wall-clock delay.
+	var now := Time.get_ticks_usec()
+	game._measure_start = now - 11_000_000
+	game._previous_frame = now - 16_666
+	game._process(0.016)
+	var report := ConfigFile.new()
+	var loaded := report.load(path)
+	DirAccess.remove_absolute(path)
+	var viewport_size := Vector2i(root.get_visible_rect().size)
+	return require(loaded == OK and report.get_value("100", "summary", "") == "Legacy summary"
+			and not report.has_section_key("100", "seed") and report.has_section_key("75", "summary")
+			and not str(report.get_value("75", "build", "")).is_empty()
+			and report.get_value("75", "os", "") == OS.get_name()
+			and report.get_value("75", "os_version", "") == OS.get_version()
+			and report.get_value("75", "viewport_width", 0) == viewport_size.x
+			and report.get_value("75", "viewport_height", 0) == viewport_size.y
+			and report.get_value("75", "seed", 0) == game._session.seed,
+			"A new sample must record its own build, OS, viewport and seed without changing legacy samples")
