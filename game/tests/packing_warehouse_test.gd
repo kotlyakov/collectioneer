@@ -527,6 +527,34 @@ func _run() -> void:
 	var camera := game.get_node("Camera3D") as Camera3D
 	for frame in range(3):
 		await physics_frame
+	# The real screen release must respect the visible edge of the active crate.
+	var active_rect: Rect2 = dock._buttons[1].get_global_rect().intersection(dock._queue.get_global_rect())
+	var edge := Vector2(active_rect.get_center().x, active_rect.position.y)
+	var inactive: Vector2 = dock._buttons[2].get_global_rect().get_center()
+	if not require(dock._queue.get_global_rect().has_point(inactive) and dock._buttons[2].get_global_rect().has_point(inactive), "Inactive crate must be visible for the drop check"):
+		return
+	for outside: Vector2 in [edge - Vector2(0, 0.5), inactive]:
+		var outside_press := InputEventScreenTouch.new()
+		outside_press.position = camera.unproject_position(wanted.position)
+		outside_press.pressed = true
+		root.push_input(outside_press)
+		for frame in range(3):
+			await physics_frame
+		if not require(game._grabbed == wanted, "Boundary check must start from a real grab"):
+			return
+		var outside_release := InputEventScreenTouch.new()
+		outside_release.position = outside
+		root.push_input(outside_release)
+		if not require(game._grabbed == null and game._heap_bodies.has(wanted) and game._deliveries.is_empty()
+				and game._fulfillment.remaining(1) == initial and game._packed[1].is_empty(),
+				"Releasing above the active boundary or on an inactive crate must not pack the item"):
+			return
+		wanted.freeze = true
+		wanted.position = Vector3(3.35, 0.8, -1.0)
+		wanted.linear_velocity = Vector3.ZERO
+		wanted.angular_velocity = Vector3.ZERO
+		await physics_frame
+		await physics_frame
 	var neighbor := bad
 	neighbor.freeze = true
 	neighbor.position = wanted.position + Vector3(0.45, 0, 0)
@@ -550,9 +578,9 @@ func _run() -> void:
 	if not require(moving_mesh != null and moving_mesh.get_parent() == wanted and not game._item_render._body_cells.has(id), "Moving mesh must follow its body and leave the resting batch"):
 		return
 	var release := InputEventScreenTouch.new()
-	release.position = drop
+	release.position = edge + Vector2(0, 0.5)
 	root.push_input(release)
-	if not require(wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial - 1 and game._packed[1].size() == 1 and game._packed[1][0].type == wanted_type, "Valid item must be placed in one slot exactly once"):
+	if not require(wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial - 1 and game._packed[1].size() == 1 and game._packed[1][0].type == wanted_type, "Releasing just inside the active boundary must place exactly one item"):
 		return
 	if not require(not game._item_render._body_cells.has(id) and not game._item_render._moving_meshes.has(id), "Packed object must leave both render paths"):
 		return
