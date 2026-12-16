@@ -238,12 +238,20 @@ func _ready() -> void:
 			var report_text: String = get_parent().performance_report(true)
 			if report_text.is_empty():
 				return
+			copy_button.disabled = true
 			DisplayServer.clipboard_set(report_text)
-			if DisplayServer.clipboard_get() == report_text:
-				copy_button.text = "Скопировано"
-				print("COLLECTIONEER_PERFORMANCE_REPORT_COPIED")
-			else:
-				copy_button.text = "Повторить"
+			# Android posts the clipboard write to its UI thread.
+			for attempt in range(10):
+				await get_tree().create_timer(0.1).timeout
+				if not report_dialog.visible:
+					return
+				if DisplayServer.clipboard_get() == report_text:
+					copy_button.text = "Скопировано"
+					copy_button.disabled = false
+					print("COLLECTIONEER_PERFORMANCE_REPORT_COPIED")
+					return
+			copy_button.text = "Повторить"
+			copy_button.disabled = false
 		)
 		report_button.pressed.connect(func():
 			copy_button.disabled = get_parent().performance_report(true).is_empty()
