@@ -30,6 +30,7 @@ var _previous_camera_pose := Transform3D.IDENTITY
 var _previous_camera_fov := 0.0
 var _idle_render_peak := Vector3i.ZERO
 var _camera_render_peak := Vector3i.ZERO
+var _active_bodies_peak := 0
 var _measure_viewport_size := Vector2i.ZERO
 var _measure_start := 0
 var _previous_frame := 0
@@ -240,6 +241,8 @@ func _physics_process(delta: float) -> void:
 		_dock.follow_carry(_touches.values()[0])
 	if is_instance_valid(_room):
 		_room.update_view(camera.global_position)
+	if is_processing() and Time.get_ticks_usec() >= _measure_start:
+		_active_bodies_peak = maxi(_active_bodies_peak, _moving.size())
 	for body: RigidBody3D in _moving.values():
 		_stabilize_floor_contact(body)
 
@@ -262,6 +265,8 @@ func performance_report(include_context := false) -> String:
 				report.get_value(section, "viewport_height", 0),
 				report.get_value(section, "seed", 0),
 			]
+		if include_context and report.has_section_key(section, "active_bodies_peak"):
+			summary += "\nПик активных тел: %d" % report.get_value(section, "active_bodies_peak")
 		entries.append(summary)
 	if entries.is_empty() and not include_context:
 		return "Сначала выполните замер игровой комнаты."
@@ -279,6 +284,7 @@ func measure_gameplay(scale_3d := 1.0) -> void:
 	_idle_samples.clear()
 	_idle_render_peak = Vector3i.ZERO
 	_camera_render_peak = Vector3i.ZERO
+	_active_bodies_peak = 0
 	_previous_camera_pose = camera.transform
 	_previous_camera_fov = camera.fov
 	_measure_start = Time.get_ticks_usec() + 1_000_000
@@ -349,6 +355,7 @@ func _process(_delta: float) -> void:
 		report.set_value(section, "viewport_width", _measure_viewport_size.x)
 		report.set_value(section, "viewport_height", _measure_viewport_size.y)
 		report.set_value(section, "seed", _session.seed)
+		report.set_value(section, "active_bodies_peak", _active_bodies_peak)
 		if report.save(performance_report_path) != OK:
 			push_warning("Could not save gameplay performance report")
 

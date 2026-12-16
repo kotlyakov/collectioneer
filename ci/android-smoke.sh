@@ -206,6 +206,9 @@ wait_for_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
 grep -Eq 'COLLECTIONEER_GAMEPLAY_RESULT scale=100 .*drag\[p95' build/android-logcat.txt
 wait_for_log 'COLLECTIONEER_BATCH_RESULT scale=100'
 grep -Eq 'COLLECTIONEER_BATCH_RESULT scale=100 cells=[1-9][0-9]* .*geometry_ms=[0-9.]+ commit_ms=[0-9.]+' build/android-logcat.txt
+# Keep the sample taken during a real drag, before the pan test overwrites it.
+adb shell run-as "$package" cat files/performance-report.cfg > build/android-performance-report-drag.cfg
+grep -Eq '^active_bodies_peak=[1-9][0-9]*$' build/android-performance-report-drag.cfg
 # Exercise the shared zoom path on the installed APK and inspect the scene
 # below the controls, above the carton list.
 adb exec-out screencap -p > build/android-before-zoom.png
@@ -325,11 +328,12 @@ report = dict(zip(sections[1::2], sections[2::2]))
 seeds = []
 for scale in ("100", "75"):
     entry = {key: json.loads(value) for key, value in re.findall(
-        r"^(build|os|os_version|viewport_width|viewport_height|seed)=(.+)$", report[scale], flags=re.M
+        r"^(build|os|os_version|viewport_width|viewport_height|seed|active_bodies_peak)=(.+)$", report[scale], flags=re.M
     )}
     assert entry["build"] == os.environ["BUILD_LABEL"], scale
     assert entry["os"] == "Android" and entry["os_version"].strip(), scale
     assert (entry["viewport_width"], entry["viewport_height"]) == (960, 540), scale
+    assert isinstance(entry["active_bodies_peak"], int) and 0 <= entry["active_bodies_peak"] <= 1000, scale
     seeds.append(entry["seed"])
 assert isinstance(seeds[0], int) and seeds[0] == seeds[1]
 PY

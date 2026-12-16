@@ -657,9 +657,27 @@ func _check_performance_report(game: Node) -> bool:
 			"Older reports without metadata must remain readable"):
 		return false
 	game.measure_gameplay(0.75)
+	var probe: RigidBody3D
+	for body: RigidBody3D in game._heap_bodies:
+		if body.freeze and not game._moving.has(body.get_instance_id()):
+			probe = body
+			break
+	if not require(probe != null, "Peak test needs a resting item to wake"):
+		return false
+	game._activate(probe)
+	game._physics_process(0.0)
+	if not require(game._active_bodies_peak == 0, "Warmup must not affect the measured peak"):
+		return false
 	# Exercise the normal completion path without a ten-second wall-clock delay.
 	var now := Time.get_ticks_usec()
 	game._measure_start = now - 11_000_000
+	var sampled_peak: int = game._moving.size()
+	game._physics_process(0.0)
+	probe.sleeping = true
+	game._sync_sleep_state(probe)
+	if not require(game._moving.size() < sampled_peak and game._active_bodies_peak == sampled_peak,
+			"A wake that ends before the render sample must remain in the measured peak"):
+		return false
 	game._previous_frame = now - 16_666
 	game._process(0.016)
 	var report := ConfigFile.new()
@@ -675,10 +693,13 @@ func _check_performance_report(game: Node) -> bool:
 			and report.get_value("75", "viewport_width", 0) == viewport_size.x
 			and report.get_value("75", "viewport_height", 0) == viewport_size.y
 			and report.get_value("75", "seed", 0) == game._session.seed
+			and not report.has_section_key("100", "active_bodies_peak")
+			and report.get_value("75", "active_bodies_peak", -1) == sampled_peak
 			and copied.begins_with("Legacy summary\n\n")
 			and copied.contains(report.get_value("75", "summary", ""))
 			and copied.contains("ОС: %s %s" % [OS.get_name(), OS.get_version()])
 			and copied.contains("Игровая область: %d×%d · seed %d" %
 					[viewport_size.x, viewport_size.y, game._session.seed])
+			and copied.contains("Пик активных тел: %d" % sampled_peak)
 			and game.performance_report(true).is_empty(),
-			"A new sample must record its own build, OS, viewport and seed without changing legacy samples")
+			"A new sample must record its own build, OS, viewport, seed and active body peak without changing legacy samples")
