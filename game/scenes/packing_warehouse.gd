@@ -381,7 +381,7 @@ func _wake_item(body: RigidBody3D) -> void:
 		_tutorial.offer("pile")
 	_dock.begin_carry(_geometry[body.get_meta("item_type")][0])
 	if OS.is_debug_build():
-		print("COLLECTIONEER_ITEM_GRABBED")
+		print("COLLECTIONEER_ITEM_GRABBED ", body.get_meta("item_type"))
 
 func _activate(body: RigidBody3D) -> void:
 	_unindex_resting(body)

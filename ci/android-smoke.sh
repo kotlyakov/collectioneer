@@ -660,3 +660,17 @@ if adb shell run-as "$package" test -f files/room-checkpoint.dat; then
   echo 'Completed checkpoint remained after New Game' >&2
   exit 1
 fi
+
+# Start from the baked heap left by New Game. Move the globe aside, then
+# touch the same point to pick up the cufflink that it had covered.
+adb shell input swipe 480 236 700 300 1000
+wait_for_log 'COLLECTIONEER_ITEM_GRABBED mini_school_globe'
+sleep 2
+adb exec-out screencap -p > build/android-start-uncovered-heap.png
+adb shell input tap 480 236
+wait_for_log 'COLLECTIONEER_ITEM_GRABBED cufflink'
+adb exec-out screencap -p > build/android-start-uncovered-cufflink.png
+if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
+  echo 'Moving the occluder or picking up the cufflink altered the order' >&2
+  exit 1
+fi
