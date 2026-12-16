@@ -245,14 +245,25 @@ func _physics_process(delta: float) -> void:
 
 var performance_report_path := "user://performance-report.cfg"
 
-func performance_report() -> String:
+func performance_report(include_context := false) -> String:
 	var report := ConfigFile.new()
 	report.load(performance_report_path)
 	var entries := PackedStringArray()
-	for scale in ["100", "75"]:
-		if report.has_section_key(scale, "summary"):
-			entries.append(report.get_value(scale, "summary"))
-	if entries.is_empty():
+	for section in ["100", "75"]:
+		if not report.has_section_key(section, "summary"):
+			continue
+		var summary: String = report.get_value(section, "summary")
+		if include_context and report.has_section_key(section, "build"):
+			summary += "\nСборка: %s · ОС: %s %s\nИгровая область: %d×%d · seed %d" % [
+				report.get_value(section, "build"),
+				report.get_value(section, "os", ""),
+				report.get_value(section, "os_version", ""),
+				report.get_value(section, "viewport_width", 0),
+				report.get_value(section, "viewport_height", 0),
+				report.get_value(section, "seed", 0),
+			]
+		entries.append(summary)
+	if entries.is_empty() and not include_context:
 		return "Сначала выполните замер игровой комнаты."
 	return "\n\n".join(entries)
 

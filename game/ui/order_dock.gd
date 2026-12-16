@@ -231,10 +231,30 @@ func _ready() -> void:
 		report_dialog.title = "Отчёт о плавности"
 		report_dialog.ok_button_text = "Закрыть"
 		add_child(report_dialog)
+		var copy_button := report_dialog.add_button("Копировать", true, "copy")
+		report_dialog.custom_action.connect(func(action: StringName):
+			if action != &"copy":
+				return
+			var report_text: String = get_parent().performance_report(true)
+			if report_text.is_empty():
+				return
+			DisplayServer.clipboard_set(report_text)
+			if DisplayServer.clipboard_get() == report_text:
+				copy_button.text = "Скопировано"
+				print("COLLECTIONEER_PERFORMANCE_REPORT_COPIED")
+			else:
+				copy_button.text = "Повторить"
+		)
 		report_button.pressed.connect(func():
+			copy_button.disabled = get_parent().performance_report(true).is_empty()
+			copy_button.text = "Копировать"
 			report_dialog.dialog_text = get_parent().performance_report()
 			report_dialog.popup_centered(Vector2i(700, 420))
 			print("COLLECTIONEER_PERFORMANCE_REPORT_OPENED")
+			await get_tree().process_frame
+			var point := Vector2(report_dialog.position) + copy_button.get_global_rect().get_center()
+			var screen_center := get_viewport().get_screen_transform() * point
+			print("COLLECTIONEER_PERFORMANCE_REPORT_COPY_BUTTON ", roundi(screen_center.x), " ", roundi(screen_center.y))
 		)
 		add_child(report_button)
 		var lab := Button.new()

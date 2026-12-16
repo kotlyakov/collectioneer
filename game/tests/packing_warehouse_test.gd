@@ -652,7 +652,8 @@ func _check_performance_report(game: Node) -> bool:
 	game.performance_report_path = path
 	var legacy := ConfigFile.new()
 	legacy.set_value("100", "summary", "Legacy summary")
-	if not require(legacy.save(path) == OK and game.performance_report() == "Legacy summary",
+	if not require(legacy.save(path) == OK and game.performance_report() == "Legacy summary"
+			and game.performance_report(true) == "Legacy summary",
 			"Older reports without metadata must remain readable"):
 		return false
 	game.measure_gameplay(0.75)
@@ -663,6 +664,7 @@ func _check_performance_report(game: Node) -> bool:
 	game._process(0.016)
 	var report := ConfigFile.new()
 	var loaded := report.load(path)
+	var copied: String = game.performance_report(true)
 	DirAccess.remove_absolute(path)
 	var viewport_size := Vector2i(root.get_visible_rect().size)
 	return require(loaded == OK and report.get_value("100", "summary", "") == "Legacy summary"
@@ -672,5 +674,11 @@ func _check_performance_report(game: Node) -> bool:
 			and report.get_value("75", "os_version", "") == OS.get_version()
 			and report.get_value("75", "viewport_width", 0) == viewport_size.x
 			and report.get_value("75", "viewport_height", 0) == viewport_size.y
-			and report.get_value("75", "seed", 0) == game._session.seed,
+			and report.get_value("75", "seed", 0) == game._session.seed
+			and copied.begins_with("Legacy summary\n\n")
+			and copied.contains(report.get_value("75", "summary", ""))
+			and copied.contains("ОС: %s %s" % [OS.get_name(), OS.get_version()])
+			and copied.contains("Игровая область: %d×%d · seed %d" %
+					[viewport_size.x, viewport_size.y, game._session.seed])
+			and game.performance_report(true).is_empty(),
 			"A new sample must record its own build, OS, viewport and seed without changing legacy samples")

@@ -360,6 +360,11 @@ with Image.open("build/android-performance-report.png") as original, Image.open(
     if difference.point(lambda value: 255 if value > 2 else 0).getbbox() is not None:
         raise SystemExit("Restored performance report differs from the original")
 CHECK_REPORT
+wait_for_log 'COLLECTIONEER_PERFORMANCE_REPORT_COPY_BUTTON '
+read -r copy_x copy_y <<< "$(awk '/COLLECTIONEER_PERFORMANCE_REPORT_COPY_BUTTON / {x=$(NF-1); y=$NF} END {print x,y}' build/android-logcat.txt)"
+adb shell input tap "$copy_x" "$copy_y"
+wait_for_log 'COLLECTIONEER_PERFORMANCE_REPORT_COPIED'
+adb exec-out screencap -p > build/android-performance-report-copied.png
 if grep -E 'ShaderGLES3: Program linking failed|SCRIPT ERROR|FATAL EXCEPTION' build/android-before-restart.log build/android-before-report-restart.log build/android-logcat.txt; then
   exit 1
 fi
