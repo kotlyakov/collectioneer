@@ -90,6 +90,25 @@ jobs:
           sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           "$sdk/build-tools/36.1.0/apksigner" verify build/collectioneer-debug.apk
           unzip -Z1 build/collectioneer-debug.apk | grep -Fx 'lib/arm64-v8a/libgodot_android.so'
+          /usr/bin/python3 - <<'PY'
+          from io import BytesIO
+          from zipfile import ZipFile
+          from PIL import Image
+
+          with ZipFile("build/collectioneer-debug.apk") as apk:
+              prefix = "res/mipmap-xxxhdpi-v4/"
+              for name, expected in (
+                  ("icon.webp", (239, 189, 114)),
+                  ("icon_foreground.webp", (239, 189, 114)),
+                  ("icon_background.webp", (38, 56, 60)),
+              ):
+                  with Image.open(BytesIO(apk.read(prefix + name))) as icon:
+                      rgb = icon.convert("RGB")
+                      pixels = set(rgb.getdata())
+                      if not any(max(abs(a - b) for a, b in zip(color, expected)) <= 18 for color in pixels):
+                          raise SystemExit(f"Unexpected launcher icon palette: {name}")
+                      print(f"Launcher icon {name}: {icon.width}x{icon.height}")
+          PY
           sha256sum build/collectioneer-debug.apk > build/collectioneer-debug.apk.sha256
       - name: Prepare screenshot checks
         run: |
