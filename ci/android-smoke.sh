@@ -665,9 +665,10 @@ fi
 # touch the same point to pick up the cufflink that it had covered.
 adb shell input swipe 480 236 700 300 1000
 wait_for_log 'COLLECTIONEER_ITEM_GRABBED mini_school_globe'
-sleep 2
+sleep 3
 adb exec-out screencap -p > build/android-start-uncovered-heap.png
-adb shell input tap 480 236
+# Keep the touch down through a physics tick so the warehouse can pick it up.
+adb shell input swipe 480 236 480 236 500
 wait_for_log 'COLLECTIONEER_ITEM_GRABBED cufflink'
 adb exec-out screencap -p > build/android-start-uncovered-cufflink.png
 if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then

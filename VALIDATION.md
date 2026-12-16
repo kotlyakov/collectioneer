@@ -803,3 +803,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 16.12.2026 · [CI №199](https://github.com/kotlyakov/collectioneer/actions/runs/49696680697) собрал APK, но проверка иконки вызвала Pillow до установки. Проверка перенесена после установки зависимости. Далее — Android CI.
 
 - PASS — [Android CI №200](https://github.com/kotlyakov/collectioneer/actions/runs/49696937325), `372b9c8`, Godot и полный Android smoke. В APK декодированы `icon.webp`, `icon_foreground.webp` и `icon_background.webp`, палитра подтверждена. Обычная иконка с этикеткой сверена визуально из APK, лаунчер запустил игру. SHA-256 APK `3e2d0e5ce36035e0de113bbd3acb9a921e702a26525a0cebb140c3bd2186ee72`.
+
+16.12.2026 · [CI №201](https://github.com/kotlyakov/collectioneer/actions/runs/49705255211) подтвердил захват глобуса. Короткий ADB tap мог закончиться до physics tick, где игра выбирает предмет. Сценарий теперь удерживает второе касание 500 мс. Далее — Android CI.
