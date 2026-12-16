@@ -160,6 +160,9 @@ for cue in pile zoom; do
 done
 wait_for_screen tutorial_dismissed build/android-tutorial-complete.png
 wait_for_screen room build/android-packing-delivered.png
+# Preserve the actual first delivery before later scenarios select other crates.
+adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-first-delivery.dat
+test -s build/android-first-delivery.dat
 # Let the contact island awakened by the first delivery settle before the
 # second fixture swipe; the fixture simulates the same post-delivery state.
 sleep 4
@@ -674,5 +677,54 @@ wait_for_log 'COLLECTIONEER_ITEM_GRABBED cufflink'
 adb exec-out screencap -p > build/android-start-uncovered-cufflink.png
 if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
   echo 'Moving the occluder or picking up the cufflink altered the order' >&2
+  exit 1
+fi
+
+# Restore the checkpoint created by the original Android delivery. Require
+# both the stored item mesh and the count glyph to match the delivered frame.
+adb shell am force-stop "$package"
+adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/android-first-delivery.dat
+adb logcat -d >> build/android-before-restart.log
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+adb shell input tap 480 270
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+for attempt in {1..20}; do
+  adb exec-out screencap -p > build/android-packing-delivery-restored.png
+  if /usr/bin/python3 - <<'PY'
+from PIL import Image, ImageChops
+
+frames = [Image.open(path).convert("RGB") for path in (
+    "build/android-packing.png",
+    "build/android-packing-delivered.png",
+    "build/android-packing-delivery-restored.png",
+)]
+if any(frame.size != (960, 540) for frame in frames):
+    raise SystemExit(1)
+
+def changed(first, second):
+    return sum(max(pixel) >= 24 for pixel in ImageChops.difference(first, second).getdata())
+
+# The upper box interior shows the dryer. The lower area includes its count.
+for bounds in ((452, 366, 508, 399), (440, 436, 512, 466)):
+    empty, packed, restored = (frame.crop(bounds) for frame in frames)
+    delivery_delta = changed(empty, packed)
+    if delivery_delta < 20 or changed(packed, restored) * 3 > delivery_delta:
+        raise SystemExit(1)
+PY
+  then
+    restored_display=1
+    break
+  fi
+  sleep 1
+done
+if [[ ${restored_display:-0} != 1 ]]; then
+  echo 'The restored crate contents or label did not match the delivered frame' >&2
+  exit 1
+fi
+if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
+  echo 'Reloading the packed crate triggered an additional delivery' >&2
   exit 1
 fi
