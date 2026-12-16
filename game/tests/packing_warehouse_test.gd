@@ -582,6 +582,18 @@ func _run() -> void:
 	root.push_input(release)
 	if not require(wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial - 1 and game._packed[1].size() == 1 and game._packed[1][0].type == wanted_type, "Releasing just inside the active boundary must place exactly one item"):
 		return
+	if not require(dock._packed_preview.get_child_count() == 1
+			and dock._packed_preview.get_child(0).mesh == game._geometry[wanted_type][0],
+			"The open crate must render the actual packed item"):
+		return
+	var delivered_line: Label
+	for line: Label in dock._order_manifests[1].get_children():
+		if line.get_meta("item_type") == wanted_type:
+			delivered_line = line
+			break
+	if not require(delivered_line != null and delivered_line.text.ends_with(" 1/%d" % order.required[wanted_type]),
+			"The manifest must show the item's delivered count"):
+		return
 	if not require(not game._item_render._body_cells.has(id) and not game._item_render._moving_meshes.has(id), "Packed object must leave both render paths"):
 		return
 	var slot: AABB = game._packed[1][0].slot
@@ -598,7 +610,7 @@ func _run() -> void:
 	swipe_release.position = swipe_drag.position
 	root.push_input(swipe_release)
 	await process_frame
-	if not require(dock.selected_order == 2 and dock._title.text == "Ящик 2 из 100", "Centering the next card must switch its manifest"):
+	if not require(dock._packed_preview.get_child_count() == 0 and dock.selected_order == 2 and dock._title.text == "Ящик 2 из 100", "Centering the next card must switch its manifest"):
 		return
 	dock._show_order(0)
 	for body: RigidBody3D in game._heap_bodies.duplicate():

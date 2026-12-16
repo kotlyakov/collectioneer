@@ -95,6 +95,7 @@ func _ready() -> void:
 		add_child(_item_render)
 	_spawn_heap()
 	_dock.set_item_thumbnails(_geometry)
+	_dock.order_selected.connect(_refresh_packed_preview)
 	_restore_checkpoint()
 	_dock.order_selected.connect(func(_id: int): _save_dirty = true)
 
@@ -114,6 +115,9 @@ func _ready() -> void:
 		_tutorial.hint_visibility_changed.connect(_dock.set_tutorial_visible)
 		_dock.carousel_positioned.connect(_tutorial.offer.bind("drag"), CONNECT_ONE_SHOT)
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
+
+func _refresh_packed_preview(order_id: int) -> void:
+	_dock.show_packed_items(_packings[order_id].inside, _packed[order_id], _geometry)
 
 func _add_boundary(point: Vector3, size: Vector3) -> void:
 	var collider := CollisionShape3D.new()
@@ -552,6 +556,8 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 		if restoring:
 			return true
 		_dock.refresh_manifest(order_id)
+		if order_id == _dock.selected_order and _fulfillment.remaining(order_id) > 0:
+			_refresh_packed_preview(order_id)
 		var message := "%s в ящике %d · осталось %d" % [_catalog[type].name, order_id, _fulfillment.remaining(order_id)]
 		if _fulfillment.is_complete():
 			message = "Все 100 ящиков собраны"

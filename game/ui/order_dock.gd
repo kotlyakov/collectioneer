@@ -30,6 +30,8 @@ var _leading: Control
 var _trailing: Control
 var _closed_box: Texture2D
 var _open_box: Texture2D
+var _open_box_viewport: SubViewport
+var _packed_preview: Node3D
 var _closing := false
 
 var _carousel_finger := -1
@@ -415,7 +417,7 @@ func _make_box_thumbnail(closed := false) -> Texture2D:
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 1.65
-	camera.position = Vector3(1.7, 1.55, 2.0)
+	camera.position = Vector3(1.7, 1.55, 2.0) if closed else Vector3(1.3, 2.6, 1.55)
 	viewport.add_child(camera)
 	camera.look_at(Vector3(0, 0.18, 0))
 	camera.current = true
@@ -426,7 +428,30 @@ func _make_box_thumbnail(closed := false) -> Texture2D:
 	_box_piece(viewport, Vector3(0.06, 0.4, 0.70), Vector3(-0.47, 0.22, 0), Color("#db9954"))
 	if closed:
 		_box_piece(viewport, Vector3(1.02, 0.06, 0.78), Vector3(0, 0.44, 0), Color("#e5ad68"))
+	else:
+		_open_box_viewport = viewport
+		_packed_preview = Node3D.new()
+		viewport.add_child(_packed_preview)
+		var light := DirectionalLight3D.new()
+		light.rotation_degrees = Vector3(-55, -25, 0)
+		viewport.add_child(light)
 	return viewport.get_texture()
+
+func show_packed_items(inside: Vector3, items: Array, geometry: Dictionary) -> void:
+	for child in _packed_preview.get_children():
+		_packed_preview.remove_child(child)
+		child.queue_free()
+	# Use one scale for the entire layout to preserve the items' proportions.
+	var scale := minf(0.82 / inside.x, minf(0.62 / inside.z, 0.31 / inside.y))
+	var origin := Vector3(-inside.x * scale * 0.5, 0.08, -inside.z * scale * 0.5)
+	for item: Dictionary in items:
+		var model := MeshInstance3D.new()
+		model.mesh = geometry[item.type][0]
+		var slot: AABB = item.slot
+		model.scale = Vector3.ONE * scale
+		model.position = origin + slot.get_center() * scale
+		_packed_preview.add_child(model)
+	_open_box_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func _box_piece(parent: Node, dimensions: Vector3, point: Vector3, color: Color) -> void:
 	var shape := BoxMesh.new()

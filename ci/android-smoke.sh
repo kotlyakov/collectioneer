@@ -159,6 +159,7 @@ for cue in pile zoom; do
   wait_for_log "COLLECTIONEER_TUTORIAL_DISMISSED $cue"
 done
 wait_for_screen tutorial_dismissed build/android-tutorial-complete.png
+wait_for_screen room build/android-packing-delivered.png
 # Let the contact island awakened by the first delivery settle before the
 # second fixture swipe; the fixture simulates the same post-delivery state.
 sleep 4

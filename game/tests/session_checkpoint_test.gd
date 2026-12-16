@@ -63,6 +63,17 @@ func _run() -> void:
 	if not require(moved.linear_velocity.y > 0.0 and room._deliveries.size() == accepted.size(), "Wrong item must bounce without recording a delivery"):
 		return
 	var retained_pose := moved.transform
+	var packed_type := ""
+	for body: RigidBody3D in room._heap_bodies:
+		if room._fulfillment.can_deliver(body.get_meta("item_id"), selected):
+			packed_type = body.get_meta("item_type")
+			accepted.append(body.get_meta("item_id"))
+			if not require(room._pack(body, selected), "A partially fulfilled active order must save"):
+				return
+			break
+	if not require(not packed_type.is_empty(), "Expected an accepted item in the active order"):
+		return
+	remaining -= 1
 	room._save_dirty = true
 	if not require(room.save_checkpoint() == OK, "Moved item position must be committed"):
 		return
@@ -74,6 +85,10 @@ func _run() -> void:
 	var reopened := _open_room()
 	dock = reopened.get_node("OrderDock")
 	if not require(reopened._heap_bodies.size() == 1000 - accepted.size() and reopened._fulfillment.remaining(1) == 0 and not dock._buttons.has(1) and dock.selected_order == selected, "Restart must restore accepted items, remove completed boxes and restore the selected box"):
+		return
+	if not require(dock._packed_preview.get_child_count() == 1
+			and dock._packed_preview.get_child(0).mesh == reopened._geometry[packed_type][0],
+			"Restart must restore the packed item preview of the active crate"):
 		return
 	if not require(not reopened._fulfillment.deliver(accepted[0], 1), "Restored item cannot be accepted again"):
 		return
