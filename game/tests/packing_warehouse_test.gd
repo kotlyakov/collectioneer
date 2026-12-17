@@ -559,7 +559,20 @@ func _run() -> void:
 	neighbor.freeze = true
 	neighbor.position = wanted.position + Vector3(0.45, 0, 0)
 	game._index_resting(neighbor)
+	game.measure_gameplay()
+	game._measure_start = Time.get_ticks_usec()
 	var point := camera.unproject_position(wanted.position)
+	var canceled := InputEventScreenTouch.new()
+	canceled.position = point
+	canceled.pressed = true
+	root.push_input(canceled)
+	canceled = InputEventScreenTouch.new()
+	canceled.position = point
+	canceled.canceled = true
+	root.push_input(canceled)
+	await physics_frame
+	if not require(game._grab_latency_samples.is_empty(), "A canceled touch must not count as a grab"):
+		return
 	var press := InputEventScreenTouch.new()
 	press.position = point
 	press.pressed = true
@@ -568,6 +581,10 @@ func _run() -> void:
 		await physics_frame
 	if not require(game._grabbed == wanted and not wanted.freeze and not neighbor.freeze, "Touch must pick the intended visible item"):
 		return
+	if not require(game._grab_latency_samples.size() == 1 and game._grab_latency_samples[0] >= 0.0,
+			"A real grab must record exactly one nonnegative latency"):
+		return
+	game.set_process(false)
 	var moving := InputEventScreenDrag.new()
 	moving.position = point + Vector2(30, 0)
 	root.push_input(moving)
@@ -671,6 +688,12 @@ func _check_performance_report(game: Node) -> bool:
 	# Exercise the normal completion path without a ten-second wall-clock delay.
 	var now := Time.get_ticks_usec()
 	game._measure_start = now - 11_000_000
+	game._grab_completed(game._measure_start - 1, game._measure_start + 10_000)
+	game._grab_completed(game._measure_start + 1_000, game._measure_start + 3_500)
+	game._grab_completed(game._measure_start + 20_000, game._measure_start + 25_500)
+	game._grab_completed(now - 1, now)
+	if not require(game._grab_latency_samples.size() == 2, "Both grab timestamps must be inside the measured window"):
+		return false
 	var sampled_peak: int = game._moving.size()
 	game._physics_process(0.0)
 	probe.sleeping = true
@@ -683,9 +706,8 @@ func _check_performance_report(game: Node) -> bool:
 	var report := ConfigFile.new()
 	var loaded := report.load(path)
 	var copied: String = game.performance_report(true)
-	DirAccess.remove_absolute(path)
 	var viewport_size := Vector2i(root.get_visible_rect().size)
-	return require(loaded == OK and report.get_value("100", "summary", "") == "Legacy summary"
+	if not require(loaded == OK and report.get_value("100", "summary", "") == "Legacy summary"
 			and not report.has_section_key("100", "seed") and report.has_section_key("75", "summary")
 			and not str(report.get_value("75", "build", "")).is_empty()
 			and report.get_value("75", "os", "") == OS.get_name()
@@ -694,12 +716,31 @@ func _check_performance_report(game: Node) -> bool:
 			and report.get_value("75", "viewport_height", 0) == viewport_size.y
 			and report.get_value("75", "seed", 0) == game._session.seed
 			and not report.has_section_key("100", "active_bodies_peak")
+			and not report.has_section_key("100", "grab_latency_count")
+			and report.get_value("75", "grab_latency_count", -1) == 2
+			and is_equal_approx(report.get_value("75", "grab_latency_p95_ms", -1.0), 5.5)
+			and is_equal_approx(report.get_value("75", "grab_latency_p99_ms", -1.0), 5.5)
+			and copied.contains("Захваты: 2 · p95 5.5 мс · p99 5.5 мс")
 			and report.get_value("75", "active_bodies_peak", -1) == sampled_peak
 			and copied.begins_with("Legacy summary\n\n")
 			and copied.contains(report.get_value("75", "summary", ""))
 			and copied.contains("ОС: %s %s" % [OS.get_name(), OS.get_version()])
 			and copied.contains("Игровая область: %d×%d · seed %d" %
 					[viewport_size.x, viewport_size.y, game._session.seed])
-			and copied.contains("Пик активных тел: %d" % sampled_peak)
-			and game.performance_report(true).is_empty(),
-			"A new sample must record its own build, OS, viewport, seed and active body peak without changing legacy samples")
+			and copied.contains("Пик активных тел: %d" % sampled_peak),
+			"A new sample must record its own build, OS, viewport, seed and active body peak without changing legacy samples"):
+		return false
+	game.measure_gameplay(0.75)
+	now = Time.get_ticks_usec()
+	game._measure_start = now - 11_000_000
+	game._previous_frame = now - 16_666
+	game._process(0.016)
+	report.clear()
+	loaded = report.load(path)
+	copied = game.performance_report(true)
+	DirAccess.remove_absolute(path)
+	return require(loaded == OK and report.get_value("75", "grab_latency_count", -1) == 0
+			and not report.has_section_key("75", "grab_latency_p95_ms")
+			and not report.has_section_key("75", "grab_latency_p99_ms")
+			and copied.contains("Захваты: 0") and game.performance_report(true).is_empty(),
+			"A measurement without grabs must clear earlier latency percentiles for the same scale")

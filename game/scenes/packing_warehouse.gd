@@ -8,6 +8,7 @@ const Dock = preload("res://ui/order_dock.gd")
 const ItemRender = preload("res://scenes/room_item_render.gd")
 const ItemMeshes = preload("res://art/item_meshes.gd")
 const SettledHeap = preload("res://scenes/settled_heap.gd")
+const MEASURE_DURATION_USEC := 10_000_000
 const MAX_ACTIVE_BODIES := 48
 const MAX_NEIGHBORS_PER_WAKE := 12
 const Checkpoint = preload("res://session/session_checkpoint.gd")
@@ -24,6 +25,7 @@ var _quiet_ticks: Dictionary[int, int] = {}
 var _quiet_origin: Dictionary[int, Vector3] = {}
 var _frame_samples: Array[float] = []
 var _drag_samples: Array[float] = []
+var _grab_latency_samples: Array[float] = []
 var _camera_samples: Array[float] = []
 var _idle_samples: Array[float] = []
 var _previous_camera_pose := Transform3D.IDENTITY
@@ -246,6 +248,10 @@ func _physics_process(delta: float) -> void:
 	for body: RigidBody3D in _moving.values():
 		_stabilize_floor_contact(body)
 
+func _grab_completed(started_usec: int, completed_usec: int) -> void:
+	if is_processing() and started_usec >= _measure_start and completed_usec < _measure_start + MEASURE_DURATION_USEC:
+		_grab_latency_samples.append((completed_usec - started_usec) / 1000.0)
+
 var performance_report_path := "user://performance-report.cfg"
 
 func performance_report(include_context := false) -> String:
@@ -267,6 +273,14 @@ func performance_report(include_context := false) -> String:
 			]
 		if include_context and report.has_section_key(section, "active_bodies_peak"):
 			summary += "\nПик активных тел: %d" % report.get_value(section, "active_bodies_peak")
+		if include_context and report.has_section_key(section, "grab_latency_count"):
+			var count: int = report.get_value(section, "grab_latency_count")
+			summary += "\nЗахваты: %d" % count
+			if count > 0:
+				summary += " · p95 %.1f мс · p99 %.1f мс" % [
+					report.get_value(section, "grab_latency_p95_ms"),
+					report.get_value(section, "grab_latency_p99_ms"),
+				]
 		entries.append(summary)
 	if entries.is_empty() and not include_context:
 		return "Сначала выполните замер игровой комнаты."
@@ -280,6 +294,7 @@ func measure_gameplay(scale_3d := 1.0) -> void:
 	get_viewport().scaling_3d_scale = scale_3d
 	_frame_samples.clear()
 	_drag_samples.clear()
+	_grab_latency_samples.clear()
 	_camera_samples.clear()
 	_idle_samples.clear()
 	_idle_render_peak = Vector3i.ZERO
@@ -318,7 +333,7 @@ func _process(_delta: float) -> void:
 	_previous_camera_pose = camera.transform
 	_previous_camera_fov = camera.fov
 	_previous_frame = now
-	if now - _measure_start < 10_000_000:
+	if now - _measure_start < MEASURE_DURATION_USEC:
 		return
 	set_process(false)
 	var percent := roundi(get_viewport().scaling_3d_scale * 100)
@@ -337,6 +352,15 @@ func _process(_delta: float) -> void:
 		percent, _idle_render_peak.x, _idle_render_peak.y, _idle_render_peak.z,
 		_camera_render_peak.x, _camera_render_peak.y, _camera_render_peak.z
 	])
+	var grab_count := _grab_latency_samples.size()
+	var grab_p95_ms := 0.0
+	var grab_p99_ms := 0.0
+	var grab_details := "count=%d" % grab_count
+	if grab_count > 0:
+		_grab_latency_samples.sort()
+		grab_p95_ms = _grab_latency_samples[ceili(grab_count * 0.95) - 1]
+		grab_p99_ms = _grab_latency_samples[ceili(grab_count * 0.99) - 1]
+		grab_details += " p95_ms=%.3f p99_ms=%.3f" % [grab_p95_ms, grab_p99_ms]
 	if OS.is_debug_build():
 		var report := ConfigFile.new()
 		report.load(performance_report_path)
@@ -356,8 +380,17 @@ func _process(_delta: float) -> void:
 		report.set_value(section, "viewport_height", _measure_viewport_size.y)
 		report.set_value(section, "seed", _session.seed)
 		report.set_value(section, "active_bodies_peak", _active_bodies_peak)
+		report.set_value(section, "grab_latency_count", grab_count)
+		if grab_count > 0:
+			report.set_value(section, "grab_latency_p95_ms", grab_p95_ms)
+			report.set_value(section, "grab_latency_p99_ms", grab_p99_ms)
+		else:
+			for key in ["grab_latency_p95_ms", "grab_latency_p99_ms"]:
+				if report.has_section_key(section, key):
+					report.erase_section_key(section, key)
 		if report.save(performance_report_path) != OK:
 			push_warning("Could not save gameplay performance report")
+	print("COLLECTIONEER_GRAB_LATENCY scale=", percent, " ", grab_details)
 
 func _render_counters() -> Vector3i:
 	var viewport := get_viewport()

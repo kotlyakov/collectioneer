@@ -15,7 +15,7 @@ var _grab_plane: Plane
 var _grab_offset := Vector3.ZERO
 var _grab_screen := Vector2.ZERO
 var _pick_screen := Vector2.ZERO
-var _pick_pending := false
+var _pick_started_usec := -1
 var field_bounds := Vector2(4, 3)
 var grab_lift := 0.0
 const MIN_CAMERA_DISTANCE := 0.05
@@ -45,7 +45,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed and not event.canceled:
 			_touches[event.index] = event.position
 			if _touches.size() == 1:
-				_pick_pending = true
+				_pick_started_usec = Time.get_ticks_usec()
 				_pick_screen = event.position
 			else:
 				_release()
@@ -66,7 +66,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if before.length() > 5.0 and after.length() > 5.0:
 				_zoom_at((previous + other) * 0.5, (event.position + other) * 0.5,
 					pow(before.length() / after.length(), pinch_zoom_sensitivity), _pinch_height, before.angle_to(after))
-		elif _touches.size() == 1 and not _pick_pending and not is_instance_valid(_grabbed):
+		elif _touches.size() == 1 and _pick_started_usec < 0 and not is_instance_valid(_grabbed):
 			var ground := Plane(Vector3.UP, _target.y)
 			var old_point: Variant = _project(previous, ground)
 			var new_point: Variant = _project(event.position, ground)
@@ -81,8 +81,9 @@ func _physics_process(_delta: float) -> void:
 	if _touches.size() != 1:
 		return
 	var screen: Vector2 = _touches.values()[0]
-	if _pick_pending:
-		_pick_pending = false
+	if _pick_started_usec >= 0:
+		var started_usec := _pick_started_usec
+		_pick_started_usec = -1
 		var hit := _pick_visible(_pick_screen)
 		if hit.get("collider") is RigidBody3D:
 			_grabbed = hit.collider
@@ -91,6 +92,7 @@ func _physics_process(_delta: float) -> void:
 			_grab_screen = _pick_screen
 			_grabbed.sleeping = false
 			item_grabbed.emit(_grabbed)
+			_grab_completed(started_usec, Time.get_ticks_usec())
 	if is_instance_valid(_grabbed):
 		var point: Variant = _project(screen, _grab_plane)
 		if point != null:
@@ -99,6 +101,9 @@ func _physics_process(_delta: float) -> void:
 			goal.x = clampf(goal.x, -field_bounds.x + 0.4, field_bounds.x - 0.4)
 			goal.z = clampf(goal.z, -field_bounds.y + 0.4, field_bounds.y - 0.4)
 			_grabbed.apply_central_force(((goal - _grabbed.global_position) * 55.0 - _grabbed.linear_velocity * 12.0).limit_length(90.0) * _grabbed.mass)
+
+func _grab_completed(_started_usec: int, _completed_usec: int) -> void:
+	pass
 
 func _pick_visible(screen: Vector2) -> Dictionary:
 	var direct := _ray_hit(screen)
@@ -159,7 +164,7 @@ func _update_camera() -> void:
 	camera.look_at(_target)
 
 func _release() -> void:
-	_pick_pending = false
+	_pick_started_usec = -1
 	_grabbed = null
 
 func _clear_input() -> void:

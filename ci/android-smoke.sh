@@ -207,8 +207,24 @@ grep -Eq 'COLLECTIONEER_GAMEPLAY_RESULT scale=100 .*drag\[p95' build/android-log
 wait_for_log 'COLLECTIONEER_BATCH_RESULT scale=100'
 grep -Eq 'COLLECTIONEER_BATCH_RESULT scale=100 cells=[1-9][0-9]* .*geometry_ms=[0-9.]+ commit_ms=[0-9.]+' build/android-logcat.txt
 # Keep the sample taken during a real drag, before the pan test overwrites it.
+wait_for_log 'COLLECTIONEER_GRAB_LATENCY scale=100 count='
 adb shell run-as "$package" cat files/performance-report.cfg > build/android-performance-report-drag.cfg
-grep -Eq '^active_bodies_peak=[1-9][0-9]*$' build/android-performance-report-drag.cfg
+/usr/bin/python3 - <<'CHECK_GRAB_LATENCY'
+import json
+from pathlib import Path
+import re
+
+# Read only numeric fields because the Godot summary spans multiple lines.
+report = Path("build/android-performance-report-drag.cfg").read_text()
+section = re.search(r"^\[100\]\s*$(.*?)(?=^\[|\Z)", report, re.M | re.S)
+assert section, "Missing 100% gameplay sample"
+sample = {key: json.loads(value) for key, value in re.findall(
+    r"^(active_bodies_peak|grab_latency_\w+)=(.+)$", section[1], re.M
+)}
+assert sample["active_bodies_peak"] > 0
+assert sample["grab_latency_count"] > 0
+assert 0 <= sample["grab_latency_p95_ms"] <= sample["grab_latency_p99_ms"] < float("inf")
+CHECK_GRAB_LATENCY
 # Exercise the shared zoom path on the installed APK and inspect the scene
 # below the controls, above the carton list.
 adb exec-out screencap -p > build/android-before-zoom.png
@@ -262,7 +278,7 @@ adb shell input tap 115 40
 wait_for_log 'COLLECTIONEER_PHYSICS_RESULT rest'
 adb shell input tap 240 40
 wait_for_log 'COLLECTIONEER_PHYSICS_RESULT collision'
-grep -E 'COLLECTIONEER_(GAMEPLAY|PHYSICS|BATCH|RENDER)_RESULT ' build/android-logcat.txt > build/android-frame-times.txt
+grep -E 'COLLECTIONEER_((GAMEPLAY|PHYSICS|BATCH|RENDER)_RESULT|GRAB_LATENCY) ' build/android-logcat.txt > build/android-frame-times.txt
 adb shell input tap 40 40
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 adb shell am force-stop "$package"
@@ -299,6 +315,7 @@ measure_pan() {
   adb exec-out screencap -p > "$screenshot"
   wait_for_log "COLLECTIONEER_GAMEPLAY_RESULT scale=$scale"
   wait_for_log "COLLECTIONEER_RENDER_RESULT scale=$scale"
+  wait_for_log "COLLECTIONEER_GRAB_LATENCY scale=$scale count=0"
   grep -Eq "COLLECTIONEER_RENDER_RESULT scale=$scale idle_draws=[1-9][0-9]* .*camera_draws=[1-9][0-9]*" build/android-logcat.txt
   awk -v marker="COLLECTIONEER_GAMEPLAY_RESULT scale=$scale " '
     index($0, marker) && match($0, /camera\[p95[^]]* ·  [0-9]+ кадров\]/) {
@@ -312,7 +329,7 @@ measure_pan() {
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 measure_pan 100 60 build/android-gameplay-pan-100.png
 measure_pan 75 800 build/android-gameplay-measure-75.png
-grep -E 'COLLECTIONEER_(GAMEPLAY|BATCH|RENDER)_RESULT ' build/android-logcat.txt >> build/android-frame-times.txt
+grep -E 'COLLECTIONEER_((GAMEPLAY|BATCH|RENDER)_RESULT|GRAB_LATENCY) ' build/android-logcat.txt >> build/android-frame-times.txt
 adb shell run-as "$package" cat files/performance-report.cfg > build/android-performance-report.cfg
 grep -Fq '[100]' build/android-performance-report.cfg
 grep -Fq '[75]' build/android-performance-report.cfg
@@ -328,12 +345,14 @@ report = dict(zip(sections[1::2], sections[2::2]))
 seeds = []
 for scale in ("100", "75"):
     entry = {key: json.loads(value) for key, value in re.findall(
-        r"^(build|os|os_version|viewport_width|viewport_height|seed|active_bodies_peak)=(.+)$", report[scale], flags=re.M
+        r"^(build|os|os_version|viewport_width|viewport_height|seed|active_bodies_peak|grab_latency_count|grab_latency_p95_ms|grab_latency_p99_ms)=(.+)$", report[scale], flags=re.M
     )}
     assert entry["build"] == os.environ["BUILD_LABEL"], scale
     assert entry["os"] == "Android" and entry["os_version"].strip(), scale
     assert (entry["viewport_width"], entry["viewport_height"]) == (960, 540), scale
     assert isinstance(entry["active_bodies_peak"], int) and 0 <= entry["active_bodies_peak"] <= 1000, scale
+    assert entry["grab_latency_count"] == 0, scale
+    assert "grab_latency_p95_ms" not in entry and "grab_latency_p99_ms" not in entry, scale
     seeds.append(entry["seed"])
 assert isinstance(seeds[0], int) and seeds[0] == seeds[1]
 PY
