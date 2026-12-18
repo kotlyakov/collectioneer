@@ -244,3 +244,44 @@ jobs:
           name: collectioneer-smallest-item-closeup
           path: build/smallest-item-closeup*.png
           if-no-files-found: error
+
+      - name: Verify the arm64 release export without release credentials
+        run: |
+          set -euo pipefail
+          git show HEAD:game/export_presets.cfg > game/export_presets.cfg
+          git show HEAD:game/project.godot > game/project.godot
+          sed -i 's/^package\/signed=true$/package\/signed=false/' game/export_presets.cfg
+          grep -Fx 'package/signed=false' game/export_presets.cfg
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          apk="$RUNNER_TEMP/collectioneer-unsigned-release.apk"
+          godot --headless --path game --export-release Android "$apk" > build/android-release-export.log 2>&1 || {
+            cat build/android-release-export.log
+            exit 1
+          }
+          if grep -Eq '^[[:space:]]*(SCRIPT ERROR|ERROR):' build/android-release-export.log; then
+            cat build/android-release-export.log
+            exit 1
+          fi
+          aapt="$sdk/build-tools/36.1.0/aapt2"
+          "$aapt" dump badging "$apk" > build/android-release-manifest.txt
+          "$aapt" dump permissions "$apk" >> build/android-release-manifest.txt
+          grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:|uses-permission:)" build/android-release-manifest.txt
+          package=$(sed -n 's/^package\/unique_name="\([^"]*\)"$/\1/p' game/export_presets.cfg)
+          [[ -n "$package" ]]
+          grep -F "package: name='$package'" build/android-release-manifest.txt
+          grep -Fx "native-code: 'arm64-v8a'" build/android-release-manifest.txt
+          unzip -Z1 "$apk" | grep -Fx 'lib/arm64-v8a/libgodot_android.so'
+          if grep -Eq '(^application-debuggable|preview\.b[0-9])' build/android-release-manifest.txt; then
+            echo 'Release export retained preview identity or debug flags' >&2
+            exit 1
+          fi
+          sha256sum "$apk" | tee -a build/android-release-manifest.txt
+      - name: Upload release export evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: collectioneer-release-export-evidence
+          path: |
+            build/android-release-export.log
+            build/android-release-manifest.txt
+          if-no-files-found: ignore
