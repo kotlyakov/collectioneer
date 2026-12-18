@@ -872,11 +872,16 @@ static func make_room_mesh(detail: ArrayMesh) -> ArrayMesh:
 
 	var simplified := importer.get_surface_arrays(0)
 	var material := detail.surface_get_material(0) as StandardMaterial3D
+	var required_colors := {}
+	if material != null and material.vertex_color_use_as_albedo and arrays[Mesh.ARRAY_COLOR] != null and not arrays[Mesh.ARRAY_COLOR].is_empty():
+		var detail_colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		# Vertices that are never indexed do not contribute to the displayed palette.
+		for index in indices:
+			required_colors[detail_colors[index].to_rgba32()] = true
 	for level in importer.get_surface_lod_count(0):
 		var lod_indices := importer.get_surface_lod_indices(0, level)
-		if material != null and material.vertex_color_use_as_albedo:
-			if not _lod_preserves_colors(arrays, indices, simplified, lod_indices):
-				continue
+		if not required_colors.is_empty() and not _lod_preserves_colors(required_colors, simplified, lod_indices):
+			continue
 		simplified[Mesh.ARRAY_INDEX] = lod_indices
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, simplified)
@@ -884,23 +889,15 @@ static func make_room_mesh(detail: ArrayMesh) -> ArrayMesh:
 		return mesh
 	return detail
 
-static func _lod_preserves_colors(detail: Array, detail_indices: PackedInt32Array,
-		lod: Array, lod_indices: PackedInt32Array) -> bool:
-	var detail_colors: PackedColorArray = detail[Mesh.ARRAY_COLOR] if detail[Mesh.ARRAY_COLOR] != null else PackedColorArray()
-	if detail_colors.is_empty():
-		return true
+static func _lod_preserves_colors(required_colors: Dictionary, lod: Array, lod_indices: PackedInt32Array) -> bool:
 	if lod[Mesh.ARRAY_COLOR] == null:
 		return false
 	var lod_colors: PackedColorArray = lod[Mesh.ARRAY_COLOR]
-	var palette := {}
-	for vertex_index in lod_indices:
-		palette[lod_colors[vertex_index].to_rgba32()] = true
-	# ImporterMesh keeps vertex arrays even when an entire part is no longer
-	# indexed by any visible triangle.
-	for vertex_index in detail_indices:
-		if not palette.has(detail_colors[vertex_index].to_rgba32()):
-			return false
-	return true
+	var missing := required_colors.duplicate()
+	for index in lod_indices:
+		if missing.erase(lod_colors[index].to_rgba32()) and missing.is_empty():
+			return true
+	return false
 
 # Extrude a flat garment outline in the XZ plane, leaving negative space around sleeves and cuffs.
 static func _append_cloth_outline(surface: SurfaceTool, envelope: Vector3, outline: PackedVector2Array, half_depth: float, lift := 0.0) -> void:
