@@ -113,6 +113,9 @@ func _ready() -> void:
 		_item_render = ItemRender.new()
 		_item_render.configure(_geometry)
 		add_child(_item_render)
+		if OS.is_debug_build():
+			_item_render.start_batch_profile()
+	var bodies_start := Time.get_ticks_usec()
 	_spawn_heap()
 	var restore_start := Time.get_ticks_usec()
 	_dock.set_item_thumbnails(_geometry)
@@ -141,7 +144,14 @@ func _ready() -> void:
 			end - setup_start, room_start - catalog_start, heap_start - room_start,
 			restore_start - heap_start, end - restore_start, int(reuse_geometry)
 		])
+		print("COLLECTIONEER_HEAP_SETUP visual_us=%d bodies_us=%d" % [
+			bodies_start - heap_start, restore_start - bodies_start
+		])
+		_finish_initial_batch_profile.call_deferred()
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
+
+func _finish_initial_batch_profile() -> void:
+	print("COLLECTIONEER_HEAP_INITIAL_BATCH ", _item_render.finish_batch_profile())
 
 func _refresh_packed_preview(order_id: int) -> void:
 	_dock.show_packed_items(_packings[order_id].inside, _packed[order_id], _geometry)

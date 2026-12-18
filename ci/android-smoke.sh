@@ -173,6 +173,9 @@ awk '
   }
   END { if (!valid) exit 1 }
 ' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
+wait_for_log 'COLLECTIONEER_HEAP_INITIAL_BATCH '
+grep -E 'COLLECTIONEER_HEAP_SETUP visual_us=[1-9][0-9]* bodies_us=[1-9][0-9]*$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
+grep -E 'COLLECTIONEER_HEAP_INITIAL_BATCH cells=[1-9][0-9]* total_ms=[0-9.]+ .*geometry_ms=[0-9.]+ commit_ms=[0-9.]+$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_ZOOM_APPLIED 125'
 wait_for_log 'COLLECTIONEER_TUTORIAL_SHOWN drag'
