@@ -962,3 +962,19 @@ fi
 adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-after-interrupted-save.dat
 godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$PWD/build/android-after-interrupted-save.dat" 1
 printf 'COLLECTIONEER_INTERRUPTED_SAVE_RESTORED deliveries=1\n' | tee -a build/android-frame-times.txt
+
+# A normal selection save must replace the stale temporary payload.
+adb shell input swipe 500 450 390 450 600
+wait_for_log 'COLLECTIONEER_CAROUSEL_CHANGED 2'
+for ((attempt=0; attempt<20; attempt++)); do
+  if ! adb shell run-as "$package" test -f files/room-checkpoint.dat.tmp; then
+    break
+  fi
+  sleep 1
+done
+if adb shell run-as "$package" test -f files/room-checkpoint.dat.tmp; then
+  echo 'Saving a new order selection did not replace the interrupted temporary file' >&2
+  exit 1
+fi
+adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-after-interrupted-save-order-2.dat
+godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$PWD/build/android-after-interrupted-save-order-2.dat" 1 2
