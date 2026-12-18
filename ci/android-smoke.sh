@@ -107,9 +107,22 @@ printf 'Android offline setup: airplane=%s wifi=%s\n' "$airplane" "$wifi"
 adb logcat -c
 launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$package" | tr -d "\r" | tail -n 1)
 [[ "$launcher" == "$package/"* ]]
-adb shell am start -W -n "$launcher"
+# Host monotonic time through the first screenshot verified as the menu.
+monotonic_ms() {
+  /usr/bin/python3 -c 'import time; print(time.monotonic_ns() // 1_000_000)'
+}
+if [[ -n $(adb shell pidof "$package" || true) ]]; then
+  echo 'A game process already exists before the cold launch' >&2
+  exit 1
+fi
+cold_start_ms=$(monotonic_ms)
+adb shell am start -W -n "$launcher" | tee build/android-cold-start.txt
+wait_for_screen menu build/android-start-menu.png 0.2
+cold_menu_ms=$(( $(monotonic_ms) - cold_start_ms ))
+grep -Eq '^LaunchState: COLD[[:space:]]*$' build/android-cold-start.txt
+(( cold_menu_ms > 0 ))
+printf 'COLLECTIONEER_COLD_MENU elapsed_ms=%d\n' "$cold_menu_ms" | tee -a build/android-cold-start.txt
 wait_for_log 'COLLECTIONEER_START_MENU_READY 0'
-wait_for_screen menu build/android-start-menu.png
 adb shell input tap 480 386
 wait_for_log 'COLLECTIONEER_SETTINGS_READY sound=1 vibration=1 zoom=100'
 wait_for_screen settings build/android-start-settings.png
