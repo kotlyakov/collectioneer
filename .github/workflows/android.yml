@@ -163,6 +163,8 @@ jobs:
             build/android-*-activity.txt
             build/android-room-before-background.png
             build/android-room-resumed.png
+            build/android-camera-default.png
+            build/android-camera-panned.png
             build/android-room-reentered.png
             build/android-performance-report.cfg
             build/android-performance-report-drag.cfg
