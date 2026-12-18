@@ -821,6 +821,33 @@ PIN_LABEL
 adb shell input swipe "$swipe_x" "$swipe_y" "$swipe_end" "$swipe_y" 600
 wait_for_log 'COLLECTIONEER_CAROUSEL_CHANGED 2'
 wait_for_screen cutout_labels build/android-cutout-pin-return-order-2.png 1 1
+# Wait for the real autosave before stopping the process.
+compact_checkpoint="$PWD/build/android-cutout-order-2.dat"
+compact_saved=0
+for ((attempt=0; attempt<12; attempt++)); do
+  adb shell -T "run-as $package cat files/room-checkpoint.dat" > "$compact_checkpoint"
+  if godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$compact_checkpoint" 0 2 > build/android-cutout-order-2-save.txt 2>&1; then
+    compact_saved=1
+    break
+  fi
+  sleep 1
+done
+cat build/android-cutout-order-2-save.txt
+[[ "$compact_saved" == 1 ]]
+adb shell am force-stop "$package"
+adb logcat -d >> build/android-before-restart.log
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+wait_for_screen menu build/android-cutout-pin-restored-menu.png
+tap_frame build/android-cutout-pin-restored-menu.png 270
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 0'
+wait_for_log 'COLLECTIONEER_CAROUSEL_CHANGED 2'
+wait_for_screen cutout_labels build/android-cutout-pin-restored-order-2.png 1 1
+if /usr/bin/python3 ci/frame_ready.py cutout_labels build/android-cutout-pin-restored-order-2.png 0; then
+  echo 'The restored compact frame still centers the first order' >&2
+  exit 1
+fi
 adb shell cmd overlay disable "$cutout_overlay"
 
 # Validate both a middle order and the far end of the carousel.
