@@ -835,3 +835,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `bash -n ci/android-smoke.sh`; локальная проверка чтения PSS приняла положительный снимок ожидаемого PID, отклонила другой PID и нулевой PSS. Замер эмулятора ожидается.
 
 - PASS — [Android CI №214](https://github.com/kotlyakov/collectioneer/actions/runs/50189133931), `e2eb507`, Godot 4.7.2 и полный Android smoke API 35. PID 2890, PSS 327 943 → 304 165 КиБ при игровом панорамировании 100%. Два снимка — диагностический замер эмулятора. Длительный замер роста памяти на Pixel остаётся по QA_RELEASE.md. [Логи, кадры и снимки памяти](https://github.com/kotlyakov/collectioneer/actions/runs/50189133931/artifacts/17178018671). SHA-256 `125076de3d19618a386c7b0eb3f950995b366cf0706b694797aebe7ee5b9dbfa` проверена по скачанному APK.
+
+- PASS — `bash -n ci/android-smoke.sh` для проверки ухода в фон и возврата. Проверка устройства ожидается в Android CI.

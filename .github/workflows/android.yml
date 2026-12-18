@@ -157,6 +157,8 @@ jobs:
             build/android-logcat.txt
             build/android-frame-times.txt
             build/android-memory-*.txt
+            build/android-*-activity.txt
+            build/android-room-resumed.png
             build/android-performance-report.cfg
             build/android-performance-report-drag.cfg
             build/android-performance-report.png

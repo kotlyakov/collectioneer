@@ -340,6 +340,37 @@ capture_room_memory() {
   ' "$output" | tee -a build/android-frame-times.txt
 }
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+# Verify Android backgrounds the room and resumes the same process and save.
+wait_for_activity() {
+  local prefix=$1 attempt
+  for ((attempt=0; attempt<20; attempt++)); do
+    adb shell dumpsys activity activities > build/android-resume-activity.txt
+    if awk -v prefix="$prefix" '/topResumedActivity=ActivityRecord/ {
+      for (i = 1; i <= NF; i++) if (index($i, prefix) == 1) found = 1
+    } END { exit !found }' build/android-resume-activity.txt; then
+      return 0
+    fi
+    sleep 1
+  done
+  printf 'Foreground activity did not match %s\n' "$prefix" >&2
+  return 1
+}
+room_pid=$(adb shell pidof "$package" | tr -d '\r')
+[[ "$room_pid" =~ ^[1-9][0-9]*$ ]]
+launcher_home=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | tail -n 1)
+[[ "$launcher_home" == */* && "$launcher_home" != "$package/"* ]]
+adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-before-background.dat
+test -s build/android-before-background.dat
+adb shell input keyevent KEYCODE_HOME
+wait_for_activity "${launcher_home%%/*}/"
+cp build/android-resume-activity.txt build/android-home-activity.txt
+adb shell am start -W -n "$launcher"
+wait_for_activity "$package/"
+wait_for_screen room build/android-room-resumed.png
+[[ $(adb shell pidof "$package" | tr -d '\r') == "$room_pid" ]]
+adb shell -T "run-as $package cat files/room-checkpoint.dat" | cmp - build/android-before-background.dat
+printf 'COLLECTIONEER_ROOM_RESUMED pid=%s\n' "$room_pid" >> build/android-frame-times.txt
+
 memory_pid=$(adb shell pidof "$package" | tr -d '\r')
 [[ "$memory_pid" =~ ^[1-9][0-9]*$ ]]
 capture_room_memory before_pan
