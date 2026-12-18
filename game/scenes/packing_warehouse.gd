@@ -16,6 +16,7 @@ const Room = preload("res://scenes/room_furniture.gd")
 
 var _session := Session.generate(Dock.SESSION_SEED)
 var _fulfillment := Fulfillment.new(_session)
+static var _shared_geometry: Dictionary[String, Array] = {}
 var _geometry: Dictionary[String, Array] = {}
 var _catalog: Dictionary[String, Dictionary] = {}
 var _packings: Dictionary[int, Dictionary] = {}
@@ -86,12 +87,20 @@ func _ready() -> void:
 	_add_boundary(Vector3(-5.98, 0.6, 0), Vector3(0.04, 1.2, 9))
 	_dock = $OrderDock
 	var catalog_start := Time.get_ticks_usec()
+	var reuse_geometry := not _shared_geometry.is_empty()
 	for index in Session.CATALOG.size():
 		var entry: Dictionary = Session.CATALOG[index]
 		_catalog[entry.type] = entry
-		var collision := BoxShape3D.new()
-		collision.size = Vector3(entry.size_m.x, maxf(entry.size_m.y, 0.008), entry.size_m.z)
-		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, entry.get("color", Dock.realistic_item_color(entry.type, index))), collision]
+		if not reuse_geometry:
+			var collision := BoxShape3D.new()
+			collision.size = Vector3(entry.size_m.x, maxf(entry.size_m.y, 0.008), entry.size_m.z)
+			var resources := [ItemMeshes.make(entry.type, entry.size_m, entry.get("color", Dock.realistic_item_color(entry.type, index))), collision]
+			resources.make_read_only()
+			_shared_geometry[entry.type] = resources
+	# Meshes and item shapes are read-only resources shared by room instances.
+	if not reuse_geometry:
+		_shared_geometry.make_read_only()
+	_geometry = _shared_geometry
 	var room_start := Time.get_ticks_usec()
 	_room = Room.new()
 	add_child(_room)
@@ -125,9 +134,9 @@ func _ready() -> void:
 		_dock.carousel_positioned.connect(_tutorial.offer.bind("drag"), CONNECT_ONE_SHOT)
 	if OS.is_debug_build() and not has_meta("bake_heap"):
 		var end := Time.get_ticks_usec()
-		print("COLLECTIONEER_WAREHOUSE_SETUP total_us=%d catalog_us=%d room_orders_us=%d heap_us=%d restore_ui_us=%d" % [
+		print("COLLECTIONEER_WAREHOUSE_SETUP total_us=%d catalog_us=%d room_orders_us=%d heap_us=%d restore_ui_us=%d geometry_reused=%d" % [
 			end - setup_start, room_start - catalog_start, heap_start - room_start,
-			restore_start - heap_start, end - restore_start
+			restore_start - heap_start, end - restore_start, int(reuse_geometry)
 		])
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
 

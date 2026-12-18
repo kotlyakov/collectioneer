@@ -165,7 +165,7 @@ awk '
         fields++
       }
     }
-    if (fields == 4 && total > 0 && sum > 0 && sum <= total) {
+    if (fields == 4 && total > 0 && sum > 0 && sum <= total && $NF == "geometry_reused=0") {
       print
       valid = 1
       exit
@@ -318,6 +318,9 @@ wait_for_log 'COLLECTIONEER_PHYSICS_RESULT collision'
 grep -E 'COLLECTIONEER_((GAMEPLAY|PHYSICS|BATCH|RENDER)_RESULT|GRAB_LATENCY) ' build/android-logcat.txt > build/android-frame-times.txt
 adb shell input tap 40 40
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+grep -E 'COLLECTIONEER_WAREHOUSE_SETUP .*geometry_reused=1$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
+wait_for_screen order_labels build/android-room-reentered.png 0.2 180 504 828
 adb shell am force-stop "$package"
 [[ $(grep -Fc 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt) -eq 1 ]]
 # Only the restarted process can satisfy the assertions below.
@@ -328,6 +331,7 @@ wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
 adb shell input tap 480 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+grep -Eq 'COLLECTIONEER_WAREHOUSE_SETUP .*geometry_reused=0$' build/android-logcat.txt
 wait_for_screen tutorial_dismissed build/android-tutorial-restored.png
 if grep -F 'COLLECTIONEER_TUTORIAL_SHOWN ' build/android-logcat.txt; then
   echo 'Dismissed tutorial was shown again after restart' >&2
