@@ -909,6 +909,11 @@ godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -
 # both the stored item mesh and the count glyph to match the delivered frame.
 adb shell am force-stop "$package"
 adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/android-first-delivery.dat
+# Simulate interruption after writing only the beginning of the temporary save.
+head -c 64 build/android-first-delivery.dat > build/android-interrupted-save.dat
+test "$(wc -c < build/android-first-delivery.dat)" -gt 64
+adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat.tmp'" < build/android-interrupted-save.dat
+adb shell -T "run-as $package cat files/room-checkpoint.dat.tmp" | cmp - build/android-interrupted-save.dat
 adb logcat -d >> build/android-before-restart.log
 adb logcat -c
 adb shell am start -W -n "$launcher"
@@ -953,3 +958,7 @@ if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
   echo 'Reloading the packed crate triggered an additional delivery' >&2
   exit 1
 fi
+
+adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-after-interrupted-save.dat
+godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$PWD/build/android-after-interrupted-save.dat" 1
+printf 'COLLECTIONEER_INTERRUPTED_SAVE_RESTORED deliveries=1\n' | tee -a build/android-frame-times.txt
