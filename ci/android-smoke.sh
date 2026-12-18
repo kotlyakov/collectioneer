@@ -1,21 +1,47 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 apk=build/collectioneer-debug.apk
 package="com.shippingbox.preview.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
-capture_log() {
-  adb logcat -d > build/android-logcat.txt
-  if [[ -f build/android-before-restart.log ]]; then
-    cat build/android-logcat.txt >> build/android-before-restart.log
-    mv build/android-before-restart.log build/android-logcat.txt
+refresh_log() {
+  local pending=build/android-logcat.pending
+  if timeout -k 2s 8s adb logcat -d > "$pending"; then
+    mv "$pending" build/android-logcat.txt
+  else
+    local status=$?
+    rm -f "$pending"
+    return "$status"
   fi
 }
-trap capture_log EXIT
+
+capture_exit() {
+  local status=$1
+  trap - EXIT ERR
+  set +e
+  if (( status != 0 )); then
+    {
+      printf 'smoke_exit=%s failure_line=%s\n' "$status" "${failure_line:-unknown}"
+      timeout -k 2s 8s adb devices -l || true
+      timeout -k 2s 8s adb get-state || true
+      free -m || true
+    } > build/android-adb-exit.txt 2>&1
+  fi
+  refresh_log || true
+  if [[ -f build/android-before-restart.log ]]; then
+    if [[ -f build/android-logcat.txt ]]; then
+      cat build/android-logcat.txt >> build/android-before-restart.log
+    fi
+    mv build/android-before-restart.log build/android-logcat.txt
+  fi
+  exit "$status"
+}
+trap 'failure_line=${failure_line:-$LINENO}' ERR
+trap 'capture_exit "$?"' EXIT
 
 wait_for_log() {
   local marker=$1
   for ((attempt=0; attempt<30; attempt++)); do
-    adb logcat -d > build/android-logcat.txt
+    refresh_log
     if grep -Fq "$marker" build/android-logcat.txt; then
       grep -F "$marker" build/android-logcat.txt
       return 0
@@ -315,7 +341,7 @@ if paper_count("build/android-inspect.png") > paper_count("build/android-zoom.pn
 if paper_count("build/android-after-inspect.png") < paper_count("build/android-zoom.png") * 0.8:
     raise SystemExit("Order labels did not return after inspection")
 CHECK_INSPECTION
-adb logcat -d > build/android-logcat.txt
+refresh_log
 adb shell input tap 190 40
 wait_for_log 'COLLECTIONEER_PHYSICS_READY 1000'
 sleep 2
@@ -802,7 +828,7 @@ wait_for_log 'COLLECTIONEER_RESTART_CANCELLED'
 wait_for_screen victory build/android-victory-restart-cancelled.png
 adb shell input tap 587 352
 for ((attempt=0; attempt<30; attempt++)); do
-  adb logcat -d > build/android-logcat.txt
+  refresh_log
   if [[ $(grep -Fc 'COLLECTIONEER_RESTART_CONFIRMATION' build/android-logcat.txt) -ge 2 ]]; then
     break
   fi
@@ -823,7 +849,7 @@ wait_for_log 'COLLECTIONEER_START_MENU_READY 0'
 adb shell input tap 480 328
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 wait_for_screen room build/android-victory-restart-restored.png
-adb logcat -d > build/android-logcat.txt
+refresh_log
 if grep -E 'COLLECTIONEER_VICTORY_READY|COLLECTIONEER_PROGRESS_RESTORED [1-9]|SCRIPT ERROR|FATAL EXCEPTION' build/android-logcat.txt; then
   exit 1
 fi
@@ -875,7 +901,7 @@ wait_for_activity "$package/"
 wait_for_screen room build/android-grab-cancel-resumed.png
 [[ $(adb shell pidof "$package" | tr -d '\r') == "$grab_pid" ]]
 adb shell input motionevent UP "$drop_x" "$drop_y"
-adb logcat -d > build/android-logcat.txt
+refresh_log
 # Android pause legitimately saves loose item poses. Verify zero deliveries.
 adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-grab-cancel-checkpoint.dat
 godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$PWD/build/android-grab-cancel-checkpoint.dat"
