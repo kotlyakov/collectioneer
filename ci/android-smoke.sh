@@ -1076,6 +1076,12 @@ fi
 adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-after-interrupted-save-order-2.dat
 godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$PWD/build/android-after-interrupted-save-order-2.dat" 1 2
 
+# The second item can appear below the fold of the long first manifest.
+scroll_first_manifest_to_end() {
+  for _ in {1..4}; do
+    adb shell input swipe 493 472 493 414 300
+  done
+}
 # Reopen the first order with one real delivery, then make the second.
 adb shell am force-stop "$package"
 adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < build/android-first-delivery.dat
@@ -1086,6 +1092,8 @@ wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
 adb shell input tap 480 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_screen room build/android-second-delivery-before.png
+scroll_first_manifest_to_end
+adb exec-out screencap -p > build/android-second-delivery-before.png
 second_fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd -- "$PWD/build/android-first-delivery.dat" --next-delivery)
 read -r _ second_x second_y second_type <<< "$(grep '^ANDROID_NEXT_DELIVERY ' <<< "$second_fixture")"
 [[ "$second_type" != "$item_type" ]]
@@ -1095,6 +1103,7 @@ wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $second_type"
 adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-second-delivery.dat
 godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$PWD/build/android-second-delivery.dat" 2
 sleep 1
+scroll_first_manifest_to_end
 wait_for_screen room build/android-second-delivery-packed.png
 adb shell am force-stop "$package"
 adb logcat -d >> build/android-before-restart.log
@@ -1104,6 +1113,7 @@ wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
 adb shell input tap 480 270
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 2'
 wait_for_screen room build/android-second-delivery-restored.png
+scroll_first_manifest_to_end
 sleep 1
 adb exec-out screencap -p > build/android-second-delivery-restored.png
 /usr/bin/python3 - <<'CHECK_SECOND_DELIVERY'
@@ -1115,10 +1125,12 @@ frames = [Image.open(f"build/android-second-delivery-{name}.png").convert("RGB")
 def changed(first, second):
     return sum(max(pixel) >= 24 for pixel in ImageChops.difference(first, second).getdata())
 
-for bounds in ((405, 350, 560, 401), (446, 407, 542, 481)):
+for bounds in ((405, 350, 560, 401), (433, 405, 551, 483)):
     single, pair, restored = (frame.crop(bounds) for frame in frames)
     delivery_delta = changed(single, pair)
-    if delivery_delta < 8 or changed(pair, restored) * 3 > delivery_delta:
+    restore_delta = changed(pair, restored)
+    print(f"Second delivery region {bounds}: delivery={delivery_delta}, restore={restore_delta}")
+    if delivery_delta < 8 or restore_delta * 3 > delivery_delta:
         raise SystemExit(f"Second delivery did not change and restore region {bounds}")
 CHECK_SECOND_DELIVERY
 refresh_log
@@ -1126,3 +1138,6 @@ if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
   echo 'Reloading the two delivered models triggered another delivery' >&2
   exit 1
 fi
+
+sha256sum -c build/collectioneer-debug.apk.sha256
+cat build/collectioneer-debug.apk.sha256
