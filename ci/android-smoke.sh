@@ -789,6 +789,22 @@ if /usr/bin/python3 ci/frame_ready.py pin_closeup build/android-cutout-pin-retur
   echo 'Close-up remained visible after returning to the warehouse overview' >&2
   exit 1
 fi
+# The inspection fixture places the pin on the ordinary center ray.
+read -r pin_x pin_y <<< "$(/usr/bin/python3 - <<'PIN_CENTER'
+from PIL import Image
+
+with Image.open("build/android-cutout-pin-return.png") as frame:
+    print(frame.width // 2, frame.height // 2)
+PIN_CENTER
+)"
+adb shell input swipe "$pin_x" "$pin_y" "$pin_x" "$pin_y" 600
+wait_for_log "COLLECTIONEER_ITEM_GRABBED $pin_type"
+wait_for_log "COLLECTIONEER_ITEM_RELEASED_OUTSIDE $pin_type"
+wait_for_screen cutout_labels build/android-cutout-pin-grab-return.png 1 0
+if grep -E 'COLLECTIONEER_ITEM_(PACKED|REJECTED) ' build/android-logcat.txt; then
+  echo 'Dropping the pin back on the warehouse changed an order' >&2
+  exit 1
+fi
 adb shell cmd overlay disable "$cutout_overlay"
 
 # Validate both a middle order and the far end of the carousel.

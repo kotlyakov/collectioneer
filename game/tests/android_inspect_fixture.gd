@@ -73,6 +73,12 @@ func _run() -> void:
 			if not viewport_rect.encloses(bounds):
 				_fail("The inspection buttons clipped the smallest model")
 				return
+			for _tap in step:
+				(dock.get_node("ZoomControls").get_child(0) as Button).pressed.emit()
+			inspect.pressed.emit()
+			if room._pick_visible(viewport_rect.get_center()).get("collider") != body:
+				_fail("The smallest model is no longer reachable after leaving inspection")
+				return
 			print("ANDROID_INSPECT %s %d %d %d %d %d" % [smallest.type, step, floori(bounds.position.x), floori(bounds.position.y), ceili(bounds.end.x), ceili(bounds.end.y)])
 			quit(0)
 			return
