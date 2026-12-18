@@ -49,6 +49,17 @@ func _run() -> void:
 	if FileAccess.file_exists(_settings_path):
 		DirAccess.remove_absolute(_settings_path)
 	settings.pressed.emit()
+	var licenses := menu.find_child("Licenses", true, false) as Button
+	licenses.pressed.emit()
+	var notices := menu.find_child("LicenseNotices", true, false) as Label
+	var components := Engine.get_copyright_info()
+	if not _require(notices != null and notices.is_visible_in_tree() and notices.text.contains(Engine.get_license_text())
+			and not components.is_empty() and notices.text.contains(components[0].name),
+			"License settings must show the engine license and component attributions offline"):
+		return
+	settings.pressed.emit()
+	if not _require(not notices.is_visible_in_tree() and resume.is_visible_in_tree(), "Back must restore the settings controls"):
+		return
 	resume.pressed.emit()
 	if not _require(Feedback.read_settings(_settings_path) == Vector2i(0, 1), "Sound toggle must preserve vibration"):
 		return

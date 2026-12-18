@@ -169,6 +169,24 @@ wait_for_log 'COLLECTIONEER_START_MENU_READY 0'
 adb shell input tap 480 386
 wait_for_log 'COLLECTIONEER_SETTINGS_READY sound=1 vibration=1 zoom=100'
 wait_for_screen settings build/android-start-settings.png
+adb shell input tap 480 425
+wait_for_log 'COLLECTIONEER_LICENSES_OPENED'
+wait_for_screen licenses build/android-licenses.png
+adb shell input swipe 480 338 480 232 500
+sleep 1
+adb exec-out screencap -p > build/android-licenses-scrolled.png
+/usr/bin/python3 - <<'CHECK_LICENSE_SCROLL'
+from PIL import Image, ImageChops
+
+region = (312, 204, 645, 349)
+with Image.open("build/android-licenses.png") as original, Image.open("build/android-licenses-scrolled.png") as scrolled:
+    delta = ImageChops.difference(original.convert("RGB").crop(region), scrolled.convert("RGB").crop(region))
+    if sum(max(pixel) > 24 for pixel in delta.getdata()) < 500:
+        raise SystemExit("License text did not scroll after the Android gesture")
+CHECK_LICENSE_SCROLL
+adb shell input tap 480 386
+wait_for_log 'COLLECTIONEER_LICENSES_CLOSED'
+wait_for_screen settings build/android-licenses-return.png
 adb shell input tap 480 270
 wait_for_log 'COLLECTIONEER_SETTINGS_SAVED sound=0 vibration=1'
 adb shell input tap 480 328

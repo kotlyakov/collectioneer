@@ -22,6 +22,9 @@ var _new_game: Button
 var _settings_button: Button
 var _tutorial_reset: Button
 var _zoom_button: Button
+var _licenses_button: Button
+var _licenses_scroll: ScrollContainer
+var _build_label: Label
 var _zoom: int
 var _settings_open := false
 var _settings: Vector2i
@@ -64,7 +67,13 @@ func _ready() -> void:
 	_continue.pressed.connect(_continue_pressed)
 	_new_game.pressed.connect(_new_game_pressed)
 	var build := str(ProjectSettings.get_setting("application/config/version")).strip_edges()
-	_label(panel, 302, build if not build.is_empty() else "Разработка", 14)
+	_build_label = _label(panel, 302, build if not build.is_empty() else "Разработка", 14)
+	_licenses_button = _button(panel, 300, "Licenses")
+	_licenses_button.position.x = 130
+	_licenses_button.size = Vector2(200, 30)
+	_licenses_button.text = "Лицензии"
+	_licenses_button.add_theme_font_size_override("font_size", 16)
+	_licenses_button.pressed.connect(_show_licenses)
 	_show_choices()
 	print("COLLECTIONEER_START_MENU_READY ", int(_progress >= 0))
 
@@ -91,6 +100,8 @@ func _button(panel: Control, y: float, node_name: String) -> Button:
 func _show_choices() -> void:
 	_confirming = false
 	_settings_open = false
+	_licenses_button.hide()
+	_build_label.show()
 	_panel_style.bg_color = Color("#26383c")
 	_settings_button.text = "Настройки"
 	_settings_button.show()
@@ -132,6 +143,17 @@ func _new_game_pressed() -> void:
 	_open_warehouse(true)
 
 func _settings_pressed() -> void:
+	if _licenses_scroll != null and _licenses_scroll.visible:
+		_licenses_scroll.hide()
+		_panel_style.bg_color = Color("#304649")
+		_title.text = "Настройки"
+		_continue.show()
+		_new_game.show()
+		_tutorial_reset.show()
+		_zoom_button.show()
+		_licenses_button.show()
+		print("COLLECTIONEER_LICENSES_CLOSED")
+		return
 	if _settings_open:
 		_show_choices()
 		print("COLLECTIONEER_SETTINGS_CLOSED")
@@ -146,8 +168,44 @@ func _settings_pressed() -> void:
 	_tutorial_reset.text = "Повторить обучение"
 	_tutorial_reset.show()
 	_zoom_button.show()
+	_build_label.hide()
+	_licenses_button.show()
 	_show_settings()
 	print("COLLECTIONEER_SETTINGS_READY ", Feedback.describe(_settings), " zoom=", _zoom)
+
+func _show_licenses() -> void:
+	if _licenses_scroll == null:
+		_licenses_scroll = ScrollContainer.new()
+		_licenses_scroll.position = Vector2(54, 91)
+		_licenses_scroll.size = Vector2(352, 149)
+		_licenses_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_title.get_parent().add_child(_licenses_scroll)
+		var notices := PackedStringArray(["Godot Engine", Engine.get_license_text()])
+		for component: Dictionary in Engine.get_copyright_info():
+			notices.append(component.name)
+			for part: Dictionary in component.parts:
+				notices.append("\n".join(part.copyright))
+				notices.append(part.license)
+		var license_texts := Engine.get_license_info()
+		for license: String in license_texts:
+			notices.append(license)
+			notices.append(license_texts[license])
+		var text := Label.new()
+		text.name = "LicenseNotices"
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text.text = "\n\n".join(notices)
+		_licenses_scroll.add_child(text)
+	_panel_style.bg_color = Color("#36454d")
+	_title.text = "Лицензии"
+	_continue.hide()
+	_new_game.hide()
+	_tutorial_reset.hide()
+	_zoom_button.hide()
+	_licenses_button.hide()
+	_licenses_scroll.show()
+	print("COLLECTIONEER_LICENSES_OPENED")
 
 func _reset_tutorial() -> void:
 	if FileAccess.file_exists(tutorial_path) and DirAccess.remove_absolute(tutorial_path) != OK:

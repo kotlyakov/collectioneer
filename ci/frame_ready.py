@@ -28,12 +28,12 @@ def visible(image, screen, centers=()):
             return not labels and image.crop((140, 180, 1030, 445)).getcolors(64) is None
         return labels
 
-    if screen in ("menu", "settings", "loading"):
+    if screen in ("menu", "settings", "loading", "licenses"):
         width, height = image.size
         scale = min(width / 960, height / 540)
         probes = [(round(width / 2 + x * scale), round(height / 2 + y * scale))
                   for x in (-205, 205) for y in (-140, 140)]
-        background = {"menu": (38, 56, 60), "settings": (48, 70, 73), "loading": (52, 65, 72)}[screen]
+        background = {"menu": (38, 56, 60), "settings": (48, 70, 73), "loading": (52, 65, 72), "licenses": (54, 69, 77)}[screen]
         panel = all(max(abs(a - b) for a, b in zip(image.getpixel(point), background)) <= 4 for point in probes)
         if screen != "loading" or not panel:
             return panel
