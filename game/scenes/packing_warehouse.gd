@@ -145,10 +145,10 @@ func _ready() -> void:
 			end - setup_start, room_start - catalog_start, heap_start - room_start,
 			restore_start - heap_start, end - restore_start, int(reuse_geometry)
 		])
-		var inventory: Vector3i = _item_render.mesh_inventory()
-		print("COLLECTIONEER_HEAP_SETUP visual_us=%d bodies_us=%d lod_reused=%d lod_meshes=%d lod_vertices=%d lod_indices=%d" % [
+		var inventory: Vector4i = _item_render.mesh_inventory()
+		print("COLLECTIONEER_HEAP_SETUP visual_us=%d bodies_us=%d lod_reused=%d lod_meshes=%d lod_vertices=%d lod_indices=%d lod_buffer_bytes=%d" % [
 			bodies_start - heap_start, restore_start - bodies_start, int(reuse_lod),
-			inventory.x, inventory.y, inventory.z
+			inventory.x, inventory.y, inventory.z, inventory.w
 		])
 		_finish_initial_batch_profile.call_deferred()
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())

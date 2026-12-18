@@ -174,7 +174,7 @@ awk '
   END { if (!valid) exit 1 }
 ' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 wait_for_log 'COLLECTIONEER_HEAP_INITIAL_BATCH '
-grep -E 'COLLECTIONEER_HEAP_SETUP visual_us=[1-9][0-9]* bodies_us=[1-9][0-9]* lod_reused=0 lod_meshes=1000 lod_vertices=[1-9][0-9]* lod_indices=[1-9][0-9]*$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
+grep -E 'COLLECTIONEER_HEAP_SETUP visual_us=[1-9][0-9]* bodies_us=[1-9][0-9]* lod_reused=0 lod_meshes=1000 lod_vertices=[1-9][0-9]* lod_indices=[1-9][0-9]* lod_buffer_bytes=[1-9][0-9]*$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 grep -E 'COLLECTIONEER_HEAP_INITIAL_BATCH cells=[1-9][0-9]* total_ms=[0-9.]+ .*geometry_ms=[0-9.]+ commit_ms=[0-9.]+$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_ZOOM_APPLIED 125'
@@ -340,7 +340,7 @@ wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 grep -E 'COLLECTIONEER_WAREHOUSE_SETUP .*geometry_reused=1$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 wait_for_log 'lod_reused=1 lod_meshes=1000'
-grep -E 'COLLECTIONEER_HEAP_SETUP visual_us=[0-9]+ bodies_us=[1-9][0-9]* lod_reused=1 lod_meshes=1000 lod_vertices=[1-9][0-9]* lod_indices=[1-9][0-9]*$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
+grep -E 'COLLECTIONEER_HEAP_SETUP visual_us=[0-9]+ bodies_us=[1-9][0-9]* lod_reused=1 lod_meshes=1000 lod_vertices=[1-9][0-9]* lod_indices=[1-9][0-9]* lod_buffer_bytes=[1-9][0-9]*$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 wait_for_screen order_labels build/android-room-reentered.png 0.2 180 504 828
 capture_room_memory warehouse_reentered
 adb shell am force-stop "$package"

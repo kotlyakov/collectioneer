@@ -62,11 +62,19 @@ func configure(geometry: Dictionary, cache_owner: Node = null) -> bool:
 		cache_owner.set_meta(&"warehouse_lod_meshes", _meshes)
 	return false
 
-func mesh_inventory() -> Vector3i:
-	var counts := Vector3i(_meshes.size(), 0, 0)
+func mesh_inventory() -> Vector4i:
+	var counts := Vector4i(_meshes.size(), 0, 0, 0)
 	for mesh: ArrayMesh in _meshes.values():
-		counts.y += mesh.surface_get_array_len(0)
-		counts.z += mesh.surface_get_array_index_len(0)
+		var vertices := mesh.surface_get_array_len(0)
+		var indices := mesh.surface_get_array_index_len(0)
+		var format := mesh.surface_get_format(0)
+		var stride := RenderingServer.mesh_surface_get_format_vertex_stride(format, vertices) \
+				+ RenderingServer.mesh_surface_get_format_normal_tangent_stride(format, vertices) \
+				+ RenderingServer.mesh_surface_get_format_attribute_stride(format, vertices) \
+				+ RenderingServer.mesh_surface_get_format_skin_stride(format, vertices)
+		counts.y += vertices
+		counts.z += indices
+		counts.w += vertices * stride + indices * RenderingServer.mesh_surface_get_format_index_stride(format, vertices)
 	return counts
 
 # Keep the existing moving mesh visible until nearby settled items can
