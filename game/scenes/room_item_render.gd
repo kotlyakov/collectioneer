@@ -37,9 +37,13 @@ func finish_batch_profile() -> String:
 		_geometry_usec / 1000.0, _mesh_commit_usec / 1000.0
 	]
 
-func configure(geometry: Dictionary) -> void:
+func configure(geometry: Dictionary, cache_owner: Node = null) -> bool:
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
+	if cache_owner != null and cache_owner.has_meta(&"warehouse_lod_meshes"):
+		_meshes = cache_owner.get_meta(&"warehouse_lod_meshes")
+		return true
+	_meshes = {}
 	for type: String in geometry:
 		var mesh := Models.make_room_mesh(geometry[type][0])
 		var arrays := mesh.surface_get_arrays(0)
@@ -53,6 +57,17 @@ func configure(geometry: Dictionary) -> void:
 		colored.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		colored.surface_set_material(0, _material)
 		_meshes[type] = colored
+	if cache_owner != null:
+		_meshes.make_read_only()
+		cache_owner.set_meta(&"warehouse_lod_meshes", _meshes)
+	return false
+
+func mesh_inventory() -> Vector3i:
+	var counts := Vector3i(_meshes.size(), 0, 0)
+	for mesh: ArrayMesh in _meshes.values():
+		counts.y += mesh.surface_get_array_len(0)
+		counts.z += mesh.surface_get_array_index_len(0)
+	return counts
 
 # Keep the existing moving mesh visible until nearby settled items can
 # be returned to their batches together.

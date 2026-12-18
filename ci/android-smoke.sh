@@ -174,7 +174,7 @@ awk '
   END { if (!valid) exit 1 }
 ' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 wait_for_log 'COLLECTIONEER_HEAP_INITIAL_BATCH '
-grep -E 'COLLECTIONEER_HEAP_SETUP visual_us=[1-9][0-9]* bodies_us=[1-9][0-9]*$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
+grep -E 'COLLECTIONEER_HEAP_SETUP visual_us=[1-9][0-9]* bodies_us=[1-9][0-9]* lod_reused=0 lod_meshes=1000 lod_vertices=[1-9][0-9]* lod_indices=[1-9][0-9]*$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 grep -E 'COLLECTIONEER_HEAP_INITIAL_BATCH cells=[1-9][0-9]* total_ms=[0-9.]+ .*geometry_ms=[0-9.]+ commit_ms=[0-9.]+$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_ZOOM_APPLIED 125'
@@ -319,11 +319,30 @@ wait_for_log 'COLLECTIONEER_PHYSICS_RESULT rest'
 adb shell input tap 240 40
 wait_for_log 'COLLECTIONEER_PHYSICS_RESULT collision'
 grep -E 'COLLECTIONEER_((GAMEPLAY|PHYSICS|BATCH|RENDER)_RESULT|GRAB_LATENCY) ' build/android-logcat.txt > build/android-frame-times.txt
+# Capture whole-process memory outside the timed intervals.
+capture_room_memory() {
+  local phase=$1 output="build/android-memory-$1.txt"
+  adb shell dumpsys meminfo -s "$memory_pid" > "$output"
+  awk -v pid="$memory_pid" -v phase="$phase" '
+    $1 == "**" && $2 == "MEMINFO" && $5 == pid { matching_pid = 1 }
+    $1 == "TOTAL" && $2 == "PSS:" && $3 ~ /^[1-9][0-9]*$/ { pss = $3 }
+    END {
+      if (!matching_pid || !pss) exit 1
+      printf "COLLECTIONEER_MEMORY phase=%s pid=%s pss_kib=%d\n", phase, pid, pss
+    }
+  ' "$output" | tee -a build/android-frame-times.txt
+}
+memory_pid=$(adb shell pidof "$package" | tr -d '\r')
+[[ "$memory_pid" =~ ^[1-9][0-9]*$ ]]
+capture_room_memory laboratory_with_lod_cache
 adb shell input tap 40 40
 wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 grep -E 'COLLECTIONEER_WAREHOUSE_SETUP .*geometry_reused=1$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
+wait_for_log 'lod_reused=1 lod_meshes=1000'
+grep -E 'COLLECTIONEER_HEAP_SETUP visual_us=[0-9]+ bodies_us=[1-9][0-9]* lod_reused=1 lod_meshes=1000 lod_vertices=[1-9][0-9]* lod_indices=[1-9][0-9]*$' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 wait_for_screen order_labels build/android-room-reentered.png 0.2 180 504 828
+capture_room_memory warehouse_reentered
 adb shell am force-stop "$package"
 [[ $(grep -Fc 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt) -eq 1 ]]
 # Only the restarted process can satisfy the assertions below.
@@ -369,19 +388,6 @@ measure_pan() {
     }
     END { exit !ok }
   ' build/android-logcat.txt
-}
-# Capture process memory outside the timed interval, at the same camera scale.
-capture_room_memory() {
-  local phase=$1 output="build/android-memory-$1.txt"
-  adb shell dumpsys meminfo -s "$memory_pid" > "$output"
-  awk -v pid="$memory_pid" -v phase="$phase" '
-    $1 == "**" && $2 == "MEMINFO" && $5 == pid { matching_pid = 1 }
-    $1 == "TOTAL" && $2 == "PSS:" && $3 ~ /^[1-9][0-9]*$/ { pss = $3 }
-    END {
-      if (!matching_pid || !pss) exit 1
-      printf "COLLECTIONEER_MEMORY phase=%s pid=%s pss_kib=%d\n", phase, pid, pss
-    }
-  ' "$output" | tee -a build/android-frame-times.txt
 }
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 # Verify Android backgrounds the room and resumes the same process and save.

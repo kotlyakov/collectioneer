@@ -109,9 +109,10 @@ func _ready() -> void:
 	add_child(_room)
 	_build_orders()
 	var heap_start := Time.get_ticks_usec()
+	var reuse_lod := false
 	if not has_meta("bake_heap"):
 		_item_render = ItemRender.new()
-		_item_render.configure(_geometry)
+		reuse_lod = _item_render.configure(_geometry, viewport_root)
 		add_child(_item_render)
 		if OS.is_debug_build():
 			_item_render.start_batch_profile()
@@ -144,8 +145,10 @@ func _ready() -> void:
 			end - setup_start, room_start - catalog_start, heap_start - room_start,
 			restore_start - heap_start, end - restore_start, int(reuse_geometry)
 		])
-		print("COLLECTIONEER_HEAP_SETUP visual_us=%d bodies_us=%d" % [
-			bodies_start - heap_start, restore_start - bodies_start
+		var inventory: Vector3i = _item_render.mesh_inventory()
+		print("COLLECTIONEER_HEAP_SETUP visual_us=%d bodies_us=%d lod_reused=%d lod_meshes=%d lod_vertices=%d lod_indices=%d" % [
+			bodies_start - heap_start, restore_start - bodies_start, int(reuse_lod),
+			inventory.x, inventory.y, inventory.z
 		])
 		_finish_initial_batch_profile.call_deferred()
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
