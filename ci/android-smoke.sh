@@ -68,6 +68,11 @@ verify_adaptive_settings() {
   wait_for_log 'COLLECTIONEER_SETTINGS_CLOSED'
   wait_for_screen menu "build/android-start-menu-$size.png"
   tap_frame "build/android-start-menu-$size.png" 270
+  wait_for_screen loading "build/android-warehouse-loading-$size.png" 0.1
+  if /usr/bin/python3 ci/frame_ready.py loading "build/android-start-menu-$size.png"; then
+    echo "Loading check accepted the $size start menu" >&2
+    exit 1
+  fi
   wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
   wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
   wait_for_log 'COLLECTIONEER_TUTORIAL_SHOWN drag'
