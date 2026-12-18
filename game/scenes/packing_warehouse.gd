@@ -572,6 +572,8 @@ func _on_item_released(body: RigidBody3D, point: Vector2) -> void:
 	var type: String = body.get_meta("item_type")
 	if not _dock.accepts_drop(point):
 		_dock.show_status(_catalog[type].name)
+		if OS.is_debug_build():
+			print("COLLECTIONEER_ITEM_RELEASED_OUTSIDE ", type)
 		return
 	if not _fulfillment.can_deliver(body.get_meta("item_id"), _dock.selected_order):
 		_dock.show_rejection("Эта вещь не нужна\nв ящике №%d" % _dock.selected_order)

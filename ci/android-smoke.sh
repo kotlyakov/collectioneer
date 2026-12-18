@@ -880,6 +880,18 @@ adb logcat -d > build/android-logcat.txt
 adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-grab-cancel-checkpoint.dat
 godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$PWD/build/android-grab-cancel-checkpoint.dat"
 if grep -E 'COLLECTIONEER_ITEM_(PACKED|REJECTED) ' build/android-logcat.txt; then
+  echo 'The interrupted grab altered the order' >&2
+  exit 1
+fi
+# Resolve an untouched item using the real Android checkpoint after Home.
+resume_fixture=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_drop_fixture.gd -- "$PWD/build/android-grab-cancel-checkpoint.dat" --resumed)
+read -r _ resume_x resume_y resume_type <<< "$(grep '^ANDROID_RESUME_PICK ' <<< "$resume_fixture")"
+adb logcat -d >> build/android-before-restart.log
+adb logcat -c
+adb shell input swipe "$resume_x" "$resume_y" "$resume_x" "$resume_y" 600
+wait_for_log "COLLECTIONEER_ITEM_GRABBED $resume_type"
+wait_for_log "COLLECTIONEER_ITEM_RELEASED_OUTSIDE $resume_type"
+if grep -E 'COLLECTIONEER_ITEM_(PACKED|REJECTED) ' build/android-logcat.txt; then
   echo 'Moving the occluder or picking up the cufflink altered the order' >&2
   exit 1
 fi

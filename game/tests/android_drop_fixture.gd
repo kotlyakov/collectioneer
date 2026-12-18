@@ -8,10 +8,20 @@ func _run() -> void:
 	var cutout := args.has("--cutout")
 	root.size = Vector2i(1080, 540) if cutout else Vector2i(960, 540)
 	var room := preload("res://scenes/packing_warehouse.tscn").instantiate()
-	room.save_path = ""
+	var resumed := args.has("--resumed")
+	room.save_path = args[0] if resumed else ""
 	root.add_child(room)
 	await physics_frame
 	await physics_frame
+	if resumed:
+		var candidate := _find_pick(room, false, Vector2(480, 236))
+		if candidate.is_empty():
+			push_error("No reachable item after resuming the cancelled grab")
+			quit(1)
+			return
+		print("ANDROID_RESUME_PICK %d %d %s" % [int(candidate.point.x), int(candidate.point.y), candidate.type])
+		quit()
+		return
 	var dock := room.get_node("OrderDock")
 	var drop: Vector2i = Vector2i(dock._buttons[1].get_global_rect().get_center().round())
 	var accepted := _find_pick(room, true)
