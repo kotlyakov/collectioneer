@@ -5,13 +5,25 @@ apk=build/collectioneer-debug.apk
 package="com.shippingbox.preview.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
 refresh_log() {
   local pending=build/android-logcat.pending
-  if timeout -k 2s 8s adb logcat -d > "$pending"; then
-    mv "$pending" build/android-logcat.txt
-  else
-    local status=$?
-    rm -f "$pending"
-    return "$status"
-  fi
+  local status first_status=0 attempt
+  for ((attempt=1; attempt<=3; attempt++)); do
+    if timeout -k 2s 8s adb logcat -d > "$pending"; then
+      mv "$pending" build/android-logcat.txt
+      return
+    else
+      status=$?
+    fi
+    if (( first_status == 0 )); then
+      first_status=$status
+    fi
+    if (( status != 255 || attempt == 3 )); then
+      break
+    fi
+    printf 'adb logcat transport lost, retry %d/2\n' "$attempt" >&2
+    sleep 2
+  done
+  rm -f "$pending"
+  return "$first_status"
 }
 
 capture_exit() {
