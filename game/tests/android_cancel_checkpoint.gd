@@ -6,13 +6,14 @@ const Dock = preload("res://ui/order_dock.gd")
 
 func _initialize() -> void:
 	var paths := OS.get_cmdline_user_args()
-	if paths.size() != 1:
+	if paths.is_empty() or paths.size() > 2 or (paths.size() == 2 and paths[1] != "1"):
 		quit(1)
 		return
+	var expected := 1 if paths.size() == 2 else 0
 	var state := Checkpoint.read_for_session(paths[0], Session.generate(Dock.SESSION_SEED))
-	if state.is_empty() or not state.deliveries.is_empty() or state.selected != 1:
-		push_error("Cancelled grab must preserve a valid first order with zero deliveries")
+	if state.is_empty() or state.deliveries.size() != expected or state.selected != 1:
+		push_error("Resume checkpoint did not have the expected number of deliveries for the first order")
 		quit(1)
 		return
-	print("COLLECTIONEER_CANCEL_CHECKPOINT deliveries=0 selected=1")
+	print("COLLECTIONEER_CANCEL_CHECKPOINT deliveries=%d selected=1" % expected)
 	quit()

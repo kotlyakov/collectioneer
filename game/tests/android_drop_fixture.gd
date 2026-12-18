@@ -19,7 +19,13 @@ func _run() -> void:
 			push_error("No reachable item after resuming the cancelled grab")
 			quit(1)
 			return
+		var accepted := _find_pick(room, true)
+		if accepted.is_empty():
+			push_error("No reachable first-order delivery after resuming")
+			quit(1)
+			return
 		print("ANDROID_RESUME_PICK %d %d %s" % [int(candidate.point.x), int(candidate.point.y), candidate.type])
+		print("ANDROID_RESUME_DROP %d %d %s" % [int(accepted.point.x), int(accepted.point.y), accepted.type])
 		quit()
 		return
 	var dock := room.get_node("OrderDock")

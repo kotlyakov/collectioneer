@@ -896,6 +896,15 @@ if grep -E 'COLLECTIONEER_ITEM_(PACKED|REJECTED) ' build/android-logcat.txt; the
   exit 1
 fi
 
+# A valid drop must still reach the active order after touch recovery.
+read -r _ resume_drop_x resume_drop_y resume_drop_type <<< "$(grep '^ANDROID_RESUME_DROP ' <<< "$resume_fixture")"
+adb shell input swipe "$resume_drop_x" "$resume_drop_y" "$drop_x" "$drop_y" 1000
+wait_for_log "COLLECTIONEER_ITEM_GRABBED $resume_drop_type"
+wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $resume_drop_type"
+[[ $(grep -Fc 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt) -eq 1 ]]
+adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-resumed-delivery.dat
+godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$PWD/build/android-resumed-delivery.dat" 1
+
 # Restore the checkpoint created by the original Android delivery. Require
 # both the stored item mesh and the count glyph to match the delivered frame.
 adb shell am force-stop "$package"
