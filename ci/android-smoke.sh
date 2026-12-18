@@ -146,11 +146,15 @@ wait_for_screen settings build/android-start-settings-muted.png
 adb shell input tap 480 386
 wait_for_log 'COLLECTIONEER_SETTINGS_CLOSED'
 wait_for_screen menu build/android-start-settings-closed.png
+warehouse_start_ms=$(monotonic_ms)
 adb shell input tap 480 328
+wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+wait_for_screen room build/android-packing.png 0.2
+warehouse_frame_ms=$(( $(monotonic_ms) - warehouse_start_ms ))
+(( warehouse_frame_ms > 0 ))
+printf 'COLLECTIONEER_WAREHOUSE_LOAD elapsed_ms=%d items=1000\n' "$warehouse_frame_ms" | tee build/android-warehouse-load.txt
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_ZOOM_APPLIED 125'
-wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
-wait_for_screen room build/android-packing.png
 wait_for_log 'COLLECTIONEER_TUTORIAL_SHOWN drag'
 wait_for_screen tutorial build/android-tutorial-drag.png
 adb shell input tap 480 156

@@ -157,6 +157,7 @@ jobs:
             build/android-logcat.txt
             build/android-frame-times.txt
             build/android-cold-start.txt
+            build/android-warehouse-load.txt
             build/android-memory-*.txt
             build/android-*-activity.txt
             build/android-room-before-background.png
