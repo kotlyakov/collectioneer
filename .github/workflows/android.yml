@@ -295,6 +295,21 @@ jobs:
               unzip -p "$apk" "$entry" | strings | sed -n 's/^Landroidx\/\([^/]*\)\/.*/\1/p'
             done < <(grep -E '^classes[0-9]*\.dex$' build/android-release-entries.txt) | sort -u
           } | tee build/android-release-components.txt
+      - name: Resolve Android export template runtime dependencies
+        run: |
+          set -euo pipefail
+          template_dir="$RUNNER_TEMP/android-template"
+          mkdir -p "$template_dir"
+          unzip -p "$RUNNER_TEMP/templates.tpz" templates/android_source.zip > "$RUNNER_TEMP/android_source.zip"
+          unzip -q "$RUNNER_TEMP/android_source.zip" -d "$template_dir"
+          cd "$template_dir"
+          bash ./gradlew --no-daemon --console=plain dependencies --configuration standardReleaseRuntimeClasspath \
+            | tee "$GITHUB_WORKSPACE/build/android-release-dependencies.txt"
+          grep -q '^standardReleaseRuntimeClasspath ' "$GITHUB_WORKSPACE/build/android-release-dependencies.txt"
+          grep -q 'androidx.fragment:fragment:' "$GITHUB_WORKSPACE/build/android-release-dependencies.txt"
+          if grep -q ' FAILED' "$GITHUB_WORKSPACE/build/android-release-dependencies.txt"; then
+            exit 1
+          fi
       - name: Upload release export evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -304,4 +319,5 @@ jobs:
             build/android-release-export.log
             build/android-release-manifest.txt
             build/android-release-components.txt
+            build/android-release-dependencies.txt
           if-no-files-found: ignore
