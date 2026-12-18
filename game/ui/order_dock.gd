@@ -870,6 +870,8 @@ func refresh_manifest(order_id := 0) -> void:
 		else:
 			var left: int = fulfillment.required_count(order_id, type)
 			label.text = "%s %d/%d" % [item_name, count - left, count]
+			if OS.is_debug_build() and order_id == selected_order and count > left:
+				print("COLLECTIONEER_MANIFEST_ROW ", order_id, " ", type, " ", label.text)
 
 static func realistic_item_color(type: String, index: int) -> Color:
 	var key := type.to_lower()
