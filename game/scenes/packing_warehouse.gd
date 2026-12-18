@@ -61,6 +61,7 @@ func _enter_tree() -> void:
 	$OrderDock.fulfillment = _fulfillment
 
 func _ready() -> void:
+	var setup_start := Time.get_ticks_usec()
 	var zoom := Feedback.read_zoom(settings_path)
 	pinch_zoom_sensitivity = zoom / 100.0
 	_feedback.settings = Feedback.read_settings(settings_path)
@@ -84,20 +85,24 @@ func _ready() -> void:
 	_add_boundary(Vector3(5.98, 0.6, 0), Vector3(0.04, 1.2, 9))
 	_add_boundary(Vector3(-5.98, 0.6, 0), Vector3(0.04, 1.2, 9))
 	_dock = $OrderDock
+	var catalog_start := Time.get_ticks_usec()
 	for index in Session.CATALOG.size():
 		var entry: Dictionary = Session.CATALOG[index]
 		_catalog[entry.type] = entry
 		var collision := BoxShape3D.new()
 		collision.size = Vector3(entry.size_m.x, maxf(entry.size_m.y, 0.008), entry.size_m.z)
 		_geometry[entry.type] = [ItemMeshes.make(entry.type, entry.size_m, entry.get("color", Dock.realistic_item_color(entry.type, index))), collision]
+	var room_start := Time.get_ticks_usec()
 	_room = Room.new()
 	add_child(_room)
 	_build_orders()
+	var heap_start := Time.get_ticks_usec()
 	if not has_meta("bake_heap"):
 		_item_render = ItemRender.new()
 		_item_render.configure(_geometry)
 		add_child(_item_render)
 	_spawn_heap()
+	var restore_start := Time.get_ticks_usec()
 	_dock.set_item_thumbnails(_geometry)
 	_dock.order_selected.connect(_refresh_packed_preview)
 	_restore_checkpoint()
@@ -118,6 +123,12 @@ func _ready() -> void:
 		add_child(_tutorial)
 		_tutorial.hint_visibility_changed.connect(_dock.set_tutorial_visible)
 		_dock.carousel_positioned.connect(_tutorial.offer.bind("drag"), CONNECT_ONE_SHOT)
+	if OS.is_debug_build() and not has_meta("bake_heap"):
+		var end := Time.get_ticks_usec()
+		print("COLLECTIONEER_WAREHOUSE_SETUP total_us=%d catalog_us=%d room_orders_us=%d heap_us=%d restore_ui_us=%d" % [
+			end - setup_start, room_start - catalog_start, heap_start - room_start,
+			restore_start - heap_start, end - restore_start
+		])
 	print("COLLECTIONEER_PACKING_READY ", _session.items.size())
 
 func _refresh_packed_preview(order_id: int) -> void:

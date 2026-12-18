@@ -153,6 +153,26 @@ wait_for_screen room build/android-packing.png 0.2
 warehouse_frame_ms=$(( $(monotonic_ms) - warehouse_start_ms ))
 (( warehouse_frame_ms > 0 ))
 printf 'COLLECTIONEER_WAREHOUSE_LOAD elapsed_ms=%d items=1000\n' "$warehouse_frame_ms" | tee build/android-warehouse-load.txt
+awk '
+  /COLLECTIONEER_WAREHOUSE_SETUP total_us=/ {
+    total = sum = 0
+    fields = 0
+    for (i = 1; i <= NF; i++) {
+      if ($i ~ /^total_us=[1-9][0-9]*$/) total = substr($i, 10) + 0
+      if ($i ~ /^(catalog|room_orders|heap|restore_ui)_us=[0-9]+$/) {
+        split($i, phase, "=")
+        sum += phase[2]
+        fields++
+      }
+    }
+    if (fields == 4 && total > 0 && sum > 0 && sum <= total) {
+      print
+      valid = 1
+      exit
+    }
+  }
+  END { if (!valid) exit 1 }
+' build/android-logcat.txt | tee -a build/android-warehouse-load.txt
 wait_for_log "COLLECTIONEER_WAREHOUSE_READY $BUILD_LABEL"
 wait_for_log 'COLLECTIONEER_ZOOM_APPLIED 125'
 wait_for_log 'COLLECTIONEER_TUTORIAL_SHOWN drag'
