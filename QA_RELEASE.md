@@ -61,3 +61,5 @@
 ### Уведомления движка в игре
 
 В проверенной Preview 248 раздел «Настройки → Лицензии» доступен офлайн. Он показывает лицензию Godot, авторские сведения и тексты лицензий компонентов, которые предоставляет Engine. Проверены открытие, прокрутка и возврат. Android-обвязку, `libc++_shared.so` и будущий рекламный SDK сверить отдельно по составу конечного APK. [Кадры Android CI](https://github.com/kotlyakov/collectioneer/actions/runs/50385788384/artifacts/17266474910) · [Рекомендации Godot по лицензиям](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html).
+
+[Отчёт состава arm64-экспорта CI №249](https://github.com/kotlyakov/collectioneer/actions/runs/50395883326/artifacts/17271761746) подтверждает `libgodot_android.so`, `libc++_shared.so` и ссылки AndroidX в `classes.dex`. Список ZIP не показал отдельных файлов LICENSE/NOTICE. Секция ELF `.note.android.ident` содержит r29 для Godot и r28 для `libc++_shared.so`, при этом обе библиотеки содержат отметку clang 21. Версии и исходные тексты уведомлений сверить по зависимостям Android-шаблона и поставке NDK. После включения текстов проверить офлайн-раздел и итоговый подписанный пакет.
