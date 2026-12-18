@@ -876,10 +876,9 @@ wait_for_screen room build/android-grab-cancel-resumed.png
 [[ $(adb shell pidof "$package" | tr -d '\r') == "$grab_pid" ]]
 adb shell input motionevent UP "$drop_x" "$drop_y"
 adb logcat -d > build/android-logcat.txt
-if adb shell run-as "$package" test -f files/room-checkpoint.dat; then
-  echo 'Cancelling the grip created a delivery checkpoint' >&2
-  exit 1
-fi
+# Android pause legitimately saves loose item poses. Verify zero deliveries.
+adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-grab-cancel-checkpoint.dat
+godot --headless --path game --script res://tests/android_cancel_checkpoint.gd -- "$PWD/build/android-grab-cancel-checkpoint.dat"
 if grep -E 'COLLECTIONEER_ITEM_(PACKED|REJECTED) ' build/android-logcat.txt; then
   echo 'Moving the occluder or picking up the cufflink altered the order' >&2
   exit 1
