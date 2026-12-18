@@ -805,6 +805,22 @@ if grep -E 'COLLECTIONEER_ITEM_(PACKED|REJECTED) ' build/android-logcat.txt; the
   echo 'Dropping the pin back on the warehouse changed an order' >&2
   exit 1
 fi
+verify_cutout_manifest_scroll 1 0 build/android-cutout-pin-grab-return.png build/android-cutout-pin-return-scrolled.png
+read -r swipe_x swipe_end swipe_y <<< "$(/usr/bin/python3 - <<'PIN_LABEL'
+from PIL import Image
+import sys
+sys.path.insert(0, "ci")
+from frame_ready import cutout_label_spans
+
+with Image.open("build/android-cutout-pin-return-scrolled.png") as frame:
+    left, right = cutout_label_spans(frame.convert("RGB"))[0]
+    start = (left + right) // 2
+    print(start, start - round(frame.width * 0.17), round(frame.height * 0.84))
+PIN_LABEL
+)"
+adb shell input swipe "$swipe_x" "$swipe_y" "$swipe_end" "$swipe_y" 600
+wait_for_log 'COLLECTIONEER_CAROUSEL_CHANGED 2'
+wait_for_screen cutout_labels build/android-cutout-pin-return-order-2.png 1 1
 adb shell cmd overlay disable "$cutout_overlay"
 
 # Validate both a middle order and the far end of the carousel.
