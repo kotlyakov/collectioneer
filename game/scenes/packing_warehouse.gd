@@ -16,7 +16,6 @@ const Room = preload("res://scenes/room_furniture.gd")
 
 var _session := Session.generate(Dock.SESSION_SEED)
 var _fulfillment := Fulfillment.new(_session)
-static var _shared_geometry: Dictionary[String, Array] = {}
 var _geometry: Dictionary[String, Array] = {}
 var _catalog: Dictionary[String, Dictionary] = {}
 var _packings: Dictionary[int, Dictionary] = {}
@@ -87,7 +86,10 @@ func _ready() -> void:
 	_add_boundary(Vector3(-5.98, 0.6, 0), Vector3(0.04, 1.2, 9))
 	_dock = $OrderDock
 	var catalog_start := Time.get_ticks_usec()
-	var reuse_geometry := not _shared_geometry.is_empty()
+	var viewport_root := get_tree().root
+	var reuse_geometry := viewport_root.has_meta(&"warehouse_item_geometry")
+	if reuse_geometry:
+		_geometry = viewport_root.get_meta(&"warehouse_item_geometry")
 	for index in Session.CATALOG.size():
 		var entry: Dictionary = Session.CATALOG[index]
 		_catalog[entry.type] = entry
@@ -96,11 +98,11 @@ func _ready() -> void:
 			collision.size = Vector3(entry.size_m.x, maxf(entry.size_m.y, 0.008), entry.size_m.z)
 			var resources := [ItemMeshes.make(entry.type, entry.size_m, entry.get("color", Dock.realistic_item_color(entry.type, index))), collision]
 			resources.make_read_only()
-			_shared_geometry[entry.type] = resources
+			_geometry[entry.type] = resources
 	# Meshes and item shapes are read-only resources shared by room instances.
 	if not reuse_geometry:
-		_shared_geometry.make_read_only()
-	_geometry = _shared_geometry
+		_geometry.make_read_only()
+		viewport_root.set_meta(&"warehouse_item_geometry", _geometry)
 	var room_start := Time.get_ticks_usec()
 	_room = Room.new()
 	add_child(_room)
