@@ -148,6 +148,7 @@ wait_for_log 'COLLECTIONEER_SETTINGS_CLOSED'
 wait_for_screen menu build/android-start-settings-closed.png
 warehouse_start_ms=$(monotonic_ms)
 adb shell input tap 480 328
+wait_for_screen loading build/android-warehouse-loading.png 0.1
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
 wait_for_screen room build/android-packing.png 0.2
 warehouse_frame_ms=$(( $(monotonic_ms) - warehouse_start_ms ))

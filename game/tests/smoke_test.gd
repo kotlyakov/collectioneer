@@ -69,6 +69,9 @@ func _run() -> void:
 	settings.pressed.emit()
 	new_game = menu.find_child("NewGame", true, false) as Button
 	new_game.pressed.emit()
+	if not _require(menu._opening and menu._title.text == "Загружаем склад" and not new_game.visible, "Show loading and hide its controls before switching scenes"):
+		return
+	new_game.pressed.emit()
 	await scene_changed
 	var room := current_scene
 	if not _require(is_equal_approx(room.pinch_zoom_sensitivity, 1.25), "Warehouse must load the saved sensitivity"):

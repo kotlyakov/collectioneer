@@ -158,6 +158,7 @@ jobs:
             build/android-frame-times.txt
             build/android-cold-start.txt
             build/android-warehouse-load.txt
+            build/android-warehouse-loading.png
             build/android-memory-*.txt
             build/android-*-activity.txt
             build/android-room-before-background.png

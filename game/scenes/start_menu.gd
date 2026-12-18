@@ -14,6 +14,7 @@ var tutorial_path := GestureTutorial.SAVE_PATH
 var save_path := "user://room-checkpoint.dat"
 var _progress := -1
 var _confirming := false
+var _opening := false
 var _title: Label
 var _summary: Label
 var _continue: Button
@@ -181,6 +182,20 @@ func _flip_setting(axis: Vector2i) -> void:
 	print("COLLECTIONEER_SETTINGS_SAVED ", Feedback.describe(_settings))
 
 func _open_warehouse(reset: bool) -> void:
+	if _opening:
+		return
+	_opening = true
+	_panel_style.bg_color = Color("#344148")
+	_title.text = "Загружаем склад"
+	_summary.text = "Готовим предметы и заказы"
+	_continue.hide()
+	_new_game.hide()
+	_settings_button.hide()
+	# Present the panel while the menu still owns the window.
+	if DisplayServer.get_name() == "headless":
+		await get_tree().process_frame
+	else:
+		await RenderingServer.frame_post_draw
 	var room := Warehouse.instantiate()
 	room.save_path = save_path
 	room.tutorial_path = tutorial_path
@@ -189,11 +204,18 @@ func _open_warehouse(reset: bool) -> void:
 		var error := DirAccess.remove_absolute(save_path)
 		if error != OK:
 			room.free()
-			_summary.text = "Не удалось удалить сохранение"
+			_show_opening_error("Не удалось удалить сохранение")
 			return
 	var error := get_tree().change_scene_to_node(room)
 	if error == OK:
 		print("COLLECTIONEER_START_NEW_GAME" if reset else "COLLECTIONEER_START_CONTINUED")
 	else:
 		room.free()
-		_summary.text = "Не удалось открыть комнату"
+		_show_opening_error("Не удалось открыть комнату")
+
+func _show_opening_error(message: String) -> void:
+	_opening = false
+	_continue.show()
+	_new_game.show()
+	_show_choices()
+	_summary.text = message
