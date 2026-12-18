@@ -860,11 +860,27 @@ adb shell input swipe 480 236 700 300 1000
 wait_for_log 'COLLECTIONEER_ITEM_GRABBED mini_school_globe'
 sleep 3
 adb exec-out screencap -p > build/android-start-uncovered-heap.png
-# Keep the touch down through a physics tick so the warehouse can pick it up.
-adb shell input swipe 480 236 480 236 500
+# Keep the finger down until Home cancels the real grab.
+grab_pid=$(adb shell pidof "$package" | tr -d '\r')
+[[ "$grab_pid" =~ ^[1-9][0-9]*$ ]]
+adb shell input motionevent DOWN 480 236
 wait_for_log 'COLLECTIONEER_ITEM_GRABBED cufflink'
 adb exec-out screencap -p > build/android-start-uncovered-cufflink.png
-if grep -F 'COLLECTIONEER_ITEM_PACKED ' build/android-logcat.txt; then
+adb shell input keyevent KEYCODE_HOME
+wait_for_log 'COLLECTIONEER_GRAB_CANCELLED cufflink'
+wait_for_activity "${launcher_home%%/*}/"
+sleep 3
+adb shell am start -W -n "$launcher"
+wait_for_activity "$package/"
+wait_for_screen room build/android-grab-cancel-resumed.png
+[[ $(adb shell pidof "$package" | tr -d '\r') == "$grab_pid" ]]
+adb shell input motionevent UP "$drop_x" "$drop_y"
+adb logcat -d > build/android-logcat.txt
+if adb shell run-as "$package" test -f files/room-checkpoint.dat; then
+  echo 'Cancelling the grip created a delivery checkpoint' >&2
+  exit 1
+fi
+if grep -E 'COLLECTIONEER_ITEM_(PACKED|REJECTED) ' build/android-logcat.txt; then
   echo 'Moving the occluder or picking up the cufflink altered the order' >&2
   exit 1
 fi

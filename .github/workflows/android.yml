@@ -163,6 +163,7 @@ jobs:
             build/android-*-activity.txt
             build/android-room-before-background.png
             build/android-room-resumed.png
+            build/android-grab-cancel-resumed.png
             build/android-camera-default.png
             build/android-camera-panned.png
             build/android-room-reentered.png

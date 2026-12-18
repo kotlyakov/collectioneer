@@ -168,6 +168,8 @@ func _release() -> void:
 	_grabbed = null
 
 func _clear_input() -> void:
+	if is_instance_valid(_grabbed) and OS.is_debug_build():
+		print("COLLECTIONEER_GRAB_CANCELLED ", _grabbed.get_meta("item_type", "unknown"))
 	_touches.clear()
 	_release()
 

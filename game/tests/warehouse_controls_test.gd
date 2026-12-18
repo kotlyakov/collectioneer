@@ -94,9 +94,15 @@ func _run() -> void:
 		push_error("Zoom out must stay within the camera range")
 		quit(1)
 		return
+	warehouse._grabbed = box
+	var releases: Array[Vector2] = []
+	warehouse.item_released.connect(func(_body: RigidBody3D, position: Vector2): releases.append(position))
 	warehouse.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	if not warehouse._touches.is_empty():
-		push_error("Focus loss must clear tracked fingers")
+	var stale_release := InputEventScreenTouch.new()
+	stale_release.position = focus
+	warehouse._input(stale_release)
+	if not warehouse._touches.is_empty() or warehouse._grabbed != null or not releases.is_empty():
+		push_error("Focus loss must clear the grab without emitting a release")
 		quit(1)
 		return
 	warehouse._distance = 7.8
