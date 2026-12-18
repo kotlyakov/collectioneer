@@ -601,3 +601,5 @@ Android CI №72 прошёл на `abbc590`: все 11 Godot-регрессий
 18.12.2026 · [Android CI №213](https://github.com/kotlyakov/collectioneer/actions/runs/50187205244) прошёл. В одном захвате эмулятор измерил 363,248 мс от касания до завершения захвата. Два контрольных замера панорамирования дали 0 захватов. SHA-256 [APK](https://github.com/kotlyakov/collectioneer/actions/runs/50187205244/artifacts/17177594357) совпал. Далее — добавить снимки PSS процесса до и после панорамирования при 100%.
 
 18.12.2026 · T05: Android smoke снимает PSS одного процесса до и после панорамирования в 100% масштабе. Сырые снимки включены в диагностику. Далее — Android CI и сверка обоих снимков.
+
+18.12.2026 · [Android CI №214](https://github.com/kotlyakov/collectioneer/actions/runs/50189133931) прошёл. В одном процессе PSS составил 327 943 КиБ до и 304 165 КиБ после панорамирования. SHA-256 [APK](https://github.com/kotlyakov/collectioneer/actions/runs/50189133931/artifacts/17179082084) совпал. Далее — Android-проверка возврата на склад после ухода приложения в фон в том же процессе.
