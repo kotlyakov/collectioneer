@@ -9,10 +9,20 @@ func _run() -> void:
 	root.size = Vector2i(1080, 540) if cutout else Vector2i(960, 540)
 	var room := preload("res://scenes/packing_warehouse.tscn").instantiate()
 	var resumed := args.has("--resumed")
-	room.save_path = args[0] if resumed else ""
+	var next_delivery := args.has("--next-delivery")
+	room.save_path = args[0] if resumed or next_delivery else ""
 	root.add_child(room)
 	await physics_frame
 	await physics_frame
+	if next_delivery:
+		var next := _find_pick(room, true, Vector2.ZERO, true)
+		if next.is_empty():
+			push_error("No reachable remaining item for the restored first order")
+			quit(1)
+			return
+		print("ANDROID_NEXT_DELIVERY %d %d %s" % [int(next.point.x), int(next.point.y), next.type])
+		quit()
+		return
 	if resumed:
 		var candidate := _find_pick(room, false, Vector2(480, 236))
 		if candidate.is_empty():
@@ -82,12 +92,14 @@ func _run() -> void:
 			return
 	quit(0)
 
-func _find_pick(room: Node, matching: bool, accepted_point := Vector2.ZERO) -> Dictionary:
+func _find_pick(room: Node, matching: bool, accepted_point := Vector2.ZERO, remaining_only := false) -> Dictionary:
 	var farthest := 160.0
 	var candidate := {}
 	for body: RigidBody3D in room._heap_bodies:
 		var type: String = body.get_meta("item_type")
 		if (room._fulfillment.required_count(1, type) > 0) != matching:
+			continue
+		if remaining_only and not room._fulfillment.can_deliver(body.get_meta("item_id"), 1):
 			continue
 		var point: Vector2 = room.camera.unproject_position(body.global_position).round()
 		# Keep fixture taps above the dock's top edge (308 px at 960×540), so

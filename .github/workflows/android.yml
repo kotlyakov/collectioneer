@@ -180,6 +180,7 @@ jobs:
             build/android-packing.png
             build/android-packing-delivered.png
             build/android-packing-delivery-restored.png
+            build/android-second-delivery-*.png
             build/android-packing-wide.png
             build/android-packing-wide-swiped.png
             build/android-inspect-wide.png

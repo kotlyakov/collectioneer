@@ -6,7 +6,7 @@ const Dock = preload("res://ui/order_dock.gd")
 
 func _initialize() -> void:
 	var paths := OS.get_cmdline_user_args()
-	if paths.is_empty() or paths.size() > 3 or (paths.size() >= 2 and paths[1] not in ["0", "1"]) \
+	if paths.is_empty() or paths.size() > 3 or (paths.size() >= 2 and paths[1] not in ["0", "1", "2"]) \
 			or (paths.size() == 3 and paths[2] != "2"):
 		quit(1)
 		return
