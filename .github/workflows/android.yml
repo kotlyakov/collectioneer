@@ -90,7 +90,16 @@ jobs:
           mkdir -p build
           godot --headless --path game --export-debug Android "$PWD/build/collectioneer-debug.apk"
           sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          "$sdk/build-tools/36.1.0/apksigner" verify build/collectioneer-debug.apk
+          tools="$sdk/build-tools/36.1.0"
+          apk=build/collectioneer-debug.apk
+          "$tools/aapt2" dump badging "$apk" > build/android-apk-manifest.txt
+          "$tools/aapt2" dump permissions "$apk" >> build/android-apk-manifest.txt
+          "$tools/apksigner" verify --print-certs "$apk" >> build/android-apk-manifest.txt
+          package="com.shippingbox.preview.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
+          grep -F "package: name='$package'" build/android-apk-manifest.txt
+          grep -E '^uses-permission:' build/android-apk-manifest.txt
+          grep -F "uses-permission: name='android.permission.VIBRATE'" build/android-apk-manifest.txt
+          grep -E '^Signer #1 certificate SHA-256 digest: [0-9a-f]{64}$' build/android-apk-manifest.txt
           unzip -Z1 build/collectioneer-debug.apk | grep -Fx 'lib/arm64-v8a/libgodot_android.so'
           sha256sum build/collectioneer-debug.apk > build/collectioneer-debug.apk.sha256
       - name: Prepare screenshot checks
@@ -155,6 +164,7 @@ jobs:
           name: collectioneer-android-diagnostics
           path: |
             build/android-logcat.txt
+            build/android-apk-manifest.txt
             build/android-adb-exit.txt
             build/android-frame-times.txt
             build/android-cold-start.txt
