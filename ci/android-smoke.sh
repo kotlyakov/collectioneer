@@ -355,6 +355,7 @@ wait_for_activity() {
   printf 'Foreground activity did not match %s\n' "$prefix" >&2
   return 1
 }
+wait_for_screen room build/android-room-before-background.png
 room_pid=$(adb shell pidof "$package" | tr -d '\r')
 [[ "$room_pid" =~ ^[1-9][0-9]*$ ]]
 launcher_home=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | tail -n 1)
@@ -364,6 +365,8 @@ test -s build/android-before-background.dat
 adb shell input keyevent KEYCODE_HOME
 wait_for_activity "${launcher_home%%/*}/"
 cp build/android-resume-activity.txt build/android-home-activity.txt
+# Give the old SurfaceView time to detach before requesting the next surface.
+sleep 3
 adb shell am start -W -n "$launcher"
 wait_for_activity "$package/"
 wait_for_screen room build/android-room-resumed.png

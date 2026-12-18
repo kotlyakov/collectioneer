@@ -605,3 +605,5 @@ Android CI №72 прошёл на `abbc590`: все 11 Godot-регрессий
 18.12.2026 · [Android CI №214](https://github.com/kotlyakov/collectioneer/actions/runs/50189133931) прошёл. В одном процессе PSS составил 327 943 КиБ до и 304 165 КиБ после панорамирования. SHA-256 [APK](https://github.com/kotlyakov/collectioneer/actions/runs/50189133931/artifacts/17179082084) совпал. Далее — Android-проверка возврата на склад после ухода приложения в фон в том же процессе.
 
 18.12.2026 · T05: Android smoke проверяет уход склада в фон и возврат в тот же процесс с прежней контрольной записью. Далее — Godot и полный Android CI.
+
+18.12.2026 · T05 · [Android CI №215](https://github.com/kotlyakov/collectioneer/actions/runs/50196046203): Godot прошёл. После Home и возвращения Android поднял прежнюю Activity, но кадр чёрный, в logcat `EGL_BAD_SURFACE`. Проверка теперь дожидается отрисованного склада до Home и даёт предыдущей поверхности время отсоединиться. Далее — полный CI с обоими кадрами.
