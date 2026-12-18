@@ -839,3 +839,5 @@ FAIL — [Android CI №135](https://github.com/kotlyakov/collectioneer/actions/
 - PASS — `bash -n ci/android-smoke.sh` для проверки ухода в фон и возврата. Проверка устройства ожидается в Android CI.
 
 18.12.2026 · T05 · [Android CI №215](https://github.com/kotlyakov/collectioneer/actions/runs/50196046203): Godot прошёл. После Home и возвращения Android поднял прежнюю Activity, но кадр чёрный, в logcat `EGL_BAD_SURFACE`. Проверка теперь дожидается отрисованного склада до Home и даёт предыдущей поверхности время отсоединиться. Далее — полный CI с обоими кадрами.
+
+18.12.2026 · [CI №216](https://github.com/kotlyakov/collectioneer/actions/runs/50197005178): до Home склад отображался, но проверка искала этикетки начального заказа. Проверка с координатами восстановленного второго заказа принимает настоящий кадр №216 и отклоняет чёрный кадр №215. Далее — Android CI полного сценария возврата.
