@@ -90,13 +90,14 @@ func _ready() -> void:
 	var reuse_geometry := viewport_root.has_meta(&"warehouse_item_geometry")
 	if reuse_geometry:
 		_geometry = viewport_root.get_meta(&"warehouse_item_geometry")
+	var primitives := {}
 	for index in Session.CATALOG.size():
 		var entry: Dictionary = Session.CATALOG[index]
 		_catalog[entry.type] = entry
 		if not reuse_geometry:
 			var collision := BoxShape3D.new()
 			collision.size = Vector3(entry.size_m.x, maxf(entry.size_m.y, 0.008), entry.size_m.z)
-			var resources := [ItemMeshes.make(entry.type, entry.size_m, entry.get("color", Dock.realistic_item_color(entry.type, index))), collision]
+			var resources := [ItemMeshes.make(entry.type, entry.size_m, entry.get("color", Dock.realistic_item_color(entry.type, index)), primitives), collision]
 			resources.make_read_only()
 			_geometry[entry.type] = resources
 	# Meshes and item shapes are read-only resources shared by room instances.

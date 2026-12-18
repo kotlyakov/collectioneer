@@ -3,9 +3,10 @@ extends RefCounted
 const Session = preload("res://session/order_session.gd")
 
 # Primitive parts use normalized dimensions, scaled to the catalog envelope.
-static func make(type: String, size: Vector3, color: Color) -> ArrayMesh:
+static func make(type: String, size: Vector3, color: Color, primitives: Dictionary = {}) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_meta(&"primitives", primitives)
 	match type:
 		"bolt":
 			_cylinder(surface, size, Vector3(0.13, 0, 0), Vector3(0.74, 0.48, 0.48), 10, true)
@@ -929,15 +930,24 @@ static func _append_cloth_outline(surface: SurfaceTool, envelope: Vector3, outli
 	_append(surface, builder.commit(), envelope, Vector3.ZERO, Vector3.ONE)
 
 static func _box(surface: SurfaceTool, envelope: Vector3, center: Vector3, scale: Vector3, yaw := 0.0) -> void:
-	_append(surface, BoxMesh.new(), envelope, center, scale, Basis(Vector3.UP, yaw))
+	var primitives: Dictionary = surface.get_meta(&"primitives", {})
+	var mesh := primitives.get(&"box") as BoxMesh
+	if mesh == null:
+		mesh = BoxMesh.new()
+		primitives[&"box"] = mesh
+	_append(surface, mesh, envelope, center, scale, Basis(Vector3.UP, yaw))
 
 static func _cylinder(surface: SurfaceTool, envelope: Vector3, center: Vector3, scale: Vector3, sides: int, along_x := false, along_z := false) -> void:
-	var mesh := CylinderMesh.new()
-	mesh.height = 1.0
-	mesh.top_radius = 0.5
-	mesh.bottom_radius = 0.5
-	mesh.radial_segments = sides
-	mesh.rings = 0
+	var primitives: Dictionary = surface.get_meta(&"primitives", {})
+	var mesh := primitives.get(sides) as CylinderMesh
+	if mesh == null:
+		mesh = CylinderMesh.new()
+		mesh.height = 1.0
+		mesh.top_radius = 0.5
+		mesh.bottom_radius = 0.5
+		mesh.radial_segments = sides
+		mesh.rings = 0
+		primitives[sides] = mesh
 	var rotation := Basis.IDENTITY
 	var local_scale := scale
 	if along_x:
@@ -949,20 +959,28 @@ static func _cylinder(surface: SurfaceTool, envelope: Vector3, center: Vector3, 
 	_append(surface, mesh, envelope, center, local_scale, rotation)
 
 static func _ring(surface: SurfaceTool, envelope: Vector3, center: Vector3, scale: Vector3) -> void:
-	var mesh := TorusMesh.new()
-	mesh.inner_radius = 0.27
-	mesh.outer_radius = 0.5
-	mesh.rings = 8
-	mesh.ring_segments = 5
+	var primitives: Dictionary = surface.get_meta(&"primitives", {})
+	var mesh := primitives.get(&"ring") as TorusMesh
+	if mesh == null:
+		mesh = TorusMesh.new()
+		mesh.inner_radius = 0.27
+		mesh.outer_radius = 0.5
+		mesh.rings = 8
+		mesh.ring_segments = 5
+		primitives[&"ring"] = mesh
 	_append(surface, mesh, envelope, center, scale)
 
 static func _cone(surface: SurfaceTool, envelope: Vector3, center: Vector3, scale: Vector3, along_x := false, upside_down := false) -> void:
-	var mesh := CylinderMesh.new()
-	mesh.height = 1.0
-	mesh.top_radius = 0.0
-	mesh.bottom_radius = 0.5
-	mesh.radial_segments = 8
-	mesh.rings = 0
+	var primitives: Dictionary = surface.get_meta(&"primitives", {})
+	var mesh := primitives.get(&"cone") as CylinderMesh
+	if mesh == null:
+		mesh = CylinderMesh.new()
+		mesh.height = 1.0
+		mesh.top_radius = 0.0
+		mesh.bottom_radius = 0.5
+		mesh.radial_segments = 8
+		mesh.rings = 0
+		primitives[&"cone"] = mesh
 	var rotation := Basis.IDENTITY
 	var local_scale := scale
 	if along_x:
