@@ -326,8 +326,25 @@ measure_pan() {
     END { exit !ok }
   ' build/android-logcat.txt
 }
+# Capture process memory outside the timed interval, at the same camera scale.
+capture_room_memory() {
+  local phase=$1 output="build/android-memory-$1.txt"
+  adb shell dumpsys meminfo -s "$memory_pid" > "$output"
+  awk -v pid="$memory_pid" -v phase="$phase" '
+    $1 == "**" && $2 == "MEMINFO" && $5 == pid { matching_pid = 1 }
+    $1 == "TOTAL" && $2 == "PSS:" && $3 ~ /^[1-9][0-9]*$/ { pss = $3 }
+    END {
+      if (!matching_pid || !pss) exit 1
+      printf "COLLECTIONEER_MEMORY phase=%s pid=%s pss_kib=%d\n", phase, pid, pss
+    }
+  ' "$output" | tee -a build/android-frame-times.txt
+}
 wait_for_log 'COLLECTIONEER_PACKING_READY 1000'
+memory_pid=$(adb shell pidof "$package" | tr -d '\r')
+[[ "$memory_pid" =~ ^[1-9][0-9]*$ ]]
+capture_room_memory before_pan
 measure_pan 100 60 build/android-gameplay-pan-100.png
+capture_room_memory after_pan
 measure_pan 75 800 build/android-gameplay-measure-75.png
 grep -E 'COLLECTIONEER_((GAMEPLAY|BATCH|RENDER)_RESULT|GRAB_LATENCY) ' build/android-logcat.txt >> build/android-frame-times.txt
 adb shell run-as "$package" cat files/performance-report.cfg > build/android-performance-report.cfg
