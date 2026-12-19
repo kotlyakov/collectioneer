@@ -62,7 +62,12 @@ func _run() -> void:
 			and notices.text.contains("AndroidX · Apache License 2.0")
 			and notices.text.contains("JetBrains Annotations 13.0 · Apache License 2.0\n\n"
 				+ FileAccess.get_file_as_string("res://licenses/androidx-apache-2.0.txt"))
-			and FileAccess.get_file_as_string("res://licenses/androidx-apache-2.0.txt").contains("END OF TERMS AND CONDITIONS"),
+			and FileAccess.get_file_as_string("res://licenses/androidx-apache-2.0.txt").contains("END OF TERMS AND CONDITIONS")
+			and notices.text.contains("LLVM libc++\n\n"
+				+ FileAccess.get_file_as_string("res://licenses/libcxx-license.txt") + "\n\n"
+				+ FileAccess.get_file_as_string("res://licenses/libcxx-credits.txt"))
+			and notices.text.contains("LLVM Exceptions to the Apache 2.0 License")
+			and FileAccess.get_file_as_string("res://licenses/libcxx-credits.txt").contains("LLVM/libc++"),
 			"License settings must show the engine license and component attributions offline"):
 		return
 	settings.pressed.emit()
