@@ -58,7 +58,11 @@ func _run() -> void:
 			and notices.text.contains("Kotlin 2.1.21\n\n" + FileAccess.get_file_as_string("res://licenses/kotlin.txt"))
 			and notices.text.contains("Kotlin Coroutines 1.6.4\n\n" + FileAccess.get_file_as_string("res://licenses/kotlinx-coroutines.txt"))
 			and FileAccess.get_file_as_string("res://licenses/kotlin.txt").contains("Apache License")
-			and FileAccess.get_file_as_string("res://licenses/kotlinx-coroutines.txt").contains("Apache License"),
+			and FileAccess.get_file_as_string("res://licenses/kotlinx-coroutines.txt").contains("Apache License")
+			and notices.text.contains("AndroidX · Apache License 2.0")
+			and notices.text.contains("JetBrains Annotations 13.0 · Apache License 2.0\n\n"
+				+ FileAccess.get_file_as_string("res://licenses/androidx-apache-2.0.txt"))
+			and FileAccess.get_file_as_string("res://licenses/androidx-apache-2.0.txt").contains("END OF TERMS AND CONDITIONS"),
 			"License settings must show the engine license and component attributions offline"):
 		return
 	settings.pressed.emit()

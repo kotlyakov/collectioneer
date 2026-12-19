@@ -194,6 +194,9 @@ func _show_licenses() -> void:
 		notices.append(FileAccess.get_file_as_string("res://licenses/kotlin.txt"))
 		notices.append("Kotlin Coroutines 1.6.4")
 		notices.append(FileAccess.get_file_as_string("res://licenses/kotlinx-coroutines.txt"))
+		notices.append("AndroidX · Apache License 2.0")
+		notices.append("JetBrains Annotations 13.0 · Apache License 2.0")
+		notices.append(FileAccess.get_file_as_string("res://licenses/androidx-apache-2.0.txt"))
 		var text := Label.new()
 		text.name = "LicenseNotices"
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
