@@ -281,6 +281,11 @@ jobs:
           {
             echo 'Native libraries and DEX entries'
             grep -E '^(lib/.*\.so|classes[0-9]*\.dex)$' build/android-release-entries.txt
+            echo 'Bundled Android dependency notices'
+            for notice in androidx-apache-2.0.txt kotlin.txt kotlinx-coroutines.txt libcxx-license.txt libcxx-credits.txt; do
+              unzip -p "$apk" "assets/licenses/$notice" | cmp "game/licenses/$notice" -
+              sha256sum "game/licenses/$notice"
+            done
             echo 'License and notice entries'
             grep -Ei '(^|/)(license|notice|copyright)([^/]*)(/|$)' build/android-release-entries.txt || true
             for library in libgodot_android.so libc++_shared.so; do
