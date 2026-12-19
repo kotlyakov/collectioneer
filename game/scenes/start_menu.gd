@@ -173,6 +173,15 @@ func _settings_pressed() -> void:
 	_show_settings()
 	print("COLLECTIONEER_SETTINGS_READY ", Feedback.describe(_settings), " zoom=", _zoom)
 
+func _license_label(node_name: String, contents: String) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = contents
+	return label
+
 func _show_licenses() -> void:
 	if _licenses_scroll == null:
 		_licenses_scroll = ScrollContainer.new()
@@ -197,16 +206,17 @@ func _show_licenses() -> void:
 		notices.append("AndroidX · Apache License 2.0")
 		notices.append("JetBrains Annotations 13.0 · Apache License 2.0")
 		notices.append(FileAccess.get_file_as_string("res://licenses/androidx-apache-2.0.txt"))
-		notices.append("LLVM libc++")
-		notices.append(FileAccess.get_file_as_string("res://licenses/libcxx-license.txt"))
-		notices.append(FileAccess.get_file_as_string("res://licenses/libcxx-credits.txt"))
-		var text := Label.new()
-		text.name = "LicenseNotices"
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		text.text = "\n\n".join(notices)
-		_licenses_scroll.add_child(text)
+		var sections := VBoxContainer.new()
+		sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sections.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_licenses_scroll.add_child(sections)
+		sections.add_child(_license_label("LicenseNotices", "\n\n".join(notices)))
+		var llvm_notices := PackedStringArray([
+			"LLVM libc++",
+			FileAccess.get_file_as_string("res://licenses/libcxx-license.txt"),
+			FileAccess.get_file_as_string("res://licenses/libcxx-credits.txt"),
+		])
+		sections.add_child(_license_label("LibcxxNotices", "\n\n".join(llvm_notices)))
 	_panel_style.bg_color = Color("#36454d")
 	_title.text = "Лицензии"
 	_continue.hide()

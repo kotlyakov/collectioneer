@@ -52,6 +52,7 @@ func _run() -> void:
 	var licenses := menu.find_child("Licenses", true, false) as Button
 	licenses.pressed.emit()
 	var notices := menu.find_child("LicenseNotices", true, false) as Label
+	var llvm_notices := menu.find_child("LibcxxNotices", true, false) as Label
 	var components := Engine.get_copyright_info()
 	if not _require(notices != null and notices.is_visible_in_tree() and notices.text.contains(Engine.get_license_text())
 			and not components.is_empty() and notices.text.contains(components[0].name)
@@ -63,10 +64,10 @@ func _run() -> void:
 			and notices.text.contains("JetBrains Annotations 13.0 · Apache License 2.0\n\n"
 				+ FileAccess.get_file_as_string("res://licenses/androidx-apache-2.0.txt"))
 			and FileAccess.get_file_as_string("res://licenses/androidx-apache-2.0.txt").contains("END OF TERMS AND CONDITIONS")
-			and notices.text.contains("LLVM libc++\n\n"
+			and llvm_notices != null and llvm_notices.text.contains("LLVM libc++\n\n"
 				+ FileAccess.get_file_as_string("res://licenses/libcxx-license.txt") + "\n\n"
 				+ FileAccess.get_file_as_string("res://licenses/libcxx-credits.txt"))
-			and notices.text.contains("LLVM Exceptions to the Apache 2.0 License")
+			and llvm_notices.text.contains("LLVM Exceptions to the Apache 2.0 License")
 			and FileAccess.get_file_as_string("res://licenses/libcxx-credits.txt").contains("LLVM/libc++"),
 			"License settings must show the engine license and component attributions offline"):
 		return
