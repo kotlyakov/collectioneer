@@ -54,7 +54,11 @@ func _run() -> void:
 	var notices := menu.find_child("LicenseNotices", true, false) as Label
 	var components := Engine.get_copyright_info()
 	if not _require(notices != null and notices.is_visible_in_tree() and notices.text.contains(Engine.get_license_text())
-			and not components.is_empty() and notices.text.contains(components[0].name),
+			and not components.is_empty() and notices.text.contains(components[0].name)
+			and notices.text.contains("Kotlin 2.1.21\n\n" + FileAccess.get_file_as_string("res://licenses/kotlin.txt"))
+			and notices.text.contains("Kotlin Coroutines 1.6.4\n\n" + FileAccess.get_file_as_string("res://licenses/kotlinx-coroutines.txt"))
+			and FileAccess.get_file_as_string("res://licenses/kotlin.txt").contains("Apache License")
+			and FileAccess.get_file_as_string("res://licenses/kotlinx-coroutines.txt").contains("Apache License"),
 			"License settings must show the engine license and component attributions offline"):
 		return
 	settings.pressed.emit()

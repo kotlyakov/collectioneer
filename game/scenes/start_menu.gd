@@ -190,6 +190,10 @@ func _show_licenses() -> void:
 		for license: String in license_texts:
 			notices.append(license)
 			notices.append(license_texts[license])
+		notices.append("Kotlin 2.1.21")
+		notices.append(FileAccess.get_file_as_string("res://licenses/kotlin.txt"))
+		notices.append("Kotlin Coroutines 1.6.4")
+		notices.append(FileAccess.get_file_as_string("res://licenses/kotlinx-coroutines.txt"))
 		var text := Label.new()
 		text.name = "LicenseNotices"
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
