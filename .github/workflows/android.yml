@@ -301,6 +301,7 @@ jobs:
             done < <(grep -E '^classes[0-9]*\.dex$' build/android-release-entries.txt) | sort -u
           } | tee build/android-release-components.txt
       - name: Resolve Android export template runtime dependencies
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           template_dir="$RUNNER_TEMP/android-template"
