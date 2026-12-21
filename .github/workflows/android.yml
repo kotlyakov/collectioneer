@@ -304,6 +304,12 @@ jobs:
               unzip -p "$apk" "$entry" | strings | sed -n 's/^Landroidx\/\([^/]*\)\/.*/\1/p'
             done < <(grep -E '^classes[0-9]*\.dex$' build/android-release-entries.txt) | sort -u
           } | tee build/android-release-components.txt
+      - name: Upload verified unsigned release for offline signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: collectioneer-unsigned-release
+          path: ${{ runner.temp }}/collectioneer-unsigned-release.apk
+          if-no-files-found: error
       - name: Resolve Android export template runtime dependencies
         if: github.event_name == 'workflow_dispatch'
         run: |
