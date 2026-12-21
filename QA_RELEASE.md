@@ -44,6 +44,10 @@
 
 Отчёт `android-apk-manifest.txt` в Android CI фиксирует ID, версии, разрешения и сертификат Preview. В Preview 246 шаблон объявляет `VIBRATE` для тактильной обратной связи. После выбора SDK сверить конечный подписанный APK теми же командами `aapt2 dump badging`, `aapt2 dump permissions` и `apksigner verify --print-certs`, объяснить каждое разрешение и учесть фактическую обработку данных в политике. Для теста обновления сохранить прежний package name и сертификат и увеличить versionCode. [Правила модерации RuStore](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/requirement-apps) · [Требования к загрузке APK](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/app-publication).
 
+## Офлайн-подпись APK T13
+
+После подтверждения ID сверить SHA-256 скачанного APK с отчётом того же CI. На компьютере владельца выровнять APK через `zipalign -P 16 -f 4 unsigned.apk aligned.apk`, затем подписать `apksigner sign --ks <локальное-хранилище> --out signed.apk aligned.apk`. Проверить `apksigner verify --verbose --print-certs signed.apk`. Пароль вводится в приглашении инструмента. Сохранить SHA-256 подписанного APK и отпечаток сертификата. [Документация Android](https://developer.android.com/tools/apksigner)
+
 ## Чистая установка и обновление подписанного кандидата T13
 
 1. Подготовить два APK с одинаковым окончательным package name и сертификатом. У второго APK versionCode должен быть больше. Сохранить для каждого вывод `aapt2 dump badging`, `aapt2 dump permissions`, `apksigner verify --print-certs` и SHA-256. Сверить ID и отпечаток сертификата до установки.
