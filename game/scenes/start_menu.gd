@@ -39,7 +39,7 @@ func _ready() -> void:
 	panel.offset_left = -230
 	panel.offset_right = 230
 	panel.offset_top = -160
-	panel.offset_bottom = 172
+	panel.offset_bottom = 190
 	_panel_style = StyleBoxFlat.new()
 	_panel_style.bg_color = Color("#26383c")
 	_panel_style.border_color = Color("#efbd72")
@@ -68,7 +68,7 @@ func _ready() -> void:
 	_new_game.pressed.connect(_new_game_pressed)
 	var build := str(ProjectSettings.get_setting("application/config/version")).strip_edges()
 	_build_label = _label(panel, 302, build if not build.is_empty() else "Разработка", 14)
-	_licenses_button = _button(panel, 300, "Licenses")
+	_licenses_button = _button(panel, 308, "Licenses")
 	_licenses_button.position.x = 130
 	_licenses_button.size = Vector2(200, 30)
 	_licenses_button.text = "Лицензии"
