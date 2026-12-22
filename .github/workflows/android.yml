@@ -301,6 +301,17 @@ jobs:
               unzip -p "$apk" "lib/arm64-v8a/$library" > "$binary"
               sha256sum "$binary"
               readelf -n -p .comment "$binary"
+              readelf -lW "$binary" | awk '$1 == "LOAD" { print }' | {
+                seen=0
+                while read -r segment; do
+                  alignment="${segment##* }"
+                  [[ "$alignment" =~ ^0x[0-9a-fA-F]+$ ]]
+                  (( alignment >= 16384 && alignment % 16384 == 0 ))
+                  echo "$segment"
+                  seen=1
+                done
+                (( seen ))
+              }
             done
             echo 'AndroidX references by DEX namespace'
             while IFS= read -r entry; do
