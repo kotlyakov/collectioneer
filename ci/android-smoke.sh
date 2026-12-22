@@ -128,6 +128,10 @@ read -r _ wrong_x wrong_y wrong_type <<< "$(grep '^ANDROID_REJECT ' <<< "$fixtur
 
 adb shell wm size 960x540
 adb shell wm density 160
+adb shell settings put system font_scale 1.3
+font_scale=$(adb shell settings get system font_scale | tr -d '\r')
+[[ "$font_scale" == 1.3 ]]
+printf 'Android font scale: %s\n' "$font_scale" | tee build/android-font-scale.txt
 adb shell input keyevent 82
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb install "$apk"
