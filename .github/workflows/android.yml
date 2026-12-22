@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       GODOT_VERSION: 4.7.2
     steps:
@@ -160,6 +160,17 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim
           script: bash ci/android-smoke.sh
+      - name: Install and open the warehouse on Android with 16 KB pages
+        timeout-minutes: 8
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis_ps16k
+          arch: x86_64
+          emulator-boot-timeout: 90
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim
+          script: bash ci/android-16k-smoke.sh
       - name: Capture runner memory diagnostics on failure
         if: failure()
         run: |
@@ -176,6 +187,8 @@ jobs:
             build/android-aapt-warnings.txt
             build/android-aapt-unexpected.txt
             build/android-adb-exit.txt
+            build/android-16k-*.txt
+            build/android-16k-*.png
             build/android-frame-times.txt
             build/android-font-scale.txt
             build/android-cold-start.txt
