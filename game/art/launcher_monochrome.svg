@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 192 192">
+  <g transform="translate(24 23) scale(.75)" fill="#000000" stroke="#000000">
+    <path d="M37 69 96 41 155 69 96 100Z"/>
+    <path d="M37 69 96 100 96 156 37 125Z"/>
+    <path d="M96 100 155 69 155 125 96 156Z"/>
+    <path d="M77 50 135 80 121 87 63 57Z"/>
+    <path d="M121 87 135 80 135 102 121 110Z"/>
+    <path d="M50 90 81 106 81 129 50 113Z"/>
+    <path d="m55 100 19 10m-19-3 15 8" fill="none" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>
