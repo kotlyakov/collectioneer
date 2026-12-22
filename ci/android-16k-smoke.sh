@@ -3,6 +3,16 @@ set -Eeuo pipefail
 
 apk=build/collectioneer-debug.apk
 package="com.shippingbox.preview.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
+capture_exit() {
+  local status=$?
+  trap - EXIT
+  set +e
+  adb logcat -d > build/android-16k-logcat.txt
+  adb shell dumpsys activity activities > build/android-16k-activity.txt
+  exit "$status"
+}
+trap capture_exit EXIT
+
 page_size=$(adb shell getconf PAGE_SIZE | tr -d '\r')
 printf 'PAGE_SIZE=%s\n' "$page_size" | tee build/android-16k-page-size.txt
 [[ "$page_size" == 16384 ]]
