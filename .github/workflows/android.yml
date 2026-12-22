@@ -177,6 +177,7 @@ jobs:
             build/android-aapt-unexpected.txt
             build/android-adb-exit.txt
             build/android-frame-times.txt
+            build/android-font-scale.txt
             build/android-cold-start.txt
             build/android-warehouse-load.txt
             build/android-warehouse-loading*.png
