@@ -93,8 +93,12 @@ jobs:
           sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           tools="$sdk/build-tools/36.1.0"
           apk=build/collectioneer-debug.apk
-          "$tools/aapt2" dump badging "$apk" > build/android-apk-manifest.txt
-          "$tools/aapt2" dump permissions "$apk" >> build/android-apk-manifest.txt
+          "$tools/aapt2" dump badging "$apk" > build/android-apk-manifest.txt 2> build/android-aapt-warnings.txt
+          "$tools/aapt2" dump permissions "$apk" >> build/android-apk-manifest.txt 2>> build/android-aapt-warnings.txt
+          if grep -F "no such path exists" build/android-aapt-warnings.txt; then
+            cat build/android-aapt-warnings.txt >&2
+            exit 1
+          fi
           "$tools/apksigner" verify --print-certs "$apk" >> build/android-apk-manifest.txt
           package="com.shippingbox.preview.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
           grep -F "package: name='$package'" build/android-apk-manifest.txt
@@ -120,6 +124,7 @@ jobs:
                   ("icon.webp", (239, 189, 114)),
                   ("icon_foreground.webp", (239, 189, 114)),
                   ("icon_background.webp", (38, 56, 60)),
+                  ("icon_monochrome.webp", (0, 0, 0)),
               ):
                   with Image.open(BytesIO(apk.read(prefix + name))) as icon:
                       rgb = icon.convert("RGB")
@@ -166,6 +171,7 @@ jobs:
           path: |
             build/android-logcat.txt
             build/android-apk-manifest.txt
+            build/android-aapt-warnings.txt
             build/android-adb-exit.txt
             build/android-frame-times.txt
             build/android-cold-start.txt
