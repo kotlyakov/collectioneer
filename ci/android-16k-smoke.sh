@@ -22,7 +22,8 @@ sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
 adb shell wm size 960x540
 adb shell wm density 160
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb install "$apk"
+# Android 15's 16 KB image crashed in the native loader after incremental install.
+adb install --no-incremental "$apk"
 launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$package" | tr -d '\r' | tail -n 1)
 [[ "$launcher" == "$package/"* ]]
 
