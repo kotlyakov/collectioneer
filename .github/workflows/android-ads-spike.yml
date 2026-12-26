@@ -1,0 +1,56 @@
+name: Android ad SDK probe
+
+on:
+  push:
+    branches: [spike/t12-android-ads]
+    paths:
+      - 'ci/ads-spike/**'
+      - '.github/workflows/android-ads-spike.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and verify the isolated APK
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36"
+          curl -fsSL --retry 2 https://downloads.gradle.org/distributions/gradle-8.13-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          mkdir -p ads-report
+          gradle="$RUNNER_TEMP/gradle-8.13/bin/gradle"
+          project=ci/ads-spike
+          "$gradle" -p "$project" --no-daemon --console=plain assembleDebug dependencies --configuration debugRuntimeClasspath | tee ads-report/gradle.txt
+          if grep -q ' FAILED' ads-report/gradle.txt; then exit 1; fi
+          apk=$(find "$project/build/outputs/apk/debug" -name '*.apk' -print -quit)
+          "$sdk/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > ads-report/manifest.xml
+          python3 "$project/check-apk.py" ads-report/manifest.xml
+          unzip -Z1 "$apk" | awk '/^lib\/.*\.so$/ { print; n++ } END { print "Native libraries:", n+0 }' > ads-report/native-libraries.txt
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the probe in airplane mode
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim
+          script: bash ci/ads-spike/offline-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: collectioneer-ads-probe-evidence
+          path: ads-report/
