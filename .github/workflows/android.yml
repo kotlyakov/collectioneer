@@ -167,7 +167,7 @@ jobs:
           api-level: 35
           target: google_apis_ps16k
           arch: x86_64
-          ram-size: 4096M
+          ram-size: 6144M
           emulator-boot-timeout: 90
           disable-animations: true
           emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim
