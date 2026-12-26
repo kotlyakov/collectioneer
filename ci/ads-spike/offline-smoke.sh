@@ -99,12 +99,41 @@ tap_request
 wait_result 'DEMO_REQUEST$' ads-report/demo-result.txt
 wait_result '(DEMO_SHOWN|RESULT (load-failed|show-failed|timeout))$' ads-report/demo-result.txt
 if grep -q 'DEMO_SHOWN$' ads-report/demo-result.txt; then
+    close_point=
+    for ((attempt=0; attempt<7; attempt++)); do
+        adb shell dumpsys window > ads-report/demo-focus.txt
+        if ! grep -Eq 'mCurrentFocus=.*com\.yandex\.mobile\.ads\.common\.AdActivity' ads-report/demo-focus.txt; then
+            sleep 1
+            continue
+        fi
+        if ! timeout 8 adb shell uiautomator dump /sdcard/ads-spike-window.xml; then continue; fi
+        adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/demo-ad-window.xml
+        close_point=$(python3 - "$package" ads-report/demo-ad-window.xml <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+for node in ET.parse(sys.argv[2]).iter("node"):
+    if node.get("package") != sys.argv[1] or node.get("enabled") != "true":
+        continue
+    label = (node.get("content-desc") or node.get("text") or "").strip().lower()
+    resource = node.get("resource-id", "").rsplit("/", 1)[-1]
+    if resource == "monetization_ads_close" or label in {
+        "close", "close ad", "закрыть", "закрыть рекламу",
+    }:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.attrib["bounds"]))
+        if x1 < x2 and y1 < y2:
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+PY
+)
+        if [[ -n "$close_point" ]]; then break; fi
+        sleep 1
+    done
     adb exec-out screencap -p > ads-report/demo-shown.png
-    adb shell input keyevent KEYCODE_BACK
-    if ! wait_result 'RESULT dismissed$' ads-report/demo-result.txt; then
-        adb shell input keyevent KEYCODE_BACK
-        wait_result 'RESULT dismissed$' ads-report/demo-result.txt
-    fi
+    [[ -n "$close_point" ]] || { echo "Demo ad close control not found" >&2; exit 1; }
+    adb shell input tap $close_point
+    wait_result 'RESULT dismissed$' ads-report/demo-result.txt
 fi
 adb shell uiautomator dump /sdcard/ads-spike-window.xml
 adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/demo-window.xml
