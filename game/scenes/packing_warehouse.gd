@@ -85,6 +85,8 @@ func _ready() -> void:
 	_add_boundary(Vector3(5.98, 0.6, 0), Vector3(0.04, 1.2, 9))
 	_add_boundary(Vector3(-5.98, 0.6, 0), Vector3(0.04, 1.2, 9))
 	_dock = $OrderDock
+	if Engine.has_singleton(&"CollectioneerDemoAds"):
+		_dock.order_closed.connect(_show_order_demo_ad)
 	var catalog_start := Time.get_ticks_usec()
 	var viewport_root := get_tree().root
 	var reuse_geometry := viewport_root.has_meta(&"warehouse_item_geometry")
@@ -670,6 +672,12 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 		print("COLLECTIONEER_ITEM_PACKED ", order_id, " ", type)
 		return true
 	return false
+
+
+func _show_order_demo_ad(order_id: int) -> void:
+	# The experimental build only offers the demo after the first order.
+	if order_id == 1 and _touches.is_empty() and not is_instance_valid(_grabbed):
+		Engine.get_singleton(&"CollectioneerDemoAds").show_demo_banner()
 
 
 func _notification(what: int) -> void:

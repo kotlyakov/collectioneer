@@ -31,6 +31,8 @@ var _settings: Vector2i
 var _panel_style: StyleBoxFlat
 
 func _ready() -> void:
+	if OS.is_debug_build() and Engine.has_singleton(&"CollectioneerDemoAds"):
+		print("COLLECTIONEER_ADS_BRIDGE_READY")
 	var checkpoint := Checkpoint.read_for_session(save_path, Session.generate(Dock.SESSION_SEED))
 	if not checkpoint.is_empty():
 		_progress = checkpoint.deliveries.size()

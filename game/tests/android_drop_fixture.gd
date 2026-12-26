@@ -14,6 +14,9 @@ func _run() -> void:
 	root.add_child(room)
 	await physics_frame
 	await physics_frame
+	if args.has("--seed-first-order"):
+		_seed_first_order(room, args[0])
+		return
 	if next_delivery:
 		var next := _find_pick(room, true, Vector2.ZERO, true)
 		if next.is_empty():
@@ -90,6 +93,30 @@ func _run() -> void:
 			push_error("Could not save completed checkpoint")
 			quit(1)
 			return
+	quit(0)
+
+func _seed_first_order(room: Node, path: String) -> void:
+	var last := _find_pick(room, true)
+	if last.is_empty():
+		push_error("No reachable last item for the first order")
+		quit(1)
+		return
+	var deliveries: Array[Vector2i] = []
+	var poses := {}
+	for body: RigidBody3D in room._heap_bodies:
+		var id: int = body.get_meta("item_id")
+		if body != last.body and room._fulfillment.can_deliver(id, 1):
+			deliveries.append(Vector2i(id, 1))
+		else:
+			poses[id] = body.transform
+	var state := {"version": room.Checkpoint.VERSION, "seed": room._session.seed,
+		"deliveries": deliveries, "poses": poses, "selected": 1}
+	if room.Checkpoint.write(path, state) != OK or room.Checkpoint.read_for_session(path, room._session).is_empty():
+		push_error("Could not save valid first-order fixture")
+		quit(1)
+		return
+	var drop: Vector2i = Vector2i(room.get_node("OrderDock")._buttons[1].get_global_rect().get_center().round())
+	print("ANDROID_FIRST_ORDER_FINAL_DROP %d %d %d" % [deliveries.size(), drop.x, drop.y])
 	quit(0)
 
 func _find_pick(room: Node, matching: bool, accepted_point := Vector2.ZERO, remaining_only := false) -> Dictionary:

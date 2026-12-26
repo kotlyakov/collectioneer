@@ -3,6 +3,7 @@ extends CanvasLayer
 const Session = preload("res://session/order_session.gd")
 signal order_selected(order_id: int)
 signal carousel_positioned
+signal order_closed(order_id: int)
 
 const SESSION_SEED := 4524
 var _orders: Array[Dictionary] = Session.generate(SESSION_SEED).orders
@@ -628,6 +629,7 @@ func close_order(order_id: int) -> void:
 			break
 	await get_tree().process_frame
 	_show_order(next - 1)
+	order_closed.emit(order_id)
 
 func set_tutorial_visible(visible: bool) -> void:
 	_status_panel.visible = not visible and not fulfillment.is_complete()
