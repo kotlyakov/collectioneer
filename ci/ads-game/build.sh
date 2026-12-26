@@ -28,6 +28,16 @@ sed -i '
 ' "$manifest"
 cat >> "$android/build/build.gradle" <<'GRADLE'
 
+repositories {
+    maven {
+        url = uri("https://ads.maven.yandex.net/")
+        content {
+            includeGroup("com.yandex.android")
+            includeGroupAndSubgroups("com.yandex.ads")
+        }
+    }
+}
+
 dependencies {
     implementation 'com.yandex.android:mobileads:8.8.1'
 }
