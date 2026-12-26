@@ -912,3 +912,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 26.12.2026 · T19/T13. Для закрытия B50 нужно сверить кадр кинохлопушки и пройти 16-КБ Android smoke. После системного сбоя №320 текущая сборка проверяется с увеличенной памятью эмулятора. [Android CI](https://github.com/kotlyakov/collectioneer/actions/runs/51947150053).
 
 26.12.2026 · T19/T13. B50 и текущий сбой профиля 16 КБ проверены в Preview 321. [Android CI №321](https://github.com/kotlyakov/collectioneer/actions/runs/51947150053). Следующий доступный дефект T19 — одноцветное велозеркало `bike_bar_end_mirror`. Для выпуска отдельно остаются решение по рекламе, данные SDK и подпись.
+
+26.12.2026 · T19. B51 закрыт по результату Preview 322 и [Android CI №322](https://github.com/kotlyakov/collectioneer/actions/runs/51978235945). Следующий критерий — различимый отражатель на спицу `bike_spoke_reflector` на листе 29 с сохранёнными цветами в LOD.
