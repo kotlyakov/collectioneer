@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+package=${ADS_GAME_PACKAGE:?}
+out=${ADS_GAME_OUTPUT:?}
+mkdir -p "$out"
+launcher=$(adb shell cmd package resolve-activity --brief "$package" | tr -d '\r' | tail -n 1)
+[[ "$launcher" == "$package/"* ]]
+
+fixture="$(realpath "$out")/first-order.dat"
+godot --headless --path "$ADS_GAME_PROJECT" --fixed-fps 60 --script res://tests/android_drop_fixture.gd -- "$fixture" --seed-first-order > "$out/seed.log"
+godot --headless --path "$ADS_GAME_PROJECT" --fixed-fps 60 --script res://tests/android_drop_fixture.gd -- "$fixture" --next-delivery > "$out/pick.log"
+read -r _ seeded drop_x drop_y <<< "$(grep '^ANDROID_FIRST_ORDER_FINAL_DROP ' "$out/seed.log")"
+read -r _ pick_x pick_y item <<< "$(grep '^ANDROID_NEXT_DELIVERY ' "$out/pick.log")"
+[[ "$seeded" =~ ^[0-9]+$ && -n "$item" ]]
+completed=$((seeded + 1))
+
+wait_log() {
+    local marker=$1
+    for ((attempt=0; attempt<35; attempt++)); do
+        adb logcat -d > "$out/$case_name.log"
+        if grep -Fq "$marker" "$out/$case_name.log"; then return; fi
+        sleep 1
+    done
+    printf 'Missing Android marker: %s\n' "$marker" >&2
+    return 1
+}
+
+wait_room() {
+    local image=$1
+    for ((attempt=0; attempt<35; attempt++)); do
+        adb exec-out screencap -p > "$image"
+        if /usr/bin/python3 ci/frame_ready.py room "$image"; then return; fi
+        sleep 1
+    done
+    printf 'Room did not render: %s\n' "$image" >&2
+    return 1
+}
+
+seed_last_delivery() {
+    adb shell am force-stop "$package"
+    adb shell -T "run-as $package sh -c 'cat > files/room-checkpoint.dat'" < "$fixture"
+    printf '[seen]\ndrag=true\npile=true\nzoom=true\n' |
+        adb shell -T "run-as $package sh -c 'cat > files/gesture-tutorial.cfg'"
+}
+
+open_saved_room() {
+    local restored=$1
+    adb logcat -c
+    adb shell am start -W -n "$launcher" > "$out/$case_name-launch.txt"
+    wait_log 'COLLECTIONEER_ADS_BRIDGE_READY'
+    wait_log 'COLLECTIONEER_START_MENU_READY 1'
+    adb shell input tap 480 270
+    wait_log "COLLECTIONEER_PROGRESS_RESTORED $restored"
+    wait_room "$out/$case_name-before.png"
+    if grep -Fq 'DEMO_REQUEST' "$out/$case_name.log"; then
+        echo 'A restored room must not request the demo' >&2
+        return 1
+    fi
+}
+
+deliver_last_item() {
+    adb shell input swipe "$pick_x" "$pick_y" "$drop_x" "$drop_y" 1000
+    wait_log "COLLECTIONEER_ITEM_PACKED 1 $item"
+    wait_log 'COLLECTIONEER_CAROUSEL_CHANGED 2'
+    [[ $(grep -Fc 'COLLECTIONEER_ITEM_PACKED ' "$out/$case_name.log") -eq 1 ]]
+}
+
+dump_window() {
+    adb shell uiautomator dump /sdcard/collectioneer-demo-window.xml >/dev/null
+    adb exec-out cat /sdcard/collectioneer-demo-window.xml > "$1"
+}
+
+case_name=online
+seed_last_delivery
+open_saved_room "$seeded"
+deliver_last_item
+wait_log 'DEMO_IMPRESSION'
+python3 - "$out/online.log" <<'PY'
+import sys
+
+log = open(sys.argv[1]).read()
+assert log.index("COLLECTIONEER_ITEM_PACKED 1 ") < log.index("COLLECTIONEER_CAROUSEL_CHANGED 2") < log.index("DEMO_REQUEST")
+assert log.count("DEMO_REQUEST") == 1
+PY
+dump_window "$out/banner-window.xml"
+grep -Fq 'text="Продолжить"' "$out/banner-window.xml"
+visible=false
+for ((attempt=0; attempt<8; attempt++)); do
+    adb exec-out screencap -p > "$out/banner-visible.png"
+    if /usr/bin/python3 ci/ads-game/check-banner-frame.py "$out/banner-visible.png" "$out/banner-window.xml"; then
+        visible=true
+        break
+    fi
+    sleep 1
+done
+[[ "$visible" == true ]]
+online_pid=$(adb shell pidof -s "$package" | tr -d '\r')
+adb shell input keyevent KEYCODE_HOME
+wait_log 'RESULT background'
+adb shell am start -W -n "$launcher" > "$out/resume-launch.txt"
+[[ "$(adb shell pidof -s "$package" | tr -d '\r')" == "$online_pid" ]]
+dump_window "$out/resumed-window.xml"
+if grep -Fq 'text="Продолжить"' "$out/resumed-window.xml"; then
+    echo 'Banner remained open after Home' >&2
+    exit 1
+fi
+wait_room "$out/resumed.png"
+
+case_name=restored
+adb shell am force-stop "$package"
+open_saved_room "$completed"
+wait_log 'COLLECTIONEER_CAROUSEL_CHANGED 2'
+if grep -Eq 'DEMO_REQUEST|DEMO_IMPRESSION|COLLECTIONEER_ITEM_PACKED ' "$out/restored.log"; then
+    echo 'Restoring the order must not deliver the item or show the demo again' >&2
+    exit 1
+fi
+
+case_name=offline
+adb shell am force-stop com.android.sdksetup
+adb shell cmd connectivity airplane-mode enable
+adb shell svc wifi disable
+adb shell svc data disable
+for ((attempt=0; attempt<15; attempt++)); do
+    adb shell dumpsys connectivity > "$out/offline-network.txt"
+    if grep -Eq '^[[:space:]]*Active default network: none[[:space:]]*$' "$out/offline-network.txt"; then break; fi
+    sleep 1
+done
+grep -Eq '^[[:space:]]*Active default network: none[[:space:]]*$' "$out/offline-network.txt"
+seed_last_delivery
+open_saved_room "$seeded"
+deliver_last_item
+wait_log 'RESULT offline'
+if grep -Eq 'DEMO_REQUEST|DEMO_IMPRESSION' "$out/offline.log"; then
+    echo 'The offline transition must skip the SDK request' >&2
+    exit 1
+fi
+wait_room "$out/offline-after.png"
