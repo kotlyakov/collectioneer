@@ -6,6 +6,7 @@ class DemoAds:
 	extends RefCounted
 
 	var requests := 0
+	var cancellations := 0
 	var room: Node
 	var saved_at_request := 0
 	var order_at_request := 0
@@ -15,6 +16,9 @@ class DemoAds:
 		var checkpoint: Dictionary = room.Checkpoint.read_for_session(room.save_path, room._session)
 		saved_at_request = checkpoint.get("deliveries", []).size()
 		order_at_request = room.get_node("OrderDock").selected_order
+
+	func cancel_pending_demo() -> void:
+		cancellations += 1
 
 var _path := "user://demo-ad-test-%d.dat" % OS.get_process_id()
 var _ads := DemoAds.new()
@@ -59,6 +63,11 @@ func _run() -> void:
 	await create_timer(0.65).timeout
 	if not require(_ads.requests == 1 and _ads.saved_at_request == required and _ads.order_at_request == 2,
 			"Expected exactly one demo request after the durable delivery and transition to order 2"):
+		return
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	room._input(touch)
+	if not require(_ads.cancellations == 1, "A fresh warehouse touch must cancel the pending ad"):
 		return
 	room.free()
 	room = open_room()

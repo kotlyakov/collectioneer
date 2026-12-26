@@ -674,6 +674,12 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 	return false
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed and Engine.has_singleton(&"CollectioneerDemoAds"):
+		Engine.get_singleton(&"CollectioneerDemoAds").cancel_pending_demo()
+	super._input(event)
+
+
 func _show_order_demo_ad(order_id: int) -> void:
 	# The experimental build only offers the demo after the first order.
 	if order_id == 1 and _touches.is_empty() and not is_instance_valid(_grabbed):

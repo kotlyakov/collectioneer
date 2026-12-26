@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -30,10 +31,12 @@ import org.godotengine.godot.plugin.UsedByGodot;
 
 public final class CollectioneerDemoAds extends GodotPlugin {
     private static final String TAG = "CollectioneerDemoAds";
+    private static final int PENDING_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
     private final Handler main = new Handler(Looper.getMainLooper());
     private Dialog dialog;
     private LinearLayout panel;
-    private TextView status;
+    private boolean presented;
     private BannerAdView banner;
     private int generation;
 
@@ -55,6 +58,13 @@ public final class CollectioneerDemoAds extends GodotPlugin {
     @UsedByGodot
     public void show_demo_banner() {
         runOnUiThread(this::requestDemo);
+    }
+
+    @UsedByGodot
+    public void cancel_pending_demo() {
+        runOnUiThread(() -> {
+            if (dialog != null && !presented) endRequest("input");
+        });
     }
 
     private void requestDemo() {
@@ -79,13 +89,13 @@ public final class CollectioneerDemoAds extends GodotPlugin {
             return;
         }
 
-        // A separate modal window owns focus and touches while the ad is open.
+        // Keep the banner attached for SDK layout, with the warehouse receiving input until ready.
         dialog = new Dialog(activity, android.R.style.Theme_Material_Light_Dialog_NoActionBar);
         panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.CENTER_HORIZONTAL);
-        status = new TextView(activity);
-        status.setText("Загрузка тестовой рекламы");
+        TextView status = new TextView(activity);
+        status.setText("Тестовая реклама");
         status.setGravity(Gravity.CENTER);
         status.setTextSize(20);
         panel.addView(status);
@@ -97,8 +107,13 @@ public final class CollectioneerDemoAds extends GodotPlugin {
         dialog.setContentView(panel);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setOnCancelListener(ignored -> endRequest("dismissed"));
+        Window window = dialog.getWindow();
+        WindowManager.LayoutParams pending = window.getAttributes();
+        pending.alpha = 0f;
+        pending.flags = (pending.flags & ~WindowManager.LayoutParams.FLAG_DIM_BEHIND) | PENDING_FLAGS;
+        window.setAttributes(pending);
         dialog.show();
-        dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,
+        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.WRAP_CONTENT);
 
         int ticket = ++generation;
@@ -154,10 +169,11 @@ public final class CollectioneerDemoAds extends GodotPlugin {
 
         BannerAdView ad = new BannerAdView(activity);
         banner = ad;
+        ad.setVisibility(View.INVISIBLE);
         ad.setAdSize(BannerAdSize.inline(activity, width, 100));
         ad.setBannerAdEventListener(new BannerAdEventListener() {
             @Override public void onAdLoaded() {
-                if (isActive(ticket)) status.setText("Тестовая реклама");
+                if (isActive(ticket)) presentDemo(activity);
             }
 
             @Override public void onAdFailedToLoad(AdRequestError error) {
@@ -168,6 +184,10 @@ public final class CollectioneerDemoAds extends GodotPlugin {
 
             @Override public void onImpression(ImpressionData impression) {
                 if (!isActive(ticket)) return;
+                if (!presented) {
+                    endRequest("hidden-impression");
+                    return;
+                }
                 main.removeCallbacksAndMessages(null);
                 logTraffic("impression");
                 Log.i(TAG, "DEMO_IMPRESSION");
@@ -178,6 +198,22 @@ public final class CollectioneerDemoAds extends GodotPlugin {
         panel.addView(ad, 1, slot);
         Log.i(TAG, "DEMO_REQUEST");
         ad.loadAd(new AdRequest.Builder("demo-banner-yandex").build());
+    }
+
+    private void presentDemo(Activity activity) {
+        if (presented) return;
+        if (!activity.hasWindowFocus() || activity.isFinishing() || activity.isDestroyed()) {
+            endRequest("focus-lost");
+            return;
+        }
+        Window window = dialog.getWindow();
+        WindowManager.LayoutParams ready = window.getAttributes();
+        ready.alpha = 1f;
+        ready.flags = (ready.flags & ~PENDING_FLAGS) | WindowManager.LayoutParams.FLAG_DIM_BEHIND;
+        window.setAttributes(ready);
+        presented = true;
+        Log.i(TAG, "DEMO_PRESENTED");
+        banner.setVisibility(View.VISIBLE);
     }
 
     private void endRequest(String result) {
@@ -193,7 +229,7 @@ public final class CollectioneerDemoAds extends GodotPlugin {
             banner = null;
         }
         closing.dismiss();
-        status = null;
+        presented = false;
         panel = null;
         logTraffic("after");
         Log.i(TAG, "RESULT " + result);

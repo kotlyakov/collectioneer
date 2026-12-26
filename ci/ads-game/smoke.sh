@@ -101,6 +101,8 @@ import sys
 log = open(sys.argv[1]).read()
 assert log.index("COLLECTIONEER_ITEM_PACKED 1 ") < log.index("COLLECTIONEER_CAROUSEL_CHANGED 2") < log.index("DEMO_REQUEST")
 assert log.count("DEMO_REQUEST") == 1
+assert log.index("DEMO_PENDING") < log.index("DEMO_REQUEST") < log.index("DEMO_PRESENTED") < log.index("DEMO_IMPRESSION")
+assert "RESULT hidden-impression" not in log
 PYTHON
     dump_window "$out/$case_name-banner-window.xml"
     grep -Fq 'text="Продолжить"' "$out/$case_name-banner-window.xml"
@@ -229,7 +231,7 @@ adb shell input tap 60 40
 wait_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=100'
 wait_log 'RESULT input'
 wait_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
-if grep -Eq 'DEMO_REQUEST|DEMO_IMPRESSION' "$out/pending-input.log"; then
+if grep -Eq 'DEMO_REQUEST|DEMO_PRESENTED|DEMO_IMPRESSION' "$out/pending-input.log"; then
     echo 'Touch cancelled a pending banner but an SDK request or impression still followed' >&2
     exit 1
 fi
