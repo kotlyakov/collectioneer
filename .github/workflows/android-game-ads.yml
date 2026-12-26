@@ -69,6 +69,20 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim
           script: bash ci/ads-game/launch-smoke.sh
+      - name: Cold-start the demo game on Android with 16 KB pages
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis_ps16k
+          arch: x86_64
+          ram-size: 6144M
+          emulator-boot-timeout: 90
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim
+          script: |
+            bash ci/android-16k-smoke.sh "$ADS_GAME_APK" "$ADS_GAME_PACKAGE" "$ADS_GAME_OUTPUT"
+            grep -F 'COLLECTIONEER_ADS_BRIDGE_READY' "$ADS_GAME_OUTPUT/android-16k-logcat.txt"
+            if grep -Fq 'DEMO_REQUEST' "$ADS_GAME_OUTPUT/android-16k-logcat.txt"; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
