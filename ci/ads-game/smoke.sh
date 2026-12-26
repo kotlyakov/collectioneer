@@ -229,4 +229,4 @@ if grep -Eq 'DEMO_REQUEST|DEMO_IMPRESSION' "$out/offline.log"; then
 fi
 wait_room "$out/offline-after.png"
 
-python3 ci/ads-game/network-deltas.py "$out/dismiss.log" "$out/control.log" "$out/offline.log" | tee "$out/network-deltas.txt"
+python3 ci/ads-game/network-deltas.py "$out/online.log" "$out/control.log" "$out/offline.log" | tee "$out/network-deltas.txt"
