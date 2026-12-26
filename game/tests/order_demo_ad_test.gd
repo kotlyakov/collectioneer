@@ -66,8 +66,27 @@ func _run() -> void:
 	if not require(_ads.requests == 1 and room.get_node("OrderDock").selected_order == 2,
 			"Restoring the completed order must not request a demo again"):
 		return
+	var second_required: int = room._fulfillment.remaining(2)
+	for body: RigidBody3D in room._heap_bodies.duplicate():
+		if room._fulfillment.can_deliver(body.get_meta("item_id"), 2):
+			if not require(room._pack(body, 2), "Each matching item in order 2 must be accepted"):
+				return
+	await create_timer(0.65).timeout
+	if not require(room._fulfillment.remaining(2) == 0 and room.get_node("OrderDock").selected_order == 3,
+			"The second order must close and advance to order 3"):
+		return
+	if not require(_ads.requests == 1, "The second completed order must not request another demo ad"):
+		return
+	room.free()
+	room = open_room()
+	await create_timer(0.65).timeout
+	var checkpoint: Dictionary = room.Checkpoint.read_for_session(_path, room._session)
+	if not require(checkpoint.get("deliveries", []).size() == required + second_required
+			and room.get_node("OrderDock").selected_order == 3 and _ads.requests == 1,
+			"Restoring both completed orders must preserve progress without another demo request"):
+		return
 	room.free()
 	Engine.unregister_singleton(&"CollectioneerDemoAds")
 	DirAccess.remove_absolute(_path)
-	print("PASS: demo ad follows the first durable order transition and is not replayed on restore")
+	print("PASS: one demo ad across two durable order completions and restores")
 	quit(0)
