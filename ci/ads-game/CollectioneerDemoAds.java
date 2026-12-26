@@ -103,13 +103,22 @@ public final class CollectioneerDemoAds extends GodotPlugin {
 
         int ticket = ++generation;
         main.postDelayed(() -> endRequest("timeout"), 8000);
-        YandexAds.setUserConsent(false);
-        YandexAds.setAgeRestricted(true);
-        YandexAds.setLocationTracking(false);
-        YandexAds.setAppAdAnalyticsReporting(false);
-        YandexAds.initialize(activity, () -> main.post(() -> {
-            if (isActive(ticket)) loadWhenMeasured(activity, ticket);
-        }));
+        Log.i(TAG, "DEMO_PENDING");
+        Runnable initialize = () -> {
+            if (!isActive(ticket)) return;
+            YandexAds.setUserConsent(false);
+            YandexAds.setAgeRestricted(true);
+            YandexAds.setLocationTracking(false);
+            YandexAds.setAppAdAnalyticsReporting(false);
+            YandexAds.initialize(activity, () -> main.post(() -> {
+                if (isActive(ticket)) loadWhenMeasured(activity, ticket);
+            }));
+        };
+        if (activity.getIntent().getBooleanExtra("demoDelayBeforeSdk", false)) {
+            main.postDelayed(initialize, 5000);
+        } else {
+            initialize.run();
+        }
     }
 
     private void loadWhenMeasured(Activity activity, int ticket) {

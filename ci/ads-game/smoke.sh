@@ -219,6 +219,22 @@ for scenario, filename, transition in zip(
     print(f"{scenario}: frames={frames} p95_ms={p95} p99_ms={p99}")
 PYTHON
 
+case_name=pending-input
+seed_last_delivery
+open_saved_room "$seeded" --ez demoDelayBeforeSdk true
+deliver_last_item
+wait_log 'DEMO_PENDING'
+adb exec-out screencap -p > "$out/pending-input-before-tap.png"
+adb shell input tap 60 40
+wait_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=100'
+wait_log 'RESULT input'
+wait_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
+if grep -Eq 'DEMO_REQUEST|DEMO_IMPRESSION' "$out/pending-input.log"; then
+    echo 'Touch cancelled a pending banner but an SDK request or impression still followed' >&2
+    exit 1
+fi
+wait_room "$out/pending-input-after.png"
+
 case_name=offline
 adb shell am force-stop com.android.sdksetup
 adb shell cmd connectivity airplane-mode enable
