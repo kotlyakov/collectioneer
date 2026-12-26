@@ -43,22 +43,22 @@ width, height = struct.unpack(">II", header[16:24])
 assert width > height, f"Expected landscape frame, got {width}x{height}"
 print(f"Landscape frame: {width}x{height}")
 PY
-tap_request() {
+tap_button() {
     adb shell uiautomator dump /sdcard/ads-spike-window.xml
     adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/request-window.xml
     local point
-    point=$(python3 - ads-report/request-window.xml <<'PY'
+    point=$(python3 - ads-report/request-window.xml "$1" <<'PY'
 import re
 import sys
 import xml.etree.ElementTree as ET
 
 for node in ET.parse(sys.argv[1]).iter("node"):
-    if node.get("text") == "Request demo ad" and node.get("enabled") == "true":
+    if node.get("text") == sys.argv[2] and node.get("enabled") == "true":
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.attrib["bounds"]))
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
 else:
-    sys.exit("Demo request button not available")
+    sys.exit(f"Button unavailable: {sys.argv[2]}")
 PY
 )
     adb shell input tap $point
@@ -77,7 +77,7 @@ wait_result() {
     return 1
 }
 
-tap_request
+tap_button 'Request demo ad'
 wait_result 'RESULT offline$' ads-report/offline-result.txt
 adb shell uiautomator dump /sdcard/ads-spike-window.xml
 adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/offline-result-window.xml
@@ -98,7 +98,7 @@ done
 grep -E 'Active default network: [0-9]+' ads-report/network-online.txt
 adb shell am force-stop "$package"
 adb shell am start -W -n "$component" --ez forceTimeout true
-tap_request
+tap_button 'Request demo ad'
 wait_result 'RESULT timeout$' ads-report/timeout-result.txt
 adb shell uiautomator dump /sdcard/ads-spike-window.xml
 adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/timeout-window.xml
@@ -106,48 +106,16 @@ grep -F 'Skipped: timeout' ads-report/timeout-window.xml
 
 adb shell am force-stop "$package"
 adb shell am start -W -n "$component"
-tap_request
+tap_button 'Request demo ad'
 wait_result 'DEMO_REQUEST$' ads-report/demo-result.txt
-wait_result '(DEMO_SHOWN|RESULT (load-failed|show-failed|timeout))$' ads-report/demo-result.txt
-if grep -q 'DEMO_SHOWN$' ads-report/demo-result.txt; then
-    close_point=
-    for ((attempt=0; attempt<7; attempt++)); do
-        adb shell dumpsys window > ads-report/demo-focus.txt
-        if ! grep -Eq 'mCurrentFocus=.*com\.yandex\.mobile\.ads\.common\.AdActivity' ads-report/demo-focus.txt; then
-            sleep 1
-            continue
-        fi
-        if ! timeout 8 adb shell uiautomator dump /sdcard/ads-spike-window.xml; then continue; fi
-        adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/demo-ad-window.xml
-        close_point=$(python3 - "$package" ads-report/demo-ad-window.xml <<'PY'
-import re
-import sys
-import xml.etree.ElementTree as ET
-
-for node in ET.parse(sys.argv[2]).iter("node"):
-    if node.get("package") != sys.argv[1] or node.get("enabled") != "true":
-        continue
-    label = (node.get("content-desc") or node.get("text") or "").strip().lower()
-    resource = node.get("resource-id", "").rsplit("/", 1)[-1]
-    if resource == "monetization_ads_close" or label in {
-        "close", "close ad", "закрыть", "закрыть рекламу",
-    }:
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.attrib["bounds"]))
-        if x1 < x2 and y1 < y2:
-            print((x1 + x2) // 2, (y1 + y2) // 2)
-            break
-PY
-)
-        if [[ -n "$close_point" ]]; then break; fi
-        sleep 1
-    done
-    adb exec-out screencap -p > ads-report/demo-shown.png
-    [[ -n "$close_point" ]] || { echo "Demo ad close control not found" >&2; exit 1; }
-    adb shell input tap $close_point
-    wait_result 'RESULT dismissed$' ads-report/demo-result.txt
-fi
+wait_result 'DEMO_IMPRESSION$' ads-report/demo-result.txt
+adb exec-out screencap -p > ads-report/demo-shown.png
+tap_button 'Continue'
+cp ads-report/request-window.xml ads-report/demo-ad-window.xml
+wait_result 'RESULT dismissed$' ads-report/demo-result.txt
 adb shell uiautomator dump /sdcard/ads-spike-window.xml
 adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/demo-window.xml
+adb exec-out screencap -p > ads-report/demo-dismissed.png
 python3 - ads-report/demo-window.xml <<'PY'
 import sys
 import xml.etree.ElementTree as ET
@@ -155,4 +123,6 @@ import xml.etree.ElementTree as ET
 window = ET.parse(sys.argv[1])
 assert any(n.get("text") == "Request demo ad" and n.get("enabled") == "true"
            for n in window.iter("node")), "Demo request button did not recover"
+assert any(n.get("text") == "Demo closed" for n in window.iter("node"))
+assert not any(n.get("text") == "Continue" for n in window.iter("node"))
 PY

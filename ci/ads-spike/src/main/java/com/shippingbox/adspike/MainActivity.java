@@ -11,30 +11,28 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.yandex.mobile.ads.common.AdError;
+import com.yandex.mobile.ads.banner.BannerAdEventListener;
+import com.yandex.mobile.ads.banner.BannerAdSize;
+import com.yandex.mobile.ads.banner.BannerAdView;
 import com.yandex.mobile.ads.common.AdRequest;
 import com.yandex.mobile.ads.common.AdRequestError;
 import com.yandex.mobile.ads.common.ImpressionData;
 import com.yandex.mobile.ads.common.YandexAds;
-import com.yandex.mobile.ads.interstitial.InterstitialAd;
-import com.yandex.mobile.ads.interstitial.InterstitialAdEventListener;
-import com.yandex.mobile.ads.interstitial.InterstitialAdLoadListener;
-import com.yandex.mobile.ads.interstitial.InterstitialAdLoader;
 
 public final class MainActivity extends Activity {
     private static final String TAG = "CollectioneerAdsProbe";
     private final Handler main = new Handler(Looper.getMainLooper());
+    private LinearLayout screen;
     private Button request;
     private TextView status;
     private int generation;
     private boolean loading;
-    private InterstitialAdLoader loader;
-    private InterstitialAd visibleAd;
+    private BannerAdView banner;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        LinearLayout screen = new LinearLayout(this);
+        screen = new LinearLayout(this);
         screen.setOrientation(LinearLayout.VERTICAL);
         screen.setGravity(Gravity.CENTER);
         status = new TextView(this);
@@ -45,7 +43,10 @@ public final class MainActivity extends Activity {
         request = new Button(this);
         request.setAllCaps(false);
         request.setText("Request demo ad");
-        request.setOnClickListener(view -> requestDemo());
+        request.setOnClickListener(view -> {
+            if (loading || banner != null) endRequest("dismissed");
+            else requestDemo();
+        });
         screen.addView(status);
         screen.addView(request);
         setContentView(screen);
@@ -59,7 +60,7 @@ public final class MainActivity extends Activity {
         }
 
         loading = true;
-        request.setEnabled(false);
+        request.setText("Continue");
         status.setText("Loading demo ad");
         int ticket = ++generation;
         // The probe can inject a zero deadline without depending on network latency.
@@ -71,18 +72,7 @@ public final class MainActivity extends Activity {
         YandexAds.setAppAdAnalyticsReporting(false);
         YandexAds.initialize(this, () -> main.post(() -> {
             if (!isLoading(ticket)) return;
-            if (loader == null) loader = new InterstitialAdLoader(this);
-            Log.i(TAG, "DEMO_REQUEST");
-            AdRequest demo = new AdRequest.Builder("demo-interstitial-yandex").build();
-            loader.loadAd(demo, new InterstitialAdLoadListener() {
-                @Override public void onAdLoaded(InterstitialAd ad) {
-                    if (isLoading(ticket)) showDemo(ad);
-                }
-
-                @Override public void onAdFailedToLoad(AdRequestError error) {
-                    if (isLoading(ticket)) endRequest("load-failed");
-                }
-            });
+            loadBanner(ticket);
         }));
     }
 
@@ -90,39 +80,63 @@ public final class MainActivity extends Activity {
         return loading && generation == ticket;
     }
 
-    private void showDemo(InterstitialAd ad) {
-        main.removeCallbacksAndMessages(null);
-        loading = false;
-        visibleAd = ad;
-        ad.setAdEventListener(new InterstitialAdEventListener() {
-            @Override public void onAdShown() { Log.i(TAG, "DEMO_SHOWN"); }
-            @Override public void onAdFailedToShow(AdError error) { endRequest("show-failed"); }
-            @Override public void onAdDismissed() { endRequest("dismissed"); }
+    private void loadBanner(int ticket) {
+        BannerAdView ad = new BannerAdView(this);
+        banner = ad;
+        float density = getResources().getDisplayMetrics().density;
+        int width = (int) (screen.getWidth() / density);
+        ad.setAdSize(BannerAdSize.inline(this, width, 100));
+        ad.setBannerAdEventListener(new BannerAdEventListener() {
+            @Override public void onAdLoaded() {
+                if (!isLoading(ticket)) return;
+                main.removeCallbacksAndMessages(null);
+                loading = false;
+                status.setText("Demo banner");
+            }
+
+            @Override public void onAdFailedToLoad(AdRequestError error) {
+                if (isLoading(ticket)) endRequest("load-failed");
+            }
+
             @Override public void onAdClicked() {}
-            @Override public void onAdImpression(ImpressionData impression) {}
+            @Override public void onImpression(ImpressionData impression) {
+                if (banner == ad) Log.i(TAG, "DEMO_IMPRESSION");
+            }
         });
-        ad.show(this);
+        LinearLayout.LayoutParams slot = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slot.bottomMargin = Math.round(12 * density);
+        screen.addView(ad, 1, slot);
+        Log.i(TAG, "DEMO_REQUEST");
+        ad.loadAd(new AdRequest.Builder("demo-banner-yandex").build());
+    }
+
+    private void removeBanner() {
+        BannerAdView ad = banner;
+        banner = null;
+        if (ad != null) {
+            ad.setBannerAdEventListener(null);
+            screen.removeView(ad);
+            ad.destroy();
+        }
     }
 
     private void endRequest(String result) {
         main.removeCallbacksAndMessages(null);
         loading = false;
-        if (visibleAd != null) {
-            visibleAd.setAdEventListener(null);
-            visibleAd = null;
-        }
+        removeBanner();
         status.setText(result.equals("dismissed") ? "Demo closed" : "Skipped: " + result);
-        request.setEnabled(true);
+        request.setText("Request demo ad");
         Log.i(TAG, "RESULT " + result);
     }
 
     @Override protected void onStop() {
         super.onStop();
-        if (loading) endRequest("background");
+        if (loading || banner != null) endRequest("background");
     }
 
     @Override protected void onDestroy() {
-        if (visibleAd != null) visibleAd.setAdEventListener(null);
+        removeBanner();
         main.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
