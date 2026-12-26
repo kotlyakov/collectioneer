@@ -68,7 +68,17 @@ deliver_last_item() {
 }
 
 dump_window() {
-    adb shell uiautomator dump /sdcard/collectioneer-demo-window.xml >/dev/null
+    local status=0
+    adb shell uiautomator dump /sdcard/collectioneer-demo-window.xml >/dev/null || status=$?
+    if [[ "$status" == 137 ]]; then
+        echo 'uiautomator was killed while reading the banner dialog. Trying once more.' >&2
+        adb logcat -d > "$out/$case_name-uiautomator-killed.log" || true
+        sleep 1
+        adb shell uiautomator dump /sdcard/collectioneer-demo-window.xml >/dev/null
+    elif [[ "$status" != 0 ]]; then
+        echo "uiautomator failed with status $status" >&2
+        return "$status"
+    fi
     adb exec-out cat /sdcard/collectioneer-demo-window.xml > "$1"
 }
 
