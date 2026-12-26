@@ -284,3 +284,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B44 · T12 · Средний · Длинная подпись экспериментальной сборки перекрывала тост на складе. [Воспроизведение](https://github.com/kotlyakov/collectioneer/actions/runs/51918453508). Исправлено сокращением подписи, [проверено](https://github.com/kotlyakov/collectioneer/actions/runs/51918578166) в `order_dock_test.gd`.
 - B45 · T12 · Высокий для CI · Системная подсказка Android о первом входе в полноэкранный режим перекрыла меню отдельной сборки. [Кадр](https://github.com/kotlyakov/collectioneer/actions/runs/51918578166/artifacts/17900563051). Исправление ограничено настройкой эмулятора. Проверка — чистый кадр меню и запуск игрового сценария в [Android CI](https://github.com/kotlyakov/collectioneer/actions/runs/51919365159).
+
+- B45 · T12 · Исправлено. Подтверждение полноэкранного режима в настройках эмулятора открыло чистое меню и весь игровой сценарий. [Android CI](https://github.com/kotlyakov/collectioneer/actions/runs/51919365159).
