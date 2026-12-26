@@ -928,3 +928,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 26.12.2026 · T19. B56 в проверке. Для миниатюры амортизационной вилки №726 подтвердить читаемость золотистых труб и тёмных корпусов на листе 29 после [Android CI №324](https://github.com/kotlyakov/collectioneer/actions/runs/52001541082). Сверить общий Android smoke и восстановление двух сдач.
 
 27.12.2026 · T13/T19. B57 и B56 проверяются в [Android CI №325](https://github.com/kotlyakov/collectioneer/actions/runs/52020879307). Подтвердить холодный старт в офлайн-профиле 16 КБ, кадры вилки №726 и две фактические сдачи с восстановлением.
+
+27.12.2026 · T13/T19. B56 и B57 проверены в [Android CI №325](https://github.com/kotlyakov/collectioneer/actions/runs/52020879307). B58 в проверке. После [Android CI №326](https://github.com/kotlyakov/collectioneer/actions/runs/52022254869) сверить отрисовку корпуса и скобы замка №712 и общий Android smoke.
