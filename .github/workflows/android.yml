@@ -170,7 +170,8 @@ jobs:
           ram-size: 6144M
           emulator-boot-timeout: 90
           disable-animations: true
-          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim
+          # This offline smoke does not need the emulator Wi-Fi stack.
+          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -feature -Wifi
           script: bash ci/android-16k-smoke.sh
       - name: Capture runner memory diagnostics on failure
         if: failure()
