@@ -68,20 +68,21 @@ deliver_last_item() {
 }
 
 dump_window() {
-    local status=0
-    adb shell uiautomator dump /sdcard/collectioneer-demo-window.xml >/dev/null || status=$?
-    if [[ "$status" == 137 ]]; then
-        echo 'uiautomator was killed while reading the banner dialog. Trying once more.' >&2
-        adb logcat -d > "$out/$case_name-uiautomator-killed.log" || true
+    local window=/sdcard/collectioneer-demo-window.xml
+    local output=$1
+    for attempt in 1 2 3; do
+        adb shell rm -f "$window"
+        if adb shell uiautomator dump "$window" > "$output.dump-$attempt.log" 2>&1 &&
+            adb exec-out cat "$window" > "$output" 2>> "$output.dump-$attempt.log" &&
+            grep -q '</hierarchy>' "$output"; then
+            return
+        fi
+        cat "$output.dump-$attempt.log" >&2
         sleep 1
-        adb shell uiautomator dump /sdcard/collectioneer-demo-window.xml >/dev/null
-    elif [[ "$status" != 0 ]]; then
-        echo "uiautomator failed with status $status" >&2
-        return "$status"
-    fi
-    adb exec-out cat /sdcard/collectioneer-demo-window.xml > "$1"
+    done
+    echo "Could not capture a fresh dialog hierarchy: $output" >&2
+    return 1
 }
-
 start_measurement() {
     adb shell input tap 60 40
     wait_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=100'
