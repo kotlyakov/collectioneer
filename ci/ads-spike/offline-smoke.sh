@@ -6,6 +6,9 @@ package="com.shippingbox.adspike.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
 adb logcat -c
 trap 'adb logcat -d > ads-report/offline-logcat.txt || true' EXIT
 adb install --no-incremental "$apk"
+adb shell wm size 1080x1920
+adb shell wm density 420
+{ adb shell wm size; adb shell wm density; } > ads-report/display.txt
 component="$package/com.shippingbox.adspike.MainActivity"
 # The emulator's first-boot setup can turn Wi-Fi back on after boot_completed.
 adb shell am force-stop com.android.sdksetup
@@ -109,9 +112,20 @@ adb shell am start -W -n "$component"
 tap_button 'Request demo ad'
 wait_result 'DEMO_REQUEST$' ads-report/demo-result.txt
 wait_result 'DEMO_IMPRESSION$' ads-report/demo-result.txt
-adb exec-out screencap -p > ads-report/demo-shown.png
+adb exec-out screencap -p > ads-report/demo-impression.png
+adb shell uiautomator dump /sdcard/ads-spike-window.xml
+adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/demo-ad-window.xml
+banner_visible=false
+for ((attempt=0; attempt<8; attempt++)); do
+    adb exec-out screencap -p > ads-report/demo-shown.png
+    if /usr/bin/python3 ci/ads-spike/check-banner-frame.py \
+        ads-report/demo-shown.png ads-report/demo-ad-window.xml; then
+        banner_visible=true
+        break
+    fi
+    sleep 1
+done
 tap_button 'Continue'
-cp ads-report/request-window.xml ads-report/demo-ad-window.xml
 wait_result 'RESULT dismissed$' ads-report/demo-result.txt
 adb shell uiautomator dump /sdcard/ads-spike-window.xml
 adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/demo-window.xml
@@ -126,3 +140,7 @@ assert any(n.get("text") == "Request demo ad" and n.get("enabled") == "true"
 assert any(n.get("text") == "Demo closed" for n in window.iter("node"))
 assert not any(n.get("text") == "Continue" for n in window.iter("node"))
 PY
+if [[ "$banner_visible" != true ]]; then
+    echo "Demo reported an impression but the creative was not visible" >&2
+    exit 1
+fi
