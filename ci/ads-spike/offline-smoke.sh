@@ -68,13 +68,13 @@ PY
 }
 
 wait_result() {
-    local pattern=$1 report=$2
+    local pattern=$1 report=$2 expected_count=${3:-1}
     local probe_pid
     probe_pid=$(adb shell pidof -s "$package" | tr -d '\r')
     [[ "$probe_pid" =~ ^[0-9]+$ ]]
     for ((attempt=0; attempt<12; attempt++)); do
         adb logcat -d --pid="$probe_pid" -s CollectioneerAdsProbe > "$report"
-        if grep -Eq "$pattern" "$report"; then return; fi
+        if [[ "$(grep -Ec "$pattern" "$report" || true)" -ge "$expected_count" ]]; then return; fi
         sleep 1
     done
     return 1
@@ -112,19 +112,42 @@ adb shell am start -W -n "$component"
 tap_button 'Request demo ad'
 wait_result 'DEMO_REQUEST$' ads-report/demo-result.txt
 wait_result 'DEMO_IMPRESSION$' ads-report/demo-result.txt
-adb exec-out screencap -p > ads-report/demo-impression.png
+capture_banner() {
+    local prefix=$1
+    adb exec-out screencap -p > "ads-report/$prefix-impression.png"
+    adb shell uiautomator dump /sdcard/ads-spike-window.xml
+    adb exec-out cat /sdcard/ads-spike-window.xml > "ads-report/$prefix-ad-window.xml"
+    for ((attempt=0; attempt<8; attempt++)); do
+        adb exec-out screencap -p > "ads-report/$prefix-shown.png"
+        if /usr/bin/python3 ci/ads-spike/check-banner-frame.py \
+            "ads-report/$prefix-shown.png" "ads-report/$prefix-ad-window.xml"; then
+            return
+        fi
+        sleep 1
+    done
+    echo "Demo reported an impression but the creative was not visible" >&2
+    return 1
+}
+capture_banner demo
+
+demo_pid=$(adb shell pidof -s "$package" | tr -d '\r')
+adb shell input keyevent KEYCODE_HOME
+wait_result 'RESULT background$' ads-report/demo-result.txt
+adb shell am start -W -n "$component" | tee ads-report/resume-launch.txt
+[[ "$(adb shell pidof -s "$package" | tr -d '\r')" == "$demo_pid" ]]
 adb shell uiautomator dump /sdcard/ads-spike-window.xml
-adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/demo-ad-window.xml
-banner_visible=false
-for ((attempt=0; attempt<8; attempt++)); do
-    adb exec-out screencap -p > ads-report/demo-shown.png
-    if /usr/bin/python3 ci/ads-spike/check-banner-frame.py \
-        ads-report/demo-shown.png ads-report/demo-ad-window.xml; then
-        banner_visible=true
-        break
-    fi
-    sleep 1
-done
+adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/resumed-window.xml
+adb exec-out screencap -p > ads-report/resumed.png
+grep -Fq 'text="Skipped: background"' ads-report/resumed-window.xml
+if grep -Eq 'class="android\.webkit\.WebView"|text="Continue"' ads-report/resumed-window.xml; then
+    echo "The old banner or its button survived backgrounding" >&2
+    exit 1
+fi
+
+tap_button 'Request demo ad'
+wait_result 'DEMO_REQUEST$' ads-report/demo-result.txt 2
+wait_result 'DEMO_IMPRESSION$' ads-report/demo-result.txt 2
+capture_banner repeated
 tap_button 'Continue'
 wait_result 'RESULT dismissed$' ads-report/demo-result.txt
 adb shell uiautomator dump /sdcard/ads-spike-window.xml
@@ -140,7 +163,3 @@ assert any(n.get("text") == "Request demo ad" and n.get("enabled") == "true"
 assert any(n.get("text") == "Demo closed" for n in window.iter("node"))
 assert not any(n.get("text") == "Continue" for n in window.iter("node"))
 PY
-if [[ "$banner_visible" != true ]]; then
-    echo "Demo reported an impression but the creative was not visible" >&2
-    exit 1
-fi
