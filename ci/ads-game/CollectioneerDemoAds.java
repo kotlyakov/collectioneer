@@ -54,6 +54,12 @@ public final class CollectioneerDemoAds extends GodotPlugin {
             return;
         }
 
+        // Used by the isolated emulator profile on the same APK and network.
+        if (activity.getIntent().getBooleanExtra("demoProfileControl", false)) {
+            Log.i(TAG, "RESULT profile-control");
+            return;
+        }
+
         ConnectivityManager connectivity = activity.getSystemService(ConnectivityManager.class);
         if (connectivity.getActiveNetwork() == null) {
             Log.i(TAG, "RESULT offline");

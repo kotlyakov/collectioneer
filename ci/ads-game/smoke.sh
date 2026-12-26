@@ -46,8 +46,9 @@ seed_last_delivery() {
 
 open_saved_room() {
     local restored=$1
+    shift
     adb logcat -c
-    adb shell am start -W -n "$launcher" > "$out/$case_name-launch.txt"
+    adb shell am start -W -n "$launcher" "$@" > "$out/$case_name-launch.txt"
     wait_log 'COLLECTIONEER_ADS_BRIDGE_READY'
     wait_log 'COLLECTIONEER_START_MENU_READY 1'
     adb shell input tap 480 270
@@ -71,9 +72,16 @@ dump_window() {
     adb exec-out cat /sdcard/collectioneer-demo-window.xml > "$1"
 }
 
+start_measurement() {
+    adb shell input tap 60 40
+    wait_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=100'
+    sleep 1
+}
+
 show_banner() {
     seed_last_delivery
     open_saved_room "$seeded"
+    if [[ "$case_name" == dismiss ]]; then start_measurement; fi
     deliver_last_item
     wait_log 'DEMO_IMPRESSION'
     python3 - "$out/$case_name.log" <<'PYTHON'
@@ -142,6 +150,7 @@ fi
 
 case_name=dismiss
 show_banner
+wait_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
 read -r dismiss_x dismiss_y <<< "$(python3 - "$out/dismiss-banner-window.xml" <<'PYTHON'
 import re
 import sys
@@ -165,6 +174,38 @@ if grep -Fq 'text="Продолжить"' "$out/dismiss-closed-window.xml"; then
     exit 1
 fi
 wait_room "$out/dismiss-closed.png"
+
+case_name=control
+seed_last_delivery
+open_saved_room "$seeded" --ez demoProfileControl true
+start_measurement
+deliver_last_item
+wait_log 'RESULT profile-control'
+wait_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
+wait_room "$out/control-after.png"
+python3 - "$out/dismiss.log" "$out/control.log" <<'PYTHON' | tee "$out/frame-comparison.txt"
+import re
+import sys
+from pathlib import Path
+
+for scenario, filename, transition in zip(
+    ("banner", "control"), sys.argv[1:], ("DEMO_IMPRESSION", "RESULT profile-control")
+):
+    log = Path(filename).read_text()
+    start = log.index("COLLECTIONEER_GAMEPLAY_MEASURE scale=100")
+    end = log.index("COLLECTIONEER_GAMEPLAY_RESULT scale=100")
+    assert start < log.index(transition) < end, f"{scenario} transition was outside measurement"
+    if scenario == "control":
+        assert "DEMO_REQUEST" not in log and "DEMO_IMPRESSION" not in log
+    result = re.match(
+        r"COLLECTIONEER_GAMEPLAY_RESULT scale=100 p95 ([0-9.]+) мс\s+·\s+p99 ([0-9.]+) мс\s+·\s+(\d+) кадров",
+        log[end:],
+    )
+    assert result is not None, f"{scenario} frame profile missing"
+    p95, p99, frames = result.groups()
+    assert 0 < float(p95) <= float(p99) and int(frames) > 0
+    print(f"{scenario}: frames={frames} p95_ms={p95} p99_ms={p99}")
+PYTHON
 
 case_name=offline
 adb shell am force-stop com.android.sdksetup
