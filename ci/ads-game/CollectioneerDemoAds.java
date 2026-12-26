@@ -3,8 +3,11 @@ package com.shippingbox.adsdemo;
 import android.app.Activity;
 import android.app.Dialog;
 import android.net.ConnectivityManager;
+import android.net.TrafficStats;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -36,6 +39,13 @@ public final class CollectioneerDemoAds extends GodotPlugin {
 
     public CollectioneerDemoAds(Godot godot) {
         super(godot);
+        logTraffic("boot");
+    }
+
+    private static void logTraffic(String phase) {
+        int uid = Process.myUid();
+        Log.i(TAG, "TRAFFIC " + phase + " uid=" + uid + " ms=" + SystemClock.elapsedRealtime()
+                + " rx=" + TrafficStats.getUidRxBytes(uid) + " tx=" + TrafficStats.getUidTxBytes(uid));
     }
 
     @Override public String getPluginName() {
@@ -54,14 +64,17 @@ public final class CollectioneerDemoAds extends GodotPlugin {
             return;
         }
 
+        logTraffic("before");
         // Used by the isolated emulator profile on the same APK and network.
         if (activity.getIntent().getBooleanExtra("demoProfileControl", false)) {
+            main.postDelayed(() -> logTraffic("after"), 8000);
             Log.i(TAG, "RESULT profile-control");
             return;
         }
 
         ConnectivityManager connectivity = activity.getSystemService(ConnectivityManager.class);
         if (connectivity.getActiveNetwork() == null) {
+            logTraffic("after");
             Log.i(TAG, "RESULT offline");
             return;
         }
@@ -147,6 +160,7 @@ public final class CollectioneerDemoAds extends GodotPlugin {
             @Override public void onImpression(ImpressionData impression) {
                 if (!isActive(ticket)) return;
                 main.removeCallbacksAndMessages(null);
+                logTraffic("impression");
                 Log.i(TAG, "DEMO_IMPRESSION");
             }
         });
@@ -172,6 +186,7 @@ public final class CollectioneerDemoAds extends GodotPlugin {
         closing.dismiss();
         status = null;
         panel = null;
+        logTraffic("after");
         Log.i(TAG, "RESULT " + result);
     }
 

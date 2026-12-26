@@ -181,6 +181,7 @@ open_saved_room "$seeded" --ez demoProfileControl true
 start_measurement
 deliver_last_item
 wait_log 'RESULT profile-control'
+wait_log 'TRAFFIC after'
 wait_log 'COLLECTIONEER_GAMEPLAY_RESULT scale=100'
 wait_room "$out/control-after.png"
 python3 - "$out/dismiss.log" "$out/control.log" <<'PYTHON' | tee "$out/frame-comparison.txt"
@@ -227,3 +228,5 @@ if grep -Eq 'DEMO_REQUEST|DEMO_IMPRESSION' "$out/offline.log"; then
     exit 1
 fi
 wait_room "$out/offline-after.png"
+
+python3 ci/ads-game/network-deltas.py "$out/dismiss.log" "$out/control.log" "$out/offline.log" | tee "$out/network-deltas.txt"
