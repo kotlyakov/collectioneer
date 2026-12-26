@@ -286,3 +286,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B45 · T12 · Высокий для CI · Системная подсказка Android о первом входе в полноэкранный режим перекрыла меню отдельной сборки. [Кадр](https://github.com/kotlyakov/collectioneer/actions/runs/51918578166/artifacts/17900563051). Исправление ограничено настройкой эмулятора. Проверка — чистый кадр меню и запуск игрового сценария в [Android CI](https://github.com/kotlyakov/collectioneer/actions/runs/51919365159).
 
 - B45 · T12 · Исправлено. Подтверждение полноэкранного режима в настройках эмулятора открыло чистое меню и весь игровой сценарий. [Android CI](https://github.com/kotlyakov/collectioneer/actions/runs/51919365159).
+
+- B46 · T12 · Средний для CI · Первый онлайн-сценарий проверки «Продолжить» получил сетевой отказ SDK и `ECONNREFUSED` при DNS-проверках Android. [Журнал](https://github.com/kotlyakov/collectioneer/actions/runs/51920031848/artifacts/17901905067). Предварительное условие онлайн-сценария — валидированный default network. Следующий [Android CI](https://github.com/kotlyakov/collectioneer/actions/runs/51920599710) прошёл, работу DNS внешнего эмулятора считать переменной среды.
