@@ -5,6 +5,7 @@ output="$ADS_GAME_OUTPUT"
 trap 'adb logcat -d > "$output/logcat.txt" || true' EXIT
 adb shell wm size 540x960
 adb shell wm density 160
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb install --no-incremental "$ADS_GAME_APK"
 adb shell am start -W -n "$ADS_GAME_PACKAGE/com.godot.game.GodotAppLauncher" |
