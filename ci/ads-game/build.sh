@@ -44,7 +44,7 @@ dependencies {
 GRADLE
 
 package="com.shippingbox.adsdemo.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
-label="Ads preview ${GITHUB_RUN_NUMBER} · ${GITHUB_SHA:0:7}"
+label="Ads ${GITHUB_RUN_NUMBER} · ${GITHUB_SHA:0:7}"
 sed -i -e 's|^gradle_build/use_gradle_build=false|gradle_build/use_gradle_build=true|' \
     -e "s|^package/unique_name=.*|package/unique_name=\"$package\"|" \
     -e 's|^architectures/x86_64=false|architectures/x86_64=true|' "$project/export_presets.cfg"
