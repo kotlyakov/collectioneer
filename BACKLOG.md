@@ -322,3 +322,6 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B58 · Исправлено. Стальная скоба и кожух различимы, подробный меш и складской LOD сохраняют оба материала. [Android CI №326](https://github.com/kotlyakov/collectioneer/actions/runs/52022254869) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52022254869/artifacts/17941014931).
 - B59 · T19 · Средний · Седло №705 и его металлическое крепление сливаются на листе 29, строка 1, колонка 1. Godot проверил разделение оттенков, визуальное подтверждение ожидает [Android CI №327](https://github.com/kotlyakov/collectioneer/actions/runs/52023761981). [лист Preview 325](https://github.com/kotlyakov/collectioneer/actions/runs/52020879307/artifacts/17940018727).
+
+- B59 · Исправлено. Обивка и металлическое крепление седла №705 различимы на визуальном листе. [Android CI №327](https://github.com/kotlyakov/collectioneer/actions/runs/52023761981) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52023761981/artifacts/17941843075).
+- B60 · T19 · Средний · Рукоятка и рабочая часть ключа-хлыста №719 сливаются по цвету на листе 29, строка 3, колонка 3. Открыто. Критерий — два читаемых материала в подробном меше, складском LOD и каталожном кадре. [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52023761981/artifacts/17941843075).
