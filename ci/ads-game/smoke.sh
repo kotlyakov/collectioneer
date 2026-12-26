@@ -97,6 +97,26 @@ PYTHON
     return 1
 }
 
+# Android can assign the default network before DNS probes pass.
+adb shell am force-stop com.android.sdksetup
+adb shell cmd connectivity airplane-mode disable
+adb shell svc wifi enable
+validated_default_network() {
+    adb shell dumpsys connectivity > "$out/online-network.txt"
+    local network
+    network=$(sed -nE 's/^Active default network: ([0-9]+).*/\1/p' "$out/online-network.txt")
+    [[ -n "$network" ]] &&
+        grep -F "network{$network} " "$out/online-network.txt" | grep -Eq '(^|[& ])IS_VALIDATED([& ;]|$)'
+}
+for ((attempt=0; attempt<30; attempt++)); do
+    if validated_default_network; then break; fi
+    sleep 1
+done
+if ! validated_default_network; then
+    echo 'The emulator default network did not pass Android DNS and connectivity validation' >&2
+    exit 1
+fi
+
 case_name=online
 show_banner
 online_pid=$(adb shell pidof -s "$package" | tr -d '\r')
