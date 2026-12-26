@@ -55,8 +55,11 @@ PY
 
 wait_result() {
     local pattern=$1 report=$2
+    local probe_pid
+    probe_pid=$(adb shell pidof -s "$package" | tr -d '\r')
+    [[ "$probe_pid" =~ ^[0-9]+$ ]]
     for ((attempt=0; attempt<12; attempt++)); do
-        adb logcat -d -s CollectioneerAdsProbe > "$report"
+        adb logcat -d --pid="$probe_pid" -s CollectioneerAdsProbe > "$report"
         if grep -Eq "$pattern" "$report"; then return; fi
         sleep 1
     done
