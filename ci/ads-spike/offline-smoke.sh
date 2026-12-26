@@ -32,6 +32,17 @@ adb shell uiautomator dump /sdcard/ads-spike-window.xml
 adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/offline-window.xml
 grep -F 'Offline probe ready' ads-report/offline-window.xml
 adb exec-out screencap -p > ads-report/offline-screen.png
+python3 - ads-report/offline-screen.png <<'PY'
+import struct
+import sys
+
+with open(sys.argv[1], "rb") as frame:
+    header = frame.read(24)
+assert header.startswith(b"\x89PNG\r\n\x1a\n"), "Expected an Android PNG screenshot"
+width, height = struct.unpack(">II", header[16:24])
+assert width > height, f"Expected landscape frame, got {width}x{height}"
+print(f"Landscape frame: {width}x{height}")
+PY
 tap_request() {
     adb shell uiautomator dump /sdcard/ads-spike-window.xml
     adb exec-out cat /sdcard/ads-spike-window.xml > ads-report/request-window.xml
