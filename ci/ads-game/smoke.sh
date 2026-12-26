@@ -71,30 +71,34 @@ dump_window() {
     adb exec-out cat /sdcard/collectioneer-demo-window.xml > "$1"
 }
 
-case_name=online
-seed_last_delivery
-open_saved_room "$seeded"
-deliver_last_item
-wait_log 'DEMO_IMPRESSION'
-python3 - "$out/online.log" <<'PY'
+show_banner() {
+    seed_last_delivery
+    open_saved_room "$seeded"
+    deliver_last_item
+    wait_log 'DEMO_IMPRESSION'
+    python3 - "$out/$case_name.log" <<'PYTHON'
 import sys
 
 log = open(sys.argv[1]).read()
 assert log.index("COLLECTIONEER_ITEM_PACKED 1 ") < log.index("COLLECTIONEER_CAROUSEL_CHANGED 2") < log.index("DEMO_REQUEST")
 assert log.count("DEMO_REQUEST") == 1
-PY
-dump_window "$out/banner-window.xml"
-grep -Fq 'text="Продолжить"' "$out/banner-window.xml"
-visible=false
-for ((attempt=0; attempt<8; attempt++)); do
-    adb exec-out screencap -p > "$out/banner-visible.png"
-    if /usr/bin/python3 ci/ads-game/check-banner-frame.py "$out/banner-visible.png" "$out/banner-window.xml"; then
-        visible=true
-        break
-    fi
-    sleep 1
-done
-[[ "$visible" == true ]]
+PYTHON
+    dump_window "$out/$case_name-banner-window.xml"
+    grep -Fq 'text="Продолжить"' "$out/$case_name-banner-window.xml"
+    for ((attempt=0; attempt<8; attempt++)); do
+        adb exec-out screencap -p > "$out/$case_name-banner-visible.png"
+        if /usr/bin/python3 ci/ads-game/check-banner-frame.py \
+            "$out/$case_name-banner-visible.png" "$out/$case_name-banner-window.xml"; then
+            return
+        fi
+        sleep 1
+    done
+    echo 'The demo impression did not produce a visible banner' >&2
+    return 1
+}
+
+case_name=online
+show_banner
 online_pid=$(adb shell pidof -s "$package" | tr -d '\r')
 adb shell input keyevent KEYCODE_HOME
 wait_log 'RESULT background'
@@ -115,6 +119,32 @@ if grep -Eq 'DEMO_REQUEST|DEMO_IMPRESSION|COLLECTIONEER_ITEM_PACKED ' "$out/rest
     echo 'Restoring the order must not deliver the item or show the demo again' >&2
     exit 1
 fi
+
+case_name=dismiss
+show_banner
+read -r dismiss_x dismiss_y <<< "$(python3 - "$out/dismiss-banner-window.xml" <<'PYTHON'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+for node in ET.parse(sys.argv[1]).iter("node"):
+    if (node.get("text") == "Продолжить" and node.get("enabled") == "true"
+            and node.get("clickable") == "true"):
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.attrib["bounds"]))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+else:
+    sys.exit("Continue button unavailable")
+PYTHON
+)"
+adb shell input tap "$dismiss_x" "$dismiss_y"
+wait_log 'RESULT dismissed'
+dump_window "$out/dismiss-closed-window.xml"
+if grep -Fq 'text="Продолжить"' "$out/dismiss-closed-window.xml"; then
+    echo 'Banner remained open after Continue' >&2
+    exit 1
+fi
+wait_room "$out/dismiss-closed.png"
 
 case_name=offline
 adb shell am force-stop com.android.sdksetup
