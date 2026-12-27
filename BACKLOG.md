@@ -382,3 +382,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B78 · Исправлено. Моток скотча №14 прошёл визуальную проверку в [Android CI №348](https://github.com/kotlyakov/collectioneer/actions/runs/52125647655).
 - B79 · T19 · Средний · На листе 00 (строка 3, колонка 5) палитра №17 выглядит как одноцветная дощечка. В коммите `743dbcf` добавлены три пятна краски. Кадр ожидает [Android CI №349](https://github.com/kotlyakov/collectioneer/actions/runs/52127695683).
+
+- B79 · Исправлено. На палитре №17 различимы три пятна краски и отверстие для пальца. [Android CI №349](https://github.com/kotlyakov/collectioneer/actions/runs/52127695683) · [листы каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52127695683/artifacts/17984495031).
