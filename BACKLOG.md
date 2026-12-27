@@ -390,3 +390,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B81 · T19 · Средний · На листе 00 (4/1) у игральной кости №19 пустые боковые грани. Коммит `80869ef` добавил точки на все грани, результат ожидает [Android CI №351](https://github.com/kotlyakov/collectioneer/actions/runs/52155387906). [лист Preview 350](https://github.com/kotlyakov/collectioneer/actions/runs/52133348895/artifacts/17986715069).
 
 - B81 · Исправлено. Точки различимы на всех гранях кости №19. [Android CI №351](https://github.com/kotlyakov/collectioneer/actions/runs/52155387906) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52155387906/artifacts/17994679629).
+
+- B82 · T13 · Средний · Архив неподписанного APK Preview 351 содержит только APK. Контрольная сумма в отчёте использует путь раннера. Для офлайн-подписи нужен файл суммы рядом с APK. В `6d50da8` формирование и упаковка файла исправлены, ожидается [Android CI №352](https://github.com/kotlyakov/collectioneer/actions/runs/52162547571).
