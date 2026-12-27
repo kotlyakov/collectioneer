@@ -46,14 +46,28 @@ adb install --no-incremental "$apk"
 launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$package" | tr -d '\r' | tail -n 1)
 [[ "$launcher" == "$package/"* ]]
 
-adb logcat -c
-adb shell am start -W -n "$launcher" | tee build/android-16k-cold-start.txt
-for ((attempt=0; attempt<45; attempt++)); do
-  adb exec-out screencap -p > build/android-16k-menu.png
+for launch in 1 2; do
+  adb logcat -c
+  adb shell am start -W -n "$launcher" | tee build/android-16k-cold-start.txt
+  for ((attempt=0; attempt<45; attempt++)); do
+    adb exec-out screencap -p > build/android-16k-menu.png
+    if /usr/bin/python3 ci/frame_ready.py menu build/android-16k-menu.png; then break; fi
+    sleep 1
+  done
   if /usr/bin/python3 ci/frame_ready.py menu build/android-16k-menu.png; then break; fi
-  sleep 1
+  if (( launch == 2 )); then exit 1; fi
+
+  # The API 36 emulator can recreate the Godot activity before the first frame.
+  refresh_log
+  log=build/android-16k-logcat.txt
+  grep -Fq 'Condition "!_start_success" is true.' "$log" || exit 1
+  grep -Fq 'Force quitting Godot instance' "$log" || exit 1
+  if grep -Fq 'COLLECTIONEER_START_MENU_READY' "$log"; then exit 1; fi
+  cp "$log" build/android-16k-first-launch-logcat.txt
+  cp build/android-16k-menu.png build/android-16k-first-launch-menu.png
+  echo 'Godot quit before menu readiness on the 16 KiB emulator. Retrying once.' >&2
+  adb shell am force-stop "$package"
 done
-/usr/bin/python3 ci/frame_ready.py menu build/android-16k-menu.png
 
 adb shell input tap 480 328
 for ((attempt=0; attempt<60; attempt++)); do
