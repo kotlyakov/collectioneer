@@ -60,6 +60,19 @@ func _run() -> void:
 					printed_regions[Vector2i(int(point.y > 0), int(point.x > 0))] = true
 			if not require(printed_regions.size() == 4, "Banknote must show two dark printed regions on each side"):
 				return
+		if type == "domino":
+			var pip_quadrants := {}
+			var divider_ends := {}
+			for index in sample_vertices.size():
+				var point := sample_vertices[index]
+				if point.y <= 0.48 or sample_colors[index].get_luminance() >= 0.25:
+					continue
+				if absf(point.x) < 0.03 and absf(point.z) >= 0.4:
+					divider_ends[int(point.z > 0.0)] = true
+				if absf(point.x) > 0.07 and absf(point.z) > 0.12:
+					pip_quadrants[Vector2i(int(point.x > 0.0), int(point.z > 0.0))] = true
+			if not require(divider_ends.size() == 2 and pip_quadrants.size() == 4, "Domino must show a central divider and two diagonal pips in each half"):
+				return
 		if type == "dice":
 			var expected_pips := [Vector2i(1, 6), Vector2i(3, 4), Vector2i(2, 5)]
 			for axis in 3:

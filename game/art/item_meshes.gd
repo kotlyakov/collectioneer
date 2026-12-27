@@ -107,8 +107,9 @@ static func make(type: String, size: Vector3, color: Color, primitives: Dictiona
 				_cylinder(surface, size, center, Vector3(0.18, 0.10, 0.18), 8)
 		"domino":
 			_box(surface, size, Vector3.ZERO, Vector3(1, 0.81, 1))
-			for x in [-0.29, -0.13, 0.22, 0.37]:
-				_cylinder(surface, size, Vector3(x, 0.44, 0), Vector3(0.12, 0.12, 0.18), 6)
+			_box(surface, size, Vector3(0, 0.445, 0), Vector3(0.044, 0.11, 0.83))
+			for pip: Vector2 in [Vector2(-0.36, -0.23), Vector2(-0.14, 0.23), Vector2(0.14, -0.23), Vector2(0.36, 0.23)]:
+				_cylinder(surface, size, Vector3(pip.x, 0.44, pip.y), Vector3(0.12, 0.12, 0.18), 6)
 		"dice":
 			_box(surface, size, Vector3.ZERO, Vector3(0.94, 0.92, 0.94))
 			var positive_faces := [1, 3, 2]
