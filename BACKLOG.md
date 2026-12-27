@@ -336,3 +336,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B63 · Исправлено. Корпус и стальной винт выжимки цепи №718 различимы на визуальном листе. [Android CI №331](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911/artifacts/17948360722).
 - B64 · T19 · Средний · Ролики и рама заднего переключателя №710 сливаются на листе 29, строка 1, колонка 6. Открыто. Критерий — два читаемых материала в подробном меше, складском LOD и каталожном кадре. [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911/artifacts/17948360722).
+
+- B64 · Исправлено. Два тёмных ролика и светлая рама различимы на визуальном листе. [Android CI №332](https://github.com/kotlyakov/collectioneer/actions/runs/52046895266) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52046895266/artifacts/17951016935).
