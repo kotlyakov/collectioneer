@@ -785,6 +785,21 @@ if /usr/bin/python3 ci/frame_ready.py rejection build/android-cutout-rejection-c
   echo 'Rejection warning remained visible on the cutout display' >&2
   exit 1
 fi
+# Preserve the actual checkpoint created by the rejected drop.
+adb shell input keyevent KEYCODE_HOME
+adb shell -T "run-as $package cat files/room-checkpoint.dat" > build/android-cutout-rejection-checkpoint.dat
+godot --headless --path game --fixed-fps 60 --script res://tests/android_rebound_checkpoint.gd -- \
+  "$PWD/build/cutout/android-order-1.dat" "$PWD/build/android-cutout-rejection-checkpoint.dat" "$cutout_type" \
+  | tee build/android-cutout-rejection-checkpoint.log
+adb shell am force-stop "$package"
+adb logcat -c
+adb shell am start -W -n "$launcher"
+wait_for_log 'COLLECTIONEER_START_MENU_READY 1'
+wait_for_screen menu build/android-cutout-rejection-relaunch-menu.png
+tap_frame build/android-cutout-rejection-relaunch-menu.png 270
+wait_for_log 'COLLECTIONEER_PROGRESS_RESTORED 1'
+wait_for_screen cutout_labels build/android-cutout-rejection-restored.png
+cp build/android-logcat.txt build/android-cutout-rejection-restored.log
 # Inspect the actual smallest warehouse model through the Android controls.
 inspection=$(godot --headless --path game --fixed-fps 60 --script res://tests/android_inspect_fixture.gd -- "$PWD/build/android-pin.dat")
 read -r _ pin_type zoom_steps _ _ _ _ <<< "$(grep '^ANDROID_INSPECT ' <<< "$inspection")"
