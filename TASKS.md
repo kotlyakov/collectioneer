@@ -1010,3 +1010,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · B82 DONE. Проверка целостности распакованного arm64 APK прошла в [Android CI №352](https://github.com/kotlyakov/collectioneer/actions/runs/52162547571) и локально по файлу из архива. T13 требует подписанного кандидата и отдельной приёмки.
 
 27.12.2026 · B83 в проверке. Критерий T19 — круглый знак и штрихи читаются на купюре №3, печать есть с обеих сторон. Ожидается [Android CI №353](https://github.com/kotlyakov/collectioneer/actions/runs/52164625418).
+
+27.12.2026 · B84/B83 в проверке. После [Android CI №354](https://github.com/kotlyakov/collectioneer/actions/runs/52166689407) сверить холодный запуск на 16 КиБ и печать на купюре №3. [Android CI №353](https://github.com/kotlyakov/collectioneer/actions/runs/52164625418) завершился ошибкой до рендера каталога.
