@@ -106,8 +106,27 @@ static func make(type: String, size: Vector3, color: Color, primitives: Dictiona
 				_cylinder(surface, size, Vector3(x, 0.44, 0), Vector3(0.12, 0.12, 0.18), 6)
 		"dice":
 			_box(surface, size, Vector3.ZERO, Vector3(0.94, 0.92, 0.94))
-			for x in [-0.24, 0, 0.24]:
-				_cylinder(surface, size, Vector3(x, 0.47, x), Vector3(0.15, 0.06, 0.15), 6)
+			var positive_faces := [1, 3, 2]
+			for axis in 3:
+				var pip_size := Vector3(0.15, 0.15, 0.15)
+				pip_size[axis] = 0.044
+				for side in [1, -1]:
+					var count: int = positive_faces[axis] if side == 1 else 7 - positive_faces[axis]
+					var pips: Array[Vector2] = []
+					if count >= 2:
+						pips.append_array([Vector2(-0.25, -0.25), Vector2(0.25, 0.25)])
+					if count >= 4:
+						pips.append_array([Vector2(-0.25, 0.25), Vector2(0.25, -0.25)])
+					if count == 6:
+						pips.append_array([Vector2(-0.25, 0), Vector2(0.25, 0)])
+					elif count % 2 == 1:
+						pips.append(Vector2.ZERO)
+					for pip in pips:
+						var center := Vector3.ZERO
+						center[axis] = side * 0.476
+						center[(axis + 1) % 3] = pip.x
+						center[(axis + 2) % 3] = pip.y
+						_cylinder(surface, size, center, pip_size, 6, axis == 0, axis == 2)
 		"spinning_top":
 			_cylinder(surface, size, Vector3(0, 0.04, 0), Vector3(0.96, 0.25, 0.96), 10)
 			_cone(surface, size, Vector3(0, -0.19, 0), Vector3(0.96, 0.44, 0.96), false, true)
@@ -1067,9 +1086,7 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 			if point.x > 0.315 and point.x < 0.325:
 				return Color("#d7ad79")
 		"dice":
-			if point.y > 0.43 and absf(point.x) < 0.35 and absf(point.z) < 0.35:
-				return Color("#35312d")
-			return Color("#eee4ca")
+			return Color("#35312d") if absf(point[point.abs().max_axis_index()]) > 0.475 else Color("#eee4ca")
 		"eraser":
 			if absf(point.y) > 0.41 or absf(point.z) > 0.41:
 				return Color("#59738e")
