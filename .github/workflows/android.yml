@@ -340,7 +340,10 @@ jobs:
             echo 'Release export retained preview identity or debug flags' >&2
             exit 1
           fi
-          sha256sum "$apk" | tee -a build/android-release-manifest.txt
+          (
+            cd "$RUNNER_TEMP"
+            sha256sum "${apk##*/}" | tee "${apk##*/}.sha256"
+          ) | tee -a build/android-release-manifest.txt
           unzip -Z1 "$apk" > build/android-release-entries.txt
           {
             echo 'Native libraries and DEX entries'
@@ -379,7 +382,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: collectioneer-unsigned-release
-          path: ${{ runner.temp }}/collectioneer-unsigned-release.apk
+          path: |
+            ${{ runner.temp }}/collectioneer-unsigned-release.apk
+            ${{ runner.temp }}/collectioneer-unsigned-release.apk.sha256
           if-no-files-found: error
       - name: Resolve Android export template runtime dependencies
         if: github.event_name == 'workflow_dispatch'

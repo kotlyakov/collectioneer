@@ -47,6 +47,8 @@
 
 ## Офлайн-подпись APK T13
 
+Распаковать `collectioneer-unsigned-release` и в каталоге APK выполнить `sha256sum --strict -c collectioneer-unsigned-release.apk.sha256`, если файл контрольной суммы входит в архив. Этот файл относится к неподписанному APK. Хеш подписанного APK вычисляется после подписи.
+
 После подтверждения ID сверить SHA-256 скачанного APK с отчётом того же CI. На компьютере владельца выровнять APK через `zipalign -P 16 -f 4 unsigned.apk aligned.apk`, затем подписать `apksigner sign --ks <локальное-хранилище> --out signed.apk aligned.apk`. Проверить `apksigner verify --verbose --print-certs signed.apk`. Пароль вводится в приглашении инструмента. Сохранить SHA-256 подписанного APK и отпечаток сертификата. [Документация Android](https://developer.android.com/tools/apksigner)
 
 ## Чистая установка и обновление подписанного кандидата T13
