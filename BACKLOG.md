@@ -379,3 +379,6 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B77 · Исправлено. Деления линейки №11 различимы на визуальном листе. [Android CI №347](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552) · [лист базовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552/artifacts/17979003690).
 - B78 · T19 · Средний · Картонная втулка и наружная лента мотка скотча №14 сливаются по цвету на листе 00, строка 3, колонка 2. Критерий — два читаемых материала в подробном меше, складском LOD и каталожном кадре. [лист базовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552/artifacts/17979003690).
+
+- B78 · Исправлено. Моток скотча №14 прошёл визуальную проверку в [Android CI №348](https://github.com/kotlyakov/collectioneer/actions/runs/52125647655).
+- B79 · T19 · Средний · На листе 00 (строка 3, колонка 5) палитра №17 выглядит как одноцветная дощечка. В коммите `743dbcf` добавлены три пятна краски. Кадр ожидает [Android CI №349](https://github.com/kotlyakov/collectioneer/actions/runs/52127695683).
