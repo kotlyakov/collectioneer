@@ -394,3 +394,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B82 · T13 · Средний · Архив неподписанного APK Preview 351 содержит только APK. Контрольная сумма в отчёте использует путь раннера. Для офлайн-подписи нужен файл суммы рядом с APK. В `6d50da8` формирование и упаковка файла исправлены, ожидается [Android CI №352](https://github.com/kotlyakov/collectioneer/actions/runs/52162547571).
 
 - B82 · Исправлено. Файл SHA-256 включён в архив неподписанного APK и проверен после распаковки. [Android CI №352](https://github.com/kotlyakov/collectioneer/actions/runs/52162547571) · [архив arm64](https://github.com/kotlyakov/collectioneer/actions/runs/52162547571/artifacts/17996614590).
+
+- B83 · T19 · Средний · Купюра №3 на листе 00 (1/3) выглядит как чистый лист. В `5d29316` добавлены два элемента печати с обеих сторон. Кадр ожидает [Android CI №353](https://github.com/kotlyakov/collectioneer/actions/runs/52164625418). [лист Preview 352](https://github.com/kotlyakov/collectioneer/actions/runs/52162547571/artifacts/17998210433).
