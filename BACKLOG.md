@@ -366,3 +366,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B72/B73 · Исправлено. Крыло получило различимое крепление, офлайн-прогон 16 КБ прошёл с ограниченными повторами чтения журнала. [Android CI №342](https://github.com/kotlyakov/collectioneer/actions/runs/52074834072) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52074834072/artifacts/17962637490).
 - B74 · T19 · Средний · На листе 29, строка 2, колонка 4, крайний сегмент крыла №714 отделён видимым зазором. Критерий — непрерывный силуэт дуги на листе и в LOD при сохранении видимого крепления. [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52074834072/artifacts/17962637490).
+
+- B74 · Исправлено. Дуга крыла №714 непрерывна в каталожном кадре, проверена в подробном меше и LOD, светлое крепление различимо. [Android CI №343](https://github.com/kotlyakov/collectioneer/actions/runs/52084112444) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52084112444/artifacts/17966711345).
