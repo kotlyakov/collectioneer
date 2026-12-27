@@ -1012,3 +1012,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · B83 в проверке. Критерий T19 — круглый знак и штрихи читаются на купюре №3, печать есть с обеих сторон. Ожидается [Android CI №353](https://github.com/kotlyakov/collectioneer/actions/runs/52164625418).
 
 27.12.2026 · B84/B83 в проверке. После [Android CI №354](https://github.com/kotlyakov/collectioneer/actions/runs/52166689407) сверить холодный запуск на 16 КиБ и печать на купюре №3. [Android CI №353](https://github.com/kotlyakov/collectioneer/actions/runs/52164625418) завершился ошибкой до рендера каталога.
+
+27.12.2026 · B83 и B84 DONE. Печать купюры подтверждена Godot и листом Preview 354, холодный запуск 16 КиБ прошёл в [Android CI №354](https://github.com/kotlyakov/collectioneer/actions/runs/52166689407). Сбой до первого кадра воспроизведён для проверки ограниченного повтора. T13 требует подписанного кандидата и отдельной приёмки.
