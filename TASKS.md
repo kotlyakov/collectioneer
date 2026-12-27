@@ -998,3 +998,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · B79 в проверке. Критерий T19 — палитру №17 можно опознать по пятнам краски и отверстию для пальца на листе 00. Ожидается [Android CI №349](https://github.com/kotlyakov/collectioneer/actions/runs/52127695683).
 
 27.12.2026 · B79 DONE. Палитра №17 прошла Godot, [Android CI №349](https://github.com/kotlyakov/collectioneer/actions/runs/52127695683) и визуальную сверку. T19 остаётся в работе по конкретным дефектам. Подписанный кандидат и физическая приёмка остаются открытыми.
+
+27.12.2026 · B80 DONE. Колёса паровозика №21 различимы в Godot и на листе Preview 350. [Android CI №350](https://github.com/kotlyakov/collectioneer/actions/runs/52133348895). T19 остаётся в работе по конкретным дефектам.

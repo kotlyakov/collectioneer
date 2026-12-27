@@ -384,3 +384,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B79 · T19 · Средний · На листе 00 (строка 3, колонка 5) палитра №17 выглядит как одноцветная дощечка. В коммите `743dbcf` добавлены три пятна краски. Кадр ожидает [Android CI №349](https://github.com/kotlyakov/collectioneer/actions/runs/52127695683).
 
 - B79 · Исправлено. На палитре №17 различимы три пятна краски и отверстие для пальца. [Android CI №349](https://github.com/kotlyakov/collectioneer/actions/runs/52127695683) · [листы каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52127695683/artifacts/17984495031).
+
+- B80 · T19 · Средний · Исправлено. Паровозик №21 на листе 00 (4/3) выглядел как корпус на плоской платформе. Колёса проверены с обеих сторон в подробном меше и LOD. [Android CI №350](https://github.com/kotlyakov/collectioneer/actions/runs/52133348895) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52133348895/artifacts/17986715069).
