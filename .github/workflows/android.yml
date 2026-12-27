@@ -164,7 +164,7 @@ jobs:
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 36
           target: google_apis_ps16k
           arch: x86_64
           ram-size: 6144M
