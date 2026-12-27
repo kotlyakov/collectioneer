@@ -976,3 +976,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T19. B71 проверен в [Android CI №340](https://github.com/kotlyakov/collectioneer/actions/runs/52071444048). B72 в проверке. После [Android CI №341](https://github.com/kotlyakov/collectioneer/actions/runs/52073093006) сверить отрисовку крепления и крыла №714 и Android smoke.
 
 27.12.2026 · T13/T19. B73 и B72 проверяются в [Android CI №342](https://github.com/kotlyakov/collectioneer/actions/runs/52074834072). Сверить склад на 16 КБ, кадр крыла №714 и две сдачи с восстановлением.
+
+27.12.2026 · T13/T19. B72 и B73 проверены в [Android CI №342](https://github.com/kotlyakov/collectioneer/actions/runs/52074834072). Следующий критерий B74 — в каталоге и LOD у крыла №714 непрерывная дуга без оторванного сегмента, крепление остаётся различимым.
