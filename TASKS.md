@@ -1006,3 +1006,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · B81 DONE. Godot проверил число точек на всех гранях кости №19. Три видимые грани подтверждены в [Android CI №351](https://github.com/kotlyakov/collectioneer/actions/runs/52155387906). T19 остаётся в работе по конкретным дефектам.
 
 27.12.2026 · B82 в проверке. Критерий T13 — контрольная сумма неподписанного APK проверяется после распаковки архива по команде из QA_RELEASE.md. Проверить архив [Android CI №352](https://github.com/kotlyakov/collectioneer/actions/runs/52162547571).
+
+27.12.2026 · B82 DONE. Проверка целостности распакованного arm64 APK прошла в [Android CI №352](https://github.com/kotlyakov/collectioneer/actions/runs/52162547571) и локально по файлу из архива. T13 требует подписанного кандидата и отдельной приёмки.
