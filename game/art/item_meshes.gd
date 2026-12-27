@@ -161,6 +161,11 @@ static func make(type: String, size: Vector3, color: Color, primitives: Dictiona
 		"drum":
 			_cylinder(surface, size, Vector3.ZERO, Vector3(0.87, 0.90, 0.87), 10)
 			_cylinder(surface, size, Vector3(0, 0.44, 0), Vector3(1, 0.12, 1), 10)
+			_cylinder(surface, size, Vector3(0, -0.45, 0), Vector3(0.96, 0.10, 0.96), 10)
+			for index in 6:
+				var angle := TAU * index / 6.0
+				var center := Vector3(cos(angle), 0.0, sin(angle)) * 0.44
+				_box(surface, size, center, Vector3(0.082, 0.58, 0.085), -angle)
 		"whistle":
 			_cylinder(surface, size, Vector3(-0.19, 0, 0), Vector3(0.59, 0.94, 0.92), 8)
 			_box(surface, size, Vector3(0.22, -0.05, 0), Vector3(0.55, 0.49, 0.71))
@@ -1134,8 +1139,10 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 				return Color("#ba5841")
 			return Color("#e8e4d7")
 		"drum":
-			if point.y > 0.37:
+			if point.y > 0.47:
 				return Color("#d9c8a9")
+			if Vector2(point.x, point.z).length_squared() > 0.1936:
+				return Color("#bbc6ca")
 		"bottle":
 			if point.y >= 0.27 and absf(point.x) < 0.23 and absf(point.z) < 0.23:
 				return Color("#e7e1d1")

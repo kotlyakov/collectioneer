@@ -60,6 +60,15 @@ func _run() -> void:
 					printed_regions[Vector2i(int(point.y > 0), int(point.x > 0))] = true
 			if not require(printed_regions.size() == 4, "Banknote must show two dark printed regions on each side"):
 				return
+		if type == "drum":
+			var lugs := {}
+			for index in sample_vertices.size():
+				var point := sample_vertices[index]
+				var radial := Vector2(point.x, point.z)
+				if absf(point.y) < 0.35 and radial.length() > 0.44 and sample_colors[index].to_html() == "bbc6caff":
+					lugs[posmod(roundi(radial.angle() * 6.0 / TAU), 6)] = true
+			if not require(lugs.size() == 6, "Drum must show six metal tension lugs around the shell"):
+				return
 		if type == "whistle":
 			var has_top_opening := false
 			var has_mouth_opening := false
@@ -163,7 +172,7 @@ func _run() -> void:
 			"airplane":
 				required_colors = [Color("#ba5841"), Color("#e8e4d7")]
 			"drum":
-				required_colors = [base_color, Color("#d9c8a9")]
+				required_colors = [base_color, Color("#d9c8a9"), Color("#bbc6ca")]
 			"push_pin":
 				required_colors = [Color("#bac1c4"), Color("#b85448")]
 			"splayed_makeup_fan_brush":
