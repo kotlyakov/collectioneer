@@ -1020,3 +1020,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B85 DONE. Разметка домино 2–2 подтверждена в Godot и [Android CI №355](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584). T19 остаётся в работе по конкретным дефектам.
 
 28.12.2026 · B86 в проверке. Критерий T19 — ткань, лацканы и пуговицы пиджака №4 различимы на листе 00. Ожидается [Android CI №356](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025).
+
+28.12.2026 · B86 DONE. Раздельные материалы пиджака №4 прошли тест Godot и визуальную сверку в [Android CI №356](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025). T19 остаётся в работе по конкретным дефектам. Подписанный кандидат проверяется отдельно по QA_RELEASE.md.

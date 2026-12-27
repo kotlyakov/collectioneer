@@ -406,3 +406,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B85 · Исправлено. Черта разделяет две пары точек домино №18. [Android CI №355](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584/artifacts/18003715742).
 
 - B86 · T19 · Средний · На листе 00 (1/4) пуговицы и лацканы пиджака №4 сливаются с тканью. `5ed342f` выделяет детали существующей раскраской вершин. Кадр ожидает [Android CI №356](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025). [лист Preview 355](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584/artifacts/18003715742).
+
+- B86 · Исправлено. Лацканы и три пуговицы пиджака №4 читаются на листе. [Android CI №356](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025/artifacts/18003762870).
