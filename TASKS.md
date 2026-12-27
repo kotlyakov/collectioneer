@@ -964,3 +964,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T15. Проверка контраста выбранных элементов на двух размерах кадров выполнена, результаты и координаты в QA_RELEASE.md. Читаемость и жесты на реальном устройстве проверяются отдельно.
 
 27.12.2026 · T19. B67 проверен в [Android CI №336](https://github.com/kotlyakov/collectioneer/actions/runs/52059152972). B68 в проверке. После [Android CI №337](https://github.com/kotlyakov/collectioneer/actions/runs/52060364752) сверить отрисовку корпуса и головок винтов №724 и Android smoke.
+
+27.12.2026 · T19. B68 проверен в [Android CI №337](https://github.com/kotlyakov/collectioneer/actions/runs/52060364752). B69 в проверке. После [Android CI №338](https://github.com/kotlyakov/collectioneer/actions/runs/52061936191) сверить отрисовку шатуна и ведущей звезды №707 и Android smoke.
