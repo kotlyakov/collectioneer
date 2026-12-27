@@ -52,6 +52,14 @@ func _run() -> void:
 			palette[color.to_html()] = true
 		if not require(sample_colors.size() == sample_vertices.size() and palette.size() >= 2 and sample_material.vertex_color_use_as_albedo, "Composite item must render distinct realistic part colors: " + type):
 			return
+		if type == "banknote":
+			var printed_regions := {}
+			for index in sample_vertices.size():
+				var point := sample_vertices[index]
+				if (point.y > 0.475 or point.y < -0.375) and absf(point.x) > 0.06 and sample_colors[index].get_luminance() < 0.45:
+					printed_regions[Vector2i(int(point.y > 0), int(point.x > 0))] = true
+			if not require(printed_regions.size() == 4, "Banknote must show two dark printed regions on each side"):
+				return
 		if type == "dice":
 			var expected_pips := [Vector2i(1, 6), Vector2i(3, 4), Vector2i(2, 5)]
 			for axis in 3:

@@ -24,6 +24,11 @@ static func make(type: String, size: Vector3, color: Color, primitives: Dictiona
 		"banknote":
 			_box(surface, size, Vector3.ZERO, Vector3(1, 0.7, 1))
 			_box(surface, size, Vector3(0, 0.39, 0), Vector3(0.89, 0.12, 0.80))
+			for side in [1.0, -1.0]:
+				var print_y := 0.455 if side > 0 else -0.355
+				_cylinder(surface, size, Vector3(-0.23 * side, print_y, 0), Vector3(0.32, 0.064, 0.60), 10)
+				for row in [-0.25, 0.0, 0.25]:
+					_box(surface, size, Vector3(0.25 * side, print_y, row), Vector3(0.34, 0.064, 0.105))
 		"jacket":
 			var outline := PackedVector2Array([
 				Vector2(-0.10, -0.47), Vector2(0, -0.37), Vector2(0.10, -0.47),
@@ -1075,6 +1080,8 @@ static func _part_color(type: String, point: Vector3, base: Color) -> Color:
 			if point.x > 0.19:
 				return Color("#76503a")
 		"banknote":
+			if point.y > 0.465 or point.y < -0.365:
+				return Color("#446053")
 			if point.y > 0.32:
 				return Color("#f0d7a3")
 		"driver":
