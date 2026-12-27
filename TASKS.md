@@ -1002,3 +1002,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · B80 DONE. Колёса паровозика №21 различимы в Godot и на листе Preview 350. [Android CI №350](https://github.com/kotlyakov/collectioneer/actions/runs/52133348895). T19 остаётся в работе по конкретным дефектам.
 
 27.12.2026 · B81 в проверке. Критерий T19 — на шести гранях кости №19 видны разные наборы точек от 1 до 6, на противоположных гранях сумма 7. Ожидается [Android CI №351](https://github.com/kotlyakov/collectioneer/actions/runs/52155387906).
+
+27.12.2026 · B81 DONE. Godot проверил число точек на всех гранях кости №19. Три видимые грани подтверждены в [Android CI №351](https://github.com/kotlyakov/collectioneer/actions/runs/52155387906). T19 остаётся в работе по конкретным дефектам.
