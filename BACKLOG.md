@@ -414,3 +414,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B87 · Исправлено. Верхнее окно и выход мундштука №26 различимы на листе. [Android CI №357](https://github.com/kotlyakov/collectioneer/actions/runs/52183988843) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52183988843/artifacts/18005514442).
 
 - B88 · T19 · Средний · Барабан №25 на листе 00 (5/1) выглядит как цилиндр с крышкой. `b7c2936` добавляет обод и натяжители. Кадр ожидает [Android CI №358](https://github.com/kotlyakov/collectioneer/actions/runs/52185789492). [лист Preview 357](https://github.com/kotlyakov/collectioneer/actions/runs/52183988843/artifacts/18005514442).
+
+- B88 · Исправлено. Мембрана, нижний обод и натяжители барабана №25 различимы на листе. [Android CI №358](https://github.com/kotlyakov/collectioneer/actions/runs/52185789492) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52185789492/artifacts/18006148788).

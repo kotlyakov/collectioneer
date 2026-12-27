@@ -1028,3 +1028,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B87 DONE. Отверстия свистка №26 подтверждены в Godot и [Android CI №357](https://github.com/kotlyakov/collectioneer/actions/runs/52183988843). T19 остаётся в работе по конкретным дефектам.
 
 28.12.2026 · B88 в проверке. Критерий T19 — мембрана, обод и натяжители барабана №25 различимы на листе 00. Ожидается [Android CI №358](https://github.com/kotlyakov/collectioneer/actions/runs/52185789492).
+
+28.12.2026 · B88 DONE. Различимые обод и натяжители барабана №25 подтверждены Godot и [Android CI №358](https://github.com/kotlyakov/collectioneer/actions/runs/52185789492). T19 остаётся в работе по конкретным дефектам. Подписанный кандидат проверяется отдельно по QA_RELEASE.md.
