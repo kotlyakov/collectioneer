@@ -1157,3 +1157,7 @@ Android CI №72 прошёл на `abbc590`: все 11 Godot-регрессий
 27.12.2026 · T18. Preview 344 прошла [Android CI №344](https://github.com/kotlyakov/collectioneer/actions/runs/52111438784). После отказа счёты вернулись в кучу. Сохранение сохранило новую позицию счётов и единственную прежнюю сдачу. Холодный запуск открыл тот же склад без подмены сохранения. [кадры, сохранение и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52111438784/artifacts/17977397088).
 
 27.12.2026 · B75/T19. Коммит `ee4cd5c` отделяет красные кольца ножниц №12 от стальных лезвий. Godot-проверка прошла. Далее — сверить [Android CI №345](https://github.com/kotlyakov/collectioneer/actions/runs/52113007546) и лист 00, строку 2, колонку 6.
+
+27.12.2026 · B75/T19. Preview 345 прошла [Android CI №345](https://github.com/kotlyakov/collectioneer/actions/runs/52113007546). У ножниц №12 видны красные кольца и светлые лезвия. Две фактические сдачи, восстановление и холодный старт на 16 КБ прошли. [лист базовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52113007546/artifacts/17978396904) · [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52113007546/artifacts/17978312198).
+
+27.12.2026 · B76/T19. В `9112c45` светлый ворс кисточки №16 отделён по цвету от деревянной ручки. Godot-проверка прошла. Далее — сверить [Android CI №346](https://github.com/kotlyakov/collectioneer/actions/runs/52114801320) и лист 00, строку 3, колонку 4.
