@@ -934,3 +934,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T19. B58 проверен в [Android CI №326](https://github.com/kotlyakov/collectioneer/actions/runs/52022254869). B59 в проверке. После [Android CI №327](https://github.com/kotlyakov/collectioneer/actions/runs/52023761981) сверить обивку и крепление седла №705, затем прохождение Android smoke.
 
 27.12.2026 · T19. B59 проверен в [Android CI №327](https://github.com/kotlyakov/collectioneer/actions/runs/52023761981). Следующий критерий B60 — различимые материалы рукоятки и рабочей части ключа-хлыста №719 в подробном меше, складском LOD и кадре Android CI.
+
+27.12.2026 · T19. B60 в проверке. После [Android CI №328](https://github.com/kotlyakov/collectioneer/actions/runs/52034143976) сверить отрисовку рукоятки и рабочей части №719 и Android smoke.
