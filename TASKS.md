@@ -958,3 +958,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T19. B65 проверен в [Android CI №334](https://github.com/kotlyakov/collectioneer/actions/runs/52049703400). B66 в проверке. После [Android CI №335](https://github.com/kotlyakov/collectioneer/actions/runs/52051365158) сверить отрисовку губок и корпуса №716 и Android smoke.
 
 27.12.2026 · T19. B66 проверен в [Android CI №335](https://github.com/kotlyakov/collectioneer/actions/runs/52051365158). Следующий критерий B67 — различимые наконечник и ножка велосипедной подножки №723 в подробном меше, складском LOD и кадре Android CI.
+
+27.12.2026 · T19. B67 в проверке. После [Android CI №336](https://github.com/kotlyakov/collectioneer/actions/runs/52059152972) сверить отрисовку наконечника и ножки №723 и Android smoke.
