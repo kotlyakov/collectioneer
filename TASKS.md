@@ -986,3 +986,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T18/T19. Восстановление после отказа проверено в [Android CI №344](https://github.com/kotlyakov/collectioneer/actions/runs/52111438784). Звук и вибрацию на физическом Android ещё предстоит проверить. B75 в проверке. После [Android CI №345](https://github.com/kotlyakov/collectioneer/actions/runs/52113007546) сверить отрисовку колец и лезвий №12.
 
 27.12.2026 · T19. B75 проверен в [Android CI №345](https://github.com/kotlyakov/collectioneer/actions/runs/52113007546). B76 в проверке. После [Android CI №346](https://github.com/kotlyakov/collectioneer/actions/runs/52114801320) сверить отрисовку ворса и ручки №16.
+
+27.12.2026 · T19. B76 проверен в [Android CI №346](https://github.com/kotlyakov/collectioneer/actions/runs/52114801320). B77 в проверке. После [Android CI №347](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552) сверить отрисовку корпуса и делений линейки №11.
