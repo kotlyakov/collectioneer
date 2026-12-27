@@ -87,9 +87,16 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 				_bar(surface, size, shapes, Vector3(side * 0.31, -0.39, 0.25), Vector3(side * 0.41, 0.20, 0.30), 0.09)
 				_bar(surface, size, shapes, Vector3(side * 0.41, 0.20, 0.30), Vector3(side * 0.35, 0.30, -0.27), 0.09)
 		"bike_clip_fender":
+			var panel := BoxMesh.new()
 			for i in 5:
-				var z := (i - 2) * 0.19
-				shapes._append(surface, BoxMesh.new(), size, Vector3(0, 0.17 - z * z * 2.45, z), Vector3(0.89, 0.09, 0.22), Basis(Vector3.RIGHT, -z * 0.93))
+				var start_z := lerpf(-0.44, 0.44, i / 5.0)
+				var end_z := lerpf(-0.44, 0.44, (i + 1) / 5.0)
+				var start := Vector3(0, 0.17 - start_z * start_z * 2.45, start_z)
+				var end := Vector3(0, 0.17 - end_z * end_z * 2.45, end_z)
+				var span := end - start
+				var rotation := Basis(Quaternion(Vector3.BACK, span.normalized()))
+				# Overlap the adjoining panels across each bend in the guard.
+				shapes._append(surface, panel, size, (start + end) * 0.5, Vector3(0.89, 0.09, span.length() + 0.05), rotation)
 			shapes._box(surface, size, Vector3(0, 0.06, -0.22), Vector3(0.28, 0.31, 0.12))
 			shapes._box(surface, size, Vector3(0, -0.10, -0.29), Vector3(0.45, 0.13, 0.21))
 		"bike_floor_display":

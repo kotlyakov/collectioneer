@@ -157,6 +157,22 @@ func _run() -> void:
 				required_colors = [Color("#48617a"), Color("#bec6cd")]
 			"bike_clip_fender":
 				required_colors = [Color("#445d71"), Color("#aeb6bc")]
+				for fender_mesh: Mesh in [sample, ItemMeshes.make_room_mesh(sample)]:
+					var faces := fender_mesh.get_faces()
+					var previous_height := INF
+					for step in range(-21, 22):
+						var z := step * 0.02
+						var height := -INF
+						for face in range(0, faces.size(), 3):
+							var hit: Variant = Geometry3D.segment_intersects_triangle(
+								Vector3(0.32, 1, z), Vector3(0.32, -1, z),
+								faces[face], faces[face + 1], faces[face + 2])
+							if hit != null:
+								height = maxf(height, hit.y)
+						var continuous := is_inf(previous_height) or absf(height - previous_height) < 0.10
+						if not require(is_finite(height) and continuous, "Fender arch must stay continuous in the mesh and room LOD at z = %.2f" % z):
+							return
+						previous_height = height
 			"bike_saddle":
 				required_colors = [Color("#454047"), Color("#aeb6bf")]
 			"bike_spoke_reflector":
