@@ -160,6 +160,36 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim
           script: bash ci/android-smoke.sh
+      - name: Export a temporary x86_64 release APK for HUD verification
+        run: |
+          set -euo pipefail
+          preset=game/export_presets.cfg
+          cp "$preset" "$RUNNER_TEMP/release-smoke-presets.cfg"
+          trap 'cp "$RUNNER_TEMP/release-smoke-presets.cfg" "$preset"' EXIT
+          package="com.shippingbox.releasesmoke.b${GITHUB_RUN_ID}r${GITHUB_RUN_ATTEMPT}"
+          sed -i -e "s|^package/unique_name=.*|package/unique_name=\"$package\"|" \
+            -e 's/^package\/signed=true$/package\/signed=false/' \
+            -e 's/^architectures\/arm64-v8a=true$/architectures\/arm64-v8a=false/' "$preset"
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          tools="$sdk/build-tools/36.1.0"
+          apk="$RUNNER_TEMP/collectioneer-release-smoke.apk"
+          godot --headless --path game --export-release Android "$RUNNER_TEMP/release-smoke-unsigned.apk" \
+            > build/android-release-smoke-export.txt 2>&1 || {
+              cat build/android-release-smoke-export.txt
+              exit 1
+            }
+          "$tools/zipalign" -P 16 -f 4 "$RUNNER_TEMP/release-smoke-unsigned.apk" "$RUNNER_TEMP/release-smoke-aligned.apk"
+          "$tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey \
+            --ks-pass pass:android --out "$apk" "$RUNNER_TEMP/release-smoke-aligned.apk"
+          "$tools/aapt2" dump badging "$apk" > build/android-release-smoke-apk.txt
+          grep -F "package: name='$package'" build/android-release-smoke-apk.txt
+          grep -Fx "native-code: 'x86_64'" build/android-release-smoke-apk.txt
+          if grep -q '^application-debuggable' build/android-release-smoke-apk.txt; then
+            echo 'Release HUD verification requires a non-debuggable APK' >&2
+            exit 1
+          fi
+          "$tools/apksigner" verify --print-certs "$apk" >> build/android-release-smoke-apk.txt
+          sha256sum "$apk" >> build/android-release-smoke-apk.txt
       - name: Install and open the warehouse on Android with 16 KB pages
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
@@ -172,7 +202,7 @@ jobs:
           disable-animations: true
           # This offline smoke does not need the emulator Wi-Fi stack.
           emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -feature -Wifi
-          script: bash ci/android-16k-smoke.sh
+          script: bash ci/android-16k-smoke.sh && bash ci/android-release-smoke.sh
       - name: Capture runner memory diagnostics on failure
         if: failure()
         run: |
@@ -191,6 +221,8 @@ jobs:
             build/android-adb-exit.txt
             build/android-16k-*.txt
             build/android-16k-*.png
+            build/android-release-smoke-*.txt
+            build/android-release-smoke-*.png
             build/android-frame-times.txt
             build/android-font-scale.txt
             build/android-cold-start.txt

@@ -67,6 +67,15 @@ def visible(image, screen, centers=()):
 
     if image.size != (960, 540):
         return False
+    if screen in ("release_room", "release_inspect"):
+        buttons = ((16, 16, 120, 63), (146, 16, 264, 63),
+                   (740, 16, 860, 63), (868, 16, 945, 63))
+        if any(sum(min(rgb) > 125 for rgb in image.crop(box).getdata()) >= 12 for box in buttons):
+            return False
+        has_labels = labels_visible(image, (493, 691, 889))
+        if screen == "release_inspect":
+            return not has_labels and image.crop((140, 180, 820, 445)).getcolors(64) is None
+        return has_labels
     if screen == "order_labels":
         return len(centers) == 3 and labels_visible(image, centers)
 
