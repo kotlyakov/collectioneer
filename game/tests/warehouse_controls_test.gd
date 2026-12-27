@@ -167,7 +167,6 @@ func _run() -> void:
 		camera.unproject_position(edge_item.to_global(model_bottom)))
 	_tap(0, edge - Vector2(40, 0), false)
 	_tap(1, edge + Vector2(100, 0), false)
-	edge_item.free()
 	var expected_distance := edge_distance * pow(80.0 / 140.0, 1.25 * 0.5)
 	warehouse.pinch_zoom_sensitivity = 1.0
 	if not is_equal_approx(warehouse._distance, expected_distance) or anchor_error > 2.0 or edge_height_after <= edge_height_before or warehouse._grabbed != null:
@@ -175,6 +174,30 @@ func _run() -> void:
 		quit(1)
 		return
 	print("PASS: ", smallest.type, " edge pinch at ", root.size, " anchor error ", anchor_error, " px, projected height ", edge_height_before, " → ", edge_height_after)
+	var replacement_focus := camera.unproject_position(edge_anchor)
+	var replacement_hit: Dictionary = warehouse._ray_hit(replacement_focus)
+	if replacement_hit.get("collider") != edge_item:
+		push_error("Replacement pinch must start over the smallest item")
+		quit(1)
+		return
+	var replacement_anchor: Vector3 = replacement_hit.position
+	var departing := replacement_focus - Vector2(98, 0)
+	var remaining := replacement_focus - Vector2(34, 0)
+	var arriving := replacement_focus + Vector2(34, 0)
+	_tap(0, departing, true)
+	_tap(1, remaining, true)
+	_tap(2, arriving, true)
+	_tap(0, departing, false)
+	_drag(2, arriving + Vector2(36, 0))
+	var replacement_error := camera.unproject_position(replacement_anchor).distance_to(replacement_focus + Vector2(18, 0))
+	_tap(1, remaining, false)
+	_tap(2, arriving + Vector2(36, 0), false)
+	edge_item.free()
+	if replacement_error > 2.0 or warehouse._grabbed != null or not releases.is_empty():
+		push_error("A replaced finger must keep the new pinch focus on the elevated item: %.1f px" % replacement_error)
+		quit(1)
+		return
+	print("PASS: replacement pinch anchor error %.3f px at %s" % [replacement_error, root.size])
 	var vertices := PackedVector3Array()
 	for surface in range(model.get_surface_count()):
 		vertices.append_array(model.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])

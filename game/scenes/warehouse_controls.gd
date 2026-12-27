@@ -37,6 +37,8 @@ func _input(event: InputEvent) -> void:
 			_touches.erase(event.index)
 			var body := _grabbed
 			_release()
+			if _touches.size() == 2:
+				_refresh_pinch_height()
 			if is_instance_valid(body):
 				item_released.emit(body, event.position)
 
@@ -50,11 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				_release()
 				if _touches.size() == 2:
-					var points := _touches.values()
-					var midpoint: Vector2 = (points[0] + points[1]) * 0.5
-					var hit := _ray_hit(midpoint)
-					var surface: Vector3 = hit.get("position", Vector3.ZERO)
-					_pinch_height = maxf(0.0, surface.y)
+					_refresh_pinch_height()
 	elif event is InputEventScreenDrag and _touches.has(event.index):
 		var previous: Vector2 = _touches[event.index]
 		_touches[event.index] = event.position
@@ -76,6 +74,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				_target.x = clampf(_target.x, -field_bounds.x, field_bounds.x)
 				_target.z = clampf(_target.z, -field_bounds.y, field_bounds.y)
 				_update_camera()
+
+func _refresh_pinch_height() -> void:
+	var points := _touches.values()
+	var midpoint: Vector2 = (points[0] + points[1]) * 0.5
+	var hit := _ray_hit(midpoint)
+	var surface: Vector3 = hit.get("position", Vector3.ZERO)
+	_pinch_height = maxf(0.0, surface.y)
 
 func _physics_process(_delta: float) -> void:
 	if _touches.size() != 1:
