@@ -338,3 +338,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B64 · T19 · Средний · Ролики и рама заднего переключателя №710 сливаются на листе 29, строка 1, колонка 6. Открыто. Критерий — два читаемых материала в подробном меше, складском LOD и каталожном кадре. [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911/artifacts/17948360722).
 
 - B64 · Исправлено. Два тёмных ролика и светлая рама различимы на визуальном листе. [Android CI №332](https://github.com/kotlyakov/collectioneer/actions/runs/52046895266) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52046895266/artifacts/17951016935).
+
+- B65 · T19 · Средний · Стальная ось и корпус втулки №709 сливаются по цвету на листе 29, строка 1, колонка 5. Godot подтвердил разделение палитры и сохранение в LOD. Кадр ожидает [Android CI №334](https://github.com/kotlyakov/collectioneer/actions/runs/52049703400). [лист велопредметов Preview 332](https://github.com/kotlyakov/collectioneer/actions/runs/52046895266/artifacts/17951016935).

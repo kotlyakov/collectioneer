@@ -950,3 +950,7 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T19. B64 в проверке. После [Android CI №332](https://github.com/kotlyakov/collectioneer/actions/runs/52046895266) сверить отрисовку обоих роликов и рамы №710 и Android smoke.
 
 27.12.2026 · T19/T15. B64 проверен в [Android CI №332](https://github.com/kotlyakov/collectioneer/actions/runs/52046895266). Для T15/P06 ожидается [Android CI №333](https://github.com/kotlyakov/collectioneer/actions/runs/52048254223): на релизном x86_64 APK снять склад без четырёх служебных кнопок, скрыть и вернуть этикетки через «Осмотр» и «Ящики».
+
+27.12.2026 · T15/P06. Служебные кнопки и штатный режим осмотра проверены на релизном x86_64 APK в [Android CI №333](https://github.com/kotlyakov/collectioneer/actions/runs/52048254223). Приёмка подписанного arm64 и проверка на реальном телефоне остаются открытыми.
+
+27.12.2026 · T19. B65 в проверке. После [Android CI №334](https://github.com/kotlyakov/collectioneer/actions/runs/52049703400) сверить отрисовку корпуса и оси №709 и Android smoke.
