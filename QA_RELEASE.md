@@ -177,3 +177,7 @@
 ## Источник libc++ в arm64-экспорте
 
 27.12.2026 · T13. GNU Build ID `ba615e4ff75bc2d8ba1eee93f983e02bc427c433` у arm64 `libc++_shared.so` из неподписанного экспорта CI №339 совпадает с NDK r29 (`29.0.14206865`). SHA-256 библиотеки в APK — `c4c2fe5cbcb1fba0003a31fc7ab29a9bb12df6cc187ec45a806462540e83d93b`, в официальном архиве — `0c52cfab2df0d957d8b346a2bdc5ae8d71feca2591924d77e1cd724d5bf74352`. Идентификация опирается на совпадение Build ID. Файлы `libcxx-license.txt` и `libcxx-credits.txt` побайтно совпали с LICENSE и CREDITS базовой ревизии LLVM из `clang_source_info.md` поставки r29. Повторить сверку на подписанном кандидате при изменении шаблона, SDK или библиотек. [отчёт экспорта №339](https://github.com/kotlyakov/collectioneer/actions/runs/52063559688/artifacts/17958395918) · [официальная поставка NDK r29](https://dl.google.com/android/repository/android-ndk-r29-linux.zip) · [LICENSE и CREDITS libc++](https://github.com/llvm/llvm-project/tree/386af4a5c64ab75eaee2448dc38f2e34a40bfed0/libcxx).
+
+## Восстановление после отказа T18
+
+27.12.2026 · На эмуляторе API 35 с вырезом реальный жест вызвал отказ и контакт счётов с кучей. Сохранение подтвердило изменённую позу счётов ID 83 и ровно одну прежнюю сдачу. Холодный запуск без подмены файла восстановил склад и счётчик. Физический звук, вибрация и прохождение полного заказа остаются в проверке на телефоне. [кадры, сохранение и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52111438784/artifacts/17977397088).

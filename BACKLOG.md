@@ -368,3 +368,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B74 · T19 · Средний · На листе 29, строка 2, колонка 4, крайний сегмент крыла №714 отделён видимым зазором. Критерий — непрерывный силуэт дуги на листе и в LOD при сохранении видимого крепления. [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52074834072/artifacts/17962637490).
 
 - B74 · Исправлено. Дуга крыла №714 непрерывна в каталожном кадре, проверена в подробном меше и LOD, светлое крепление различимо. [Android CI №343](https://github.com/kotlyakov/collectioneer/actions/runs/52084112444) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52084112444/artifacts/17966711345).
+
+- B75 · T19 · Средний · Кольца и лезвия ножниц №12 сливаются по цвету на листе 00, строка 2, колонка 6. Godot подтвердил разделение палитры и сохранение в LOD. Кадр ожидает [Android CI №345](https://github.com/kotlyakov/collectioneer/actions/runs/52113007546). [лист базовых предметов Preview 343](https://github.com/kotlyakov/collectioneer/actions/runs/52084112444/artifacts/17966711345).

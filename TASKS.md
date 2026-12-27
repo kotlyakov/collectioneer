@@ -982,3 +982,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T19. B74 в проверке. После [Android CI №343](https://github.com/kotlyakov/collectioneer/actions/runs/52084112444) сверить непрерывность крыла №714, читаемость крепления и Android smoke.
 
 27.12.2026 · T19/T18. B74 проверен в [Android CI №343](https://github.com/kotlyakov/collectioneer/actions/runs/52084112444). После [Android CI №344](https://github.com/kotlyakov/collectioneer/actions/runs/52111438784) сверить сохранение отклонённых счётов и холодное восстановление склада без подмены файла.
+
+27.12.2026 · T18/T19. Восстановление после отказа проверено в [Android CI №344](https://github.com/kotlyakov/collectioneer/actions/runs/52111438784). Звук и вибрацию на физическом Android ещё предстоит проверить. B75 в проверке. После [Android CI №345](https://github.com/kotlyakov/collectioneer/actions/runs/52113007546) сверить отрисовку колец и лезвий №12.
