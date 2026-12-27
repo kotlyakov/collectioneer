@@ -346,3 +346,6 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B66 · Исправлено. Губки и корпус ремонтной стойки №716 различимы на визуальном листе. [Android CI №335](https://github.com/kotlyakov/collectioneer/actions/runs/52051365158) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52051365158/artifacts/17953470066).
 - B67 · T19 · Средний · Нижний наконечник и металлическая ножка складной подножки №723 сливаются на листе 29, строка 4, колонка 1. Открыто. Критерий — два читаемых материала в подробном меше, складском LOD и каталожном кадре. [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52051365158/artifacts/17953470066).
+
+- B67 · Исправлено. Наконечник и ножка подножки №723 различимы на визуальном листе. [Android CI №336](https://github.com/kotlyakov/collectioneer/actions/runs/52059152972) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52059152972/artifacts/17956161756).
+- B68 · T19 · Средний · Головки винтов и корпус шипа подошвы №724 сливаются на листе 29, строка 4, колонка 2. Godot подтвердил разделение палитры и сохранение в LOD. Кадр ожидает [Android CI №337](https://github.com/kotlyakov/collectioneer/actions/runs/52060364752). [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52059152972/artifacts/17956161756).
