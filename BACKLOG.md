@@ -404,3 +404,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B85 · T19 · Средний · У домино №18 на листе 00 (3/6) нет разделительной черты, точки в один ряд. `0c804b9` разделяет половины и сохраняет пару 2–2. Кадр ожидает [Android CI №355](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584). [лист Preview 354](https://github.com/kotlyakov/collectioneer/actions/runs/52166689407/artifacts/17998994269).
 
 - B85 · Исправлено. Черта разделяет две пары точек домино №18. [Android CI №355](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584/artifacts/18003715742).
+
+- B86 · T19 · Средний · На листе 00 (1/4) пуговицы и лацканы пиджака №4 сливаются с тканью. `5ed342f` выделяет детали существующей раскраской вершин. Кадр ожидает [Android CI №356](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025). [лист Preview 355](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584/artifacts/18003715742).

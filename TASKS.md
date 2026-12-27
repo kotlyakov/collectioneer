@@ -1018,3 +1018,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B85 в проверке. Критерий T19 — поперечная черта и по две диагональные точки на половинах домино №18. Ожидается [Android CI №355](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584).
 
 28.12.2026 · B85 DONE. Разметка домино 2–2 подтверждена в Godot и [Android CI №355](https://github.com/kotlyakov/collectioneer/actions/runs/52176941584). T19 остаётся в работе по конкретным дефектам.
+
+28.12.2026 · B86 в проверке. Критерий T19 — ткань, лацканы и пуговицы пиджака №4 различимы на листе 00. Ожидается [Android CI №356](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025).
