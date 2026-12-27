@@ -988,3 +988,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T19. B75 проверен в [Android CI №345](https://github.com/kotlyakov/collectioneer/actions/runs/52113007546). B76 в проверке. После [Android CI №346](https://github.com/kotlyakov/collectioneer/actions/runs/52114801320) сверить отрисовку ворса и ручки №16.
 
 27.12.2026 · T19. B76 проверен в [Android CI №346](https://github.com/kotlyakov/collectioneer/actions/runs/52114801320). B77 в проверке. После [Android CI №347](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552) сверить отрисовку корпуса и делений линейки №11.
+
+27.12.2026 · T19. B77 проверен в [Android CI №347](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552). Следующий критерий B78 — различимые втулка и наружная лента мотка скотча №14 в подробном меше, складском LOD и кадре Android CI.

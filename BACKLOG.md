@@ -376,3 +376,6 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B76 · Исправлено. Ворс и ручка кисточки №16 различимы на визуальном листе. [Android CI №346](https://github.com/kotlyakov/collectioneer/actions/runs/52114801320) · [лист базовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52114801320/artifacts/17979186325).
 - B77 · T19 · Средний · Деления линейки №11 теряются на корпусе на листе 00, строка 2, колонка 5. Godot подтвердил разделение палитры и сохранение в LOD. Кадр ожидает [Android CI №347](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552). [лист базовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52114801320/artifacts/17979186325).
+
+- B77 · Исправлено. Деления линейки №11 различимы на визуальном листе. [Android CI №347](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552) · [лист базовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552/artifacts/17979003690).
+- B78 · T19 · Средний · Картонная втулка и наружная лента мотка скотча №14 сливаются по цвету на листе 00, строка 3, колонка 2. Критерий — два читаемых материала в подробном меше, складском LOD и каталожном кадре. [лист базовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52116597552/artifacts/17979003690).
