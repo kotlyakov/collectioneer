@@ -968,3 +968,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T19. B68 проверен в [Android CI №337](https://github.com/kotlyakov/collectioneer/actions/runs/52060364752). B69 в проверке. После [Android CI №338](https://github.com/kotlyakov/collectioneer/actions/runs/52061936191) сверить отрисовку шатуна и ведущей звезды №707 и Android smoke.
 
 27.12.2026 · T19. B69 проверен в [Android CI №338](https://github.com/kotlyakov/collectioneer/actions/runs/52061936191). B70 в проверке. После [Android CI №339](https://github.com/kotlyakov/collectioneer/actions/runs/52063559688) сверить отрисовку рабочего кольца и сердцевины №708 и Android smoke.
+
+27.12.2026 · T19. B70 проверен в [Android CI №339](https://github.com/kotlyakov/collectioneer/actions/runs/52063559688). B71 в проверке. После [Android CI №340](https://github.com/kotlyakov/collectioneer/actions/runs/52071444048) сверить отрисовку обмотки и трубы №706 и Android smoke.
