@@ -13,6 +13,25 @@ capture_exit() {
 }
 trap capture_exit EXIT
 
+refresh_log() {
+  local attempt status
+  local pending=build/android-16k-logcat.pending
+  for ((attempt=1; attempt<=3; attempt++)); do
+    if timeout -k 2s 8s adb logcat -d > "$pending"; then
+      mv "$pending" build/android-16k-logcat.txt
+      return
+    else
+      status=$?
+    fi
+    if (( status != 255 || attempt == 3 )); then
+      rm -f "$pending"
+      return "$status"
+    fi
+    printf 'adb logcat transport lost, retry %d/2\n' "$attempt" >&2
+    sleep 2
+  done
+}
+
 page_size=$(adb shell getconf PAGE_SIZE | tr -d '\r')
 printf 'PAGE_SIZE=%s\n' "$page_size" | tee build/android-16k-page-size.txt
 [[ "$page_size" == 16384 ]]
@@ -38,7 +57,7 @@ done
 
 adb shell input tap 480 328
 for ((attempt=0; attempt<60; attempt++)); do
-  adb logcat -d > build/android-16k-logcat.txt
+  refresh_log
   if grep -Fq 'COLLECTIONEER_PACKING_READY 1000' build/android-16k-logcat.txt; then break; fi
   sleep 1
 done
