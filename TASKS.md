@@ -944,3 +944,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T13/T19. B60 и B61 проверены в [Android CI №329](https://github.com/kotlyakov/collectioneer/actions/runs/52035732209). B62 в проверке. После [Android CI №330](https://github.com/kotlyakov/collectioneer/actions/runs/52037357597) сверить отрисовку рычага и хомута №711 и Android smoke.
 
 27.12.2026 · T19. B62 проверен в [Android CI №330](https://github.com/kotlyakov/collectioneer/actions/runs/52037357597). B63 в проверке. После [Android CI №331](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911) сверить отрисовку корпуса и винта №718 и Android smoke.
+
+27.12.2026 · T19. B63 проверен в [Android CI №331](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911). Следующий критерий B64 — различимые ролики и рама заднего переключателя №710 в подробном меше, складском LOD и кадре Android CI.

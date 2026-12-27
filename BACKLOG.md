@@ -333,3 +333,6 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B62 · Исправлено. Хомут и рычаг видны разными материалами, LOD сохраняет оба оттенка. [Android CI №330](https://github.com/kotlyakov/collectioneer/actions/runs/52037357597) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52037357597/artifacts/17947373268).
 - B63 · T19 · Средний · Корпус и стальной винт выжимки цепи №718 сливаются по цвету на листе 29, строка 3, колонка 2. Godot подтвердил разделение палитры и сохранение в LOD. Кадр ожидает [Android CI №331](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911). [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52037357597/artifacts/17947373268).
+
+- B63 · Исправлено. Корпус и стальной винт выжимки цепи №718 различимы на визуальном листе. [Android CI №331](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911/artifacts/17948360722).
+- B64 · T19 · Средний · Ролики и рама заднего переключателя №710 сливаются на листе 29, строка 1, колонка 6. Открыто. Критерий — два читаемых материала в подробном меше, складском LOD и каталожном кадре. [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52038901911/artifacts/17948360722).
