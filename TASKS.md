@@ -974,3 +974,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 27.12.2026 · T13. Происхождение `libc++_shared.so` в обычном неподписанном arm64-экспорте сверено с NDK r29. Повторить проверку состава подписанного кандидата с итоговым SDK.
 
 27.12.2026 · T19. B71 проверен в [Android CI №340](https://github.com/kotlyakov/collectioneer/actions/runs/52071444048). B72 в проверке. После [Android CI №341](https://github.com/kotlyakov/collectioneer/actions/runs/52073093006) сверить отрисовку крепления и крыла №714 и Android smoke.
+
+27.12.2026 · T13/T19. B73 и B72 проверяются в [Android CI №342](https://github.com/kotlyakov/collectioneer/actions/runs/52074834072). Сверить склад на 16 КБ, кадр крыла №714 и две сдачи с восстановлением.

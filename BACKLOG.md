@@ -361,3 +361,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 
 - B71 · Исправлено. Обмотка и труба руля №706 различимы на визуальном листе. [Android CI №340](https://github.com/kotlyakov/collectioneer/actions/runs/52071444048) · [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52071444048/artifacts/17961292231).
 - B72 · T19 · Средний · Крепление и пластик велосипедного крыла №714 сливаются на листе 29, строка 2, колонка 4. Godot подтвердил разделение палитры и сохранение в LOD. Кадр ожидает [Android CI №341](https://github.com/kotlyakov/collectioneer/actions/runs/52073093006). [лист велопредметов](https://github.com/kotlyakov/collectioneer/actions/runs/52071444048/artifacts/17961292231).
+
+- B73 · T13 · Высокий для CI · В профиле 16 КБ временная потеря транспорта ADB прервала тест после запуска APK. Повторяется локальной имитацией кода 255 при чтении журнала. Полный [Android CI №342](https://github.com/kotlyakov/collectioneer/actions/runs/52074834072) продолжается. [диагностика Android](https://github.com/kotlyakov/collectioneer/actions/runs/52073093006/artifacts/17961567503).
