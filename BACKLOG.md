@@ -410,3 +410,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B86 · Исправлено. Лацканы и три пуговицы пиджака №4 читаются на листе. [Android CI №356](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025/artifacts/18003762870).
 
 - B87 · T19 · Средний · Свисток №26 на листе 00 (5/2) выглядит как два сплошных блока. `55c74f8` обозначает верхнее окно и выход мундштука. Кадр ожидает [Android CI №357](https://github.com/kotlyakov/collectioneer/actions/runs/52183988843). [лист Preview 356](https://github.com/kotlyakov/collectioneer/actions/runs/52178853025/artifacts/18003762870).
+
+- B87 · Исправлено. Верхнее окно и выход мундштука №26 различимы на листе. [Android CI №357](https://github.com/kotlyakov/collectioneer/actions/runs/52183988843) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52183988843/artifacts/18005514442).
