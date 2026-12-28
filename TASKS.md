@@ -1082,3 +1082,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B101 в проверке. После смены заказа старая плашка отказа скрывается сразу, повторный выбор того же заказа сохраняет сообщение. Ожидается [Android CI №371](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043).
 
 28.12.2026 · B101 DONE. Godot воспроизвёл смену заказа до окончания плашки. [Android CI №371](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043) подтвердил обычный отказ и его исчезновение, свайп и сохранение сдач. [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043/artifacts/18045575099).
+
+28.12.2026 · B102 в проверке. Критерий T19 — светлый циферблат с тёмными стрелками различим на листе 01 (3/4), после перехода к складскому мешу цвета сохраняются. Ожидается [Android CI №372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890).
