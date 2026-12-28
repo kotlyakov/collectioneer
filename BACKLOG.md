@@ -472,3 +472,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B102 · T19 · Средний · На листе 01 (3/4) у наручных часов №48 гладкая одноцветная крышка сливается с ремешком. `c94f42b` выделяет корпус, циферблат и стрелки в пределах прежних размеров. [каталог Preview 371](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043/artifacts/18044717483) · [Android CI №372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890).
 
 - B102 · Исправлено. Светлый циферблат и тёмные стрелки отделяются от ремешка на листе Preview 372. [Android CI №372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890/artifacts/18048991590).
+
+- B103 · T19 · Средний · Мерный стакан №68 выглядит как гладкий стакан без шкалы на листе 02 (4/2). `e4217ef` добавляет три контрастных деления без изменения каталожных размеров и ID. [каталог Preview 372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890/artifacts/18048991590) · [Android CI №373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112).

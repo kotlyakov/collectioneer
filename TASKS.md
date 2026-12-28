@@ -1086,3 +1086,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B102 в проверке. Критерий T19 — светлый циферблат с тёмными стрелками различим на листе 01 (3/4), после перехода к складскому мешу цвета сохраняются. Ожидается [Android CI №372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890).
 
 28.12.2026 · B102 DONE. Циферблат и стрелки часов №48 различимы на листе 01 (3/4), цвета сохраняются в складском меше. Godot и [Android CI №372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890) прошли. [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890/artifacts/18048991590).
+
+28.12.2026 · B103 в проверке. Три контрастных деления мерного стакана №68 сохраняются в подробном и складском мешах и должны читаться на листе 02 (4/2). Ожидается [Android CI №373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112).
