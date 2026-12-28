@@ -1060,3 +1060,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B95 DONE. Читаемость ошибки записи настроек подтверждена в Godot, [Android CI №365](https://github.com/kotlyakov/collectioneer/actions/runs/52212578875) прошёл.
 
 28.12.2026 · B96 в проверке. Критерий T15 — системное «Назад» возвращает на предыдущий экран настроек и лицензий и может отменить перезапуск. Ожидается [Android CI №366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657).
+
+28.12.2026 · B96 DONE. Системное «Назад» на вложенных экранах меню проверено в Godot и [Android CI №366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657). Формальная приёмка подписанного APK остаётся отдельной.

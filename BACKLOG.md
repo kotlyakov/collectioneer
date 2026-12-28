@@ -446,3 +446,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B95 · Исправлено. Сообщение об ошибке записи видно отдельно от кнопок настроек. [Android CI №365](https://github.com/kotlyakov/collectioneer/actions/runs/52212578875).
 
 - B96 · T15 · Средний · Стартовое меню не возвращалось с вложенных экранов по системной кнопке «Назад». `3cd967f` переиспользует существующие переходы меню. Воспроизведено в Godot, ожидается [Android CI №366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657).
+
+- B96 · Исправлено. Android «Назад» возвращает из лицензий в настройки и из настроек в главное меню. [Android CI №366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657) · [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657/artifacts/18018835745).
