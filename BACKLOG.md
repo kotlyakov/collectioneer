@@ -488,3 +488,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B106 · T19 · Средний · Подошва и ремешки сандалии №43 сливаются на листе 01 (2/5). `ee44d53` разделяет цвета существующих частей. [лист Preview 376](https://github.com/kotlyakov/collectioneer/actions/runs/52353690284/artifacts/18074214553) · [Android CI №377](https://github.com/kotlyakov/collectioneer/actions/runs/52362526407).
 
 - B106 · Исправлено. Светлая подошва и тёмные ремешки различимы в Preview 377. [Android CI №377](https://github.com/kotlyakov/collectioneer/actions/runs/52362526407) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52362526407/artifacts/18079461844).
+
+- B107 · T15 · Средний · При скрытых ящиках в «Осмотре» начальная плашка продолжает просить перетащить вещь в ящик. `d9444be` показывает доступное действие для текущего режима. [кадры Preview 377](https://github.com/kotlyakov/collectioneer/actions/runs/52362526407/artifacts/18079886186) · [Android CI №378](https://github.com/kotlyakov/collectioneer/actions/runs/52393564969).

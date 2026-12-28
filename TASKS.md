@@ -1102,3 +1102,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B106 в проверке. Критерий T19 — светлая подошва и тёмные ремешки различимы в ячейке 01 (2/5), цвета сохраняются в складском меше. [Android CI №377](https://github.com/kotlyakov/collectioneer/actions/runs/52362526407).
 
 29.12.2026 · B106 DONE. Godot подтвердил цвета подошвы и ремешков в двух мешах, на листе различимы обе части. [Android CI №377](https://github.com/kotlyakov/collectioneer/actions/runs/52362526407) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52362526407/artifacts/18079461844).
+
+29.12.2026 · B107 в проверке. Критерий T15 — подсказка следует за режимом склада, сообщение о сдаче остаётся при переключении. [Android CI №378](https://github.com/kotlyakov/collectioneer/actions/runs/52393564969).
