@@ -456,3 +456,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B98 · T19 · Средний · На листе 00 (4/6) корпус и рубка кораблика №24 сливаются. `4bb1f06` разделяет два материала через существующие цвета вершин. Габариты и ID прежние. Проверить кадр в [Android CI №368](https://github.com/kotlyakov/collectioneer/actions/runs/52235300468). [лист Preview 367](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382/artifacts/18017869392).
 
 - B98 · Исправлено. Рубка кораблика №24 выделяется на синем корпусе на листе Preview 368. [Android CI №368](https://github.com/kotlyakov/collectioneer/actions/runs/52235300468) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52235300468/artifacts/18025014742).
+
+- B99 · T17 · Высокий · Если «Осмотр» прерывает свайп, при возврате видимый открытый ящик остаётся сбоку и сдача блокируется. `ab992b5` переиспользует отмену свайпа с центрированием. Воспроизведено в Godot. Ожидается [Android CI №369](https://github.com/kotlyakov/collectioneer/actions/runs/52243227364).
