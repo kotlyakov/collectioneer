@@ -3,6 +3,7 @@ extends CanvasLayer
 const Session = preload("res://session/order_session.gd")
 signal order_selected(order_id: int)
 signal carousel_positioned
+signal inspection_changed(inspecting: bool)
 
 const SESSION_SEED := 4524
 const PACKING_HINT := "Перетащи вещь в открытый ящик посередине"
@@ -838,6 +839,7 @@ func _make_zoom_controls() -> void:
 		inspect.text = "Осмотр" if _panel.visible else "Ящики"
 		if _status.text in [PACKING_HINT, INSPECTION_HINT]:
 			_status.text = PACKING_HINT if _panel.visible else INSPECTION_HINT
+		inspection_changed.emit(not _panel.visible)
 	)
 	get_viewport().size_changed.connect(_update_inspect_layout.bind(controls, inspect))
 	_update_inspect_layout(controls, inspect)

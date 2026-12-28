@@ -45,11 +45,14 @@ adb logcat -c
 adb shell am start -W -n "$launcher" | tee "$prefix-cold-start.txt"
 wait_frame menu "$prefix-menu.png"
 adb shell input tap 480 328
-wait_frame release_room "$prefix-room.png"
+wait_frame tutorial "$prefix-room.png"
+/usr/bin/python3 ci/frame_ready.py release_room "$prefix-room.png"
 adb shell input tap 883 160
 wait_frame release_inspect "$prefix-inspect.png"
+/usr/bin/python3 ci/frame_ready.py tutorial_dismissed "$prefix-inspect.png"
 adb shell input tap 883 160
-wait_frame release_room "$prefix-return.png"
+wait_frame tutorial "$prefix-return.png"
+/usr/bin/python3 ci/frame_ready.py release_room "$prefix-return.png"
 
 adb logcat -d > "$prefix-logcat.txt"
 grep -F 'COLLECTIONEER_PACKING_READY 1000' "$prefix-logcat.txt"

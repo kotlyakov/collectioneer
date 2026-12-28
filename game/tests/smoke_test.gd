@@ -130,6 +130,13 @@ func _run() -> void:
 		return
 	if not _require(not room._dock._status_panel.visible, "Tutorial must hide the overlapping status toast"):
 		return
+	var inspection := room.get_node("OrderDock/InspectRoom") as Button
+	inspection.pressed.emit()
+	if not _require(not dismiss.is_visible_in_tree() and room._dock._status_panel.visible and room._dock._status.text.contains("«Ящики»"), "Inspection must pause the drag tutorial and explain how to return"):
+		return
+	inspection.pressed.emit()
+	if not _require(tutorial._active == "drag" and dismiss.is_visible_in_tree() and not room._dock._status_panel.visible, "Returning to the crates must resume the unacknowledged drag tutorial"):
+		return
 	room._dock.show_status("Предмет выбран")
 	dismiss.pressed.emit()
 	if not _require(room._dock._status_panel.visible and room._dock._status.text == "Предмет выбран", "Closing the tutorial must restore the latest status"):

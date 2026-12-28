@@ -138,6 +138,7 @@ func _ready() -> void:
 		_tutorial = GestureTutorial.new(tutorial_path)
 		add_child(_tutorial)
 		_tutorial.hint_visibility_changed.connect(_dock.set_tutorial_visible)
+		_dock.inspection_changed.connect(_tutorial.set_inspecting)
 		_dock.carousel_positioned.connect(_tutorial.offer.bind("drag"), CONNECT_ONE_SHOT)
 	if OS.is_debug_build() and not has_meta("bake_heap"):
 		var end := Time.get_ticks_usec()

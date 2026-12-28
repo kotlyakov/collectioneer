@@ -13,6 +13,7 @@ var _path: String
 var _seen := ConfigFile.new()
 var _pending: Array[String] = []
 var _active := ""
+var _inspecting := false
 var _panel: Panel
 var _label: Label
 
@@ -57,14 +58,23 @@ func offer(cue: String) -> void:
 	_pending.append(cue)
 	_show_next()
 
+func set_inspecting(inspecting: bool) -> void:
+	_inspecting = inspecting
+	if _active == "drag":
+		_update_visibility()
+
 func _show_next() -> void:
 	if not _active.is_empty() or _pending.is_empty():
 		return
 	_active = _pending.pop_front()
 	_label.text = MESSAGES[_active]
-	_panel.show()
-	hint_visibility_changed.emit(true)
-	if OS.is_debug_build():
+	_update_visibility()
+
+func _update_visibility() -> void:
+	var visible_hint := not _active.is_empty() and not (_active == "drag" and _inspecting)
+	_panel.visible = visible_hint
+	hint_visibility_changed.emit(visible_hint)
+	if visible_hint and OS.is_debug_build():
 		print("COLLECTIONEER_TUTORIAL_SHOWN ", _active)
 
 func _dismiss() -> void:
@@ -76,7 +86,6 @@ func _dismiss() -> void:
 		print("COLLECTIONEER_TUTORIAL_DISMISSED ", _active)
 	_active = ""
 	if _pending.is_empty():
-		_panel.hide()
-		hint_visibility_changed.emit(false)
+		_update_visibility()
 	else:
 		_show_next()
