@@ -430,3 +430,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B91 · Исправлено. Сообщение остаётся читаемым до растворения. [Android CI №361](https://github.com/kotlyakov/collectioneer/actions/runs/52198000245) · [видео и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52198000245/artifacts/18012352084).
 
 - B92 · T16–T17 · Средний · При переносе в режиме осмотра над скрытой лентой появлялась миниатюра вещи. `ef00b14` проверяет видимость панели перед показом миниатюры. Godot воспроизвёл дефект и подтвердил исправление. Ожидается [Android CI №362](https://github.com/kotlyakov/collectioneer/actions/runs/52200930841).
+
+- B92 · Исправлено. В осмотре лишняя миниатюра не отображается над скрытыми ящиками. [Android CI №362](https://github.com/kotlyakov/collectioneer/actions/runs/52200930841).
