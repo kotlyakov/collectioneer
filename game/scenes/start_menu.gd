@@ -109,6 +109,7 @@ func _show_choices() -> void:
 	_zoom_button.hide()
 	_tutorial_reset.disabled = false
 	_title.text = "Собери ящик"
+	_summary.position.y = 99
 	_summary.text = "Собери 100 заказов"
 	if _progress >= 0:
 		_summary.text = "Упаковано %d из %d предметов" % [_progress, Session.ITEM_COUNT]
@@ -165,6 +166,7 @@ func _settings_pressed() -> void:
 	_settings_button.text = "Назад"
 	_continue.disabled = false
 	_title.text = "Настройки"
+	_summary.position.y = 10
 	_tutorial_reset.text = "Повторить обучение"
 	_tutorial_reset.show()
 	_zoom_button.show()
@@ -219,6 +221,7 @@ func _show_licenses() -> void:
 		sections.add_child(_license_label("LibcxxNotices", "\n\n".join(llvm_notices)))
 	_panel_style.bg_color = Color("#36454d")
 	_title.text = "Лицензии"
+	_summary.text = ""
 	_continue.hide()
 	_new_game.hide()
 	_tutorial_reset.hide()

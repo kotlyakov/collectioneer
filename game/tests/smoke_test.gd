@@ -50,7 +50,21 @@ func _run() -> void:
 		DirAccess.remove_absolute(_settings_path)
 	settings.pressed.emit()
 	var licenses := menu.find_child("Licenses", true, false) as Button
+	menu.settings_path = "user://"
+	resume.pressed.emit()
+	menu.settings_path = _settings_path
+	await process_frame
+	var settings_error: Label = menu._summary
+	if not _require(settings_error.text == "Не удалось сохранить настройки" and menu._settings == Vector2i.ONE,
+			"A failed settings write must display an error and keep the previous values"):
+		return
+	for control in [menu._title, menu._tutorial_reset, menu._zoom_button, resume, new_game, settings, licenses]:
+		if not _require(not settings_error.get_global_rect().intersects(control.get_global_rect()),
+				"Settings error must be readable without covering any control"):
+			return
 	licenses.pressed.emit()
+	if not _require(settings_error.text.is_empty(), "An old save error must not appear over the licenses"):
+		return
 	var notices := menu.find_child("LicenseNotices", true, false) as Label
 	var llvm_notices := menu.find_child("LibcxxNotices", true, false) as Label
 	var components := Engine.get_copyright_info()
