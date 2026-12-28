@@ -22,6 +22,25 @@ func _run() -> void:
 			push_error("Status toast must not overlap build diagnostics or version labels")
 			quit(1)
 			return
+	dock.show_rejection("Эта вещь не нужна")
+	var rejection: PanelContainer = dock._rejection_panel
+	var animation: Tween = dock._rejection_tween
+	animation.pause()
+	animation.custom_step(1.0)
+	if not rejection.visible or rejection.modulate.a < 0.99:
+		push_error("A rejection must be fully readable after one second")
+		quit(1)
+		return
+	animation.custom_step(1.55)
+	if rejection.modulate.a <= 0.0 or rejection.modulate.a >= 1.0:
+		push_error("A held rejection must dissolve gradually")
+		quit(1)
+		return
+	animation.custom_step(0.5)
+	if rejection.visible:
+		push_error("The rejection must hide after the dissolve")
+		quit(1)
+		return
 	var queue := dock.find_child("OrderQueue", true, false) as ScrollContainer
 	var cards: HBoxContainer = dock._cards as HBoxContainer
 	if dock._buttons.size() != 100 or dock._title.text != "Ящик 1 из 100":
