@@ -470,3 +470,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B101 · Исправлено. После смены ящика старая плашка не закрывает склад, в текущем заказе отказ остаётся читаемым до растворения. [Android CI №371](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043) · [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043/artifacts/18045575099).
 
 - B102 · T19 · Средний · На листе 01 (3/4) у наручных часов №48 гладкая одноцветная крышка сливается с ремешком. `c94f42b` выделяет корпус, циферблат и стрелки в пределах прежних размеров. [каталог Preview 371](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043/artifacts/18044717483) · [Android CI №372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890).
+
+- B102 · Исправлено. Светлый циферблат и тёмные стрелки отделяются от ремешка на листе Preview 372. [Android CI №372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890/artifacts/18048991590).
