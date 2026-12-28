@@ -452,3 +452,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B97 · T19 · Средний · На листе 00 (5/3) у ложки №27 плоское черпало. `0d60a19` заменяет его вогнутым профилем. Godot подтвердил углубление, визуальная проверка ожидает [Android CI №367](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382). [лист Preview 366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657/artifacts/18018761186).
 
 - B97 · Исправлено. Граница углубления ложки №27 различима на рендере Preview 367. [Android CI №367](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382/artifacts/18017869392).
+
+- B98 · T19 · Средний · На листе 00 (4/6) корпус и рубка кораблика №24 сливаются. `4bb1f06` разделяет два материала через существующие цвета вершин. Габариты и ID прежние. Проверить кадр в [Android CI №368](https://github.com/kotlyakov/collectioneer/actions/runs/52235300468). [лист Preview 367](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382/artifacts/18017869392).
