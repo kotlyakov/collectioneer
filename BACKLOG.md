@@ -474,3 +474,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B102 · Исправлено. Светлый циферблат и тёмные стрелки отделяются от ремешка на листе Preview 372. [Android CI №372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890/artifacts/18048991590).
 
 - B103 · T19 · Средний · Мерный стакан №68 выглядит как гладкий стакан без шкалы на листе 02 (4/2). `e4217ef` добавляет три контрастных деления без изменения каталожных размеров и ID. [каталог Preview 372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890/artifacts/18048991590) · [Android CI №373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112).
+
+- B103 · Исправлено. Три тёмных деления видны на светлом мерном стакане №68 в Preview 373. [Android CI №373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112) · [лист бытовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112/artifacts/18053770216).
