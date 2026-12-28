@@ -1048,3 +1048,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B92 DONE. Миниатюра учитывает видимость ленты, Godot и [Android CI №362](https://github.com/kotlyakov/collectioneer/actions/runs/52200930841) прошли. Проверка жестов на физическом экране остаётся в сценарии Preview 310.
 
 28.12.2026 · B93 в проверке. Критерий T17 — сдача доступна только в открытом центральном ящике, смещённый свайпом ящик сдачу не принимает. Ожидается [Android CI №363](https://github.com/kotlyakov/collectioneer/actions/runs/52205224921).
+
+28.12.2026 · B93 DONE. Зона сдачи остаётся привязана к центральному ящику. Godot и [Android CI №363](https://github.com/kotlyakov/collectioneer/actions/runs/52205224921) прошли.

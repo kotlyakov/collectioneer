@@ -434,3 +434,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B92 · Исправлено. В осмотре лишняя миниатюра не отображается над скрытыми ящиками. [Android CI №362](https://github.com/kotlyakov/collectioneer/actions/runs/52200930841).
 
 - B93 · T17 · Высокий · При свайпе открытый ящик оставался зоной сдачи в стороне от центра. `9ca9898` проверяет фактическое центрирование. Godot воспроизвёл дефект и подтвердил исправление. Ожидается [Android CI №363](https://github.com/kotlyakov/collectioneer/actions/runs/52205224921).
+
+- B93 · Исправлено. Смещённый ящик не принимает сдачу до возвращения в центр. [Android CI №363](https://github.com/kotlyakov/collectioneer/actions/runs/52205224921).
