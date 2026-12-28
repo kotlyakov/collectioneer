@@ -1032,3 +1032,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B88 DONE. Различимые обод и натяжители барабана №25 подтверждены Godot и [Android CI №358](https://github.com/kotlyakov/collectioneer/actions/runs/52185789492). T19 остаётся в работе по конкретным дефектам. Подписанный кандидат проверяется отдельно по QA_RELEASE.md.
 
 28.12.2026 · B89 в проверке. Критерий T16 — новая пара пальцев удерживает предмет под центром жеста с ошибкой до 2 px, без захвата и сдачи. Ожидается [Android CI №359](https://github.com/kotlyakov/collectioneer/actions/runs/52190832412).
+
+28.12.2026 · B89 DONE. Новый центр щипка после замены пальца проверен в Godot, [Android CI №359](https://github.com/kotlyakov/collectioneer/actions/runs/52190832412) прошёл. T16 на физическом экране остаётся в сценарии Preview 310.

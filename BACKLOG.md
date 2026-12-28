@@ -418,3 +418,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B88 · Исправлено. Мембрана, нижний обод и натяжители барабана №25 различимы на листе. [Android CI №358](https://github.com/kotlyakov/collectioneer/actions/runs/52185789492) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52185789492/artifacts/18006148788).
 
 - B89 · T16 · Средний · После замены пальца в щипке сохранялась высота фокуса прежней пары. Тест Godot воспроизвёл смещение 108,4 px на приподнятом предмете. `1114db9` обновляет высоту фокуса, когда снова остаётся два пальца. Ожидается [Android CI №359](https://github.com/kotlyakov/collectioneer/actions/runs/52190832412).
+
+- B89 · Исправлено. Фокус перенастраивается при замене пальца, ошибка проекции после исправления менее 2 px на трёх размерах. [Android CI №359](https://github.com/kotlyakov/collectioneer/actions/runs/52190832412).
