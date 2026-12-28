@@ -64,6 +64,8 @@ adb shell dumpsys SurfaceFlinger --timestats -disable
 
 После подтверждения ID сверить SHA-256 скачанного APK с отчётом того же CI. На компьютере владельца выровнять APK через `zipalign -P 16 -f 4 unsigned.apk aligned.apk`, затем подписать `apksigner sign --ks <локальное-хранилище> --out signed.apk aligned.apk`. Проверить `apksigner verify --verbose --print-certs signed.apk`. Пароль вводится в приглашении инструмента. Сохранить SHA-256 подписанного APK и отпечаток сертификата. [Документация Android](https://developer.android.com/tools/apksigner)
 
+Для проверки 16 КиБ выполнить `readelf -Wl` для каждой нативной библиотеки из подписанного APK. Проверить `LOAD` и конец `GNU_RELRO`. Если конец RELRO не кратен 16 КиБ, он должен совпадать с концом содержащего `LOAD`, без записываемых данных в хвосте этого сегмента. Командой `zipalign -c -P 16 -v 4 signed.apk` отдельно сверить упаковку. На выделенном Android 17 с `getconf PAGE_SIZE = 16384` можно отключить режим совместимости для пакета в сведениях о приложении и подтвердить холодный запуск подписанного arm64 APK. [руководство Android по совместимости 16 КиБ](https://developer.android.com/guide/practices/page-sizes#check_the_relro_security_flag).
+
 ## Чистая установка и обновление подписанного кандидата T13
 
 1. Подготовить два APK с одинаковым окончательным package name и сертификатом. У второго APK versionCode должен быть больше. Сохранить для каждого вывод `aapt2 dump badging`, `aapt2 dump permissions`, `apksigner verify --print-certs` и SHA-256. Сверить ID и отпечаток сертификата до установки.
