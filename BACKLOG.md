@@ -466,3 +466,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B100 · Исправлено. После короткого свайпа над пустой частью ленты первый ящик центрируется и принимает предмет. [Android CI №370](https://github.com/kotlyakov/collectioneer/actions/runs/52251667562) · [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52251667562/artifacts/18033486343).
 
 - B101 · T18 · Средний · Плашка отказа старого заказа остаётся поверх нового ящика после смены заказа. `3116cd4` убирает её при смене; повторный выбор текущего ящика сохраняет анимацию. Воспроизведено в Godot, ожидается [Android CI №371](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043).
+
+- B101 · Исправлено. После смены ящика старая плашка не закрывает склад, в текущем заказе отказ остаётся читаемым до растворения. [Android CI №371](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043) · [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52279935043/artifacts/18045575099).
