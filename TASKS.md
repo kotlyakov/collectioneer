@@ -1096,3 +1096,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B104 DONE. Карман и петля рюкзака различимы на листе 01 (3/2), Godot подтверждает сохранение цветов в складском отображении. [Android CI №374](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473/artifacts/18070376674).
 
 28.12.2026 · B105 в проверке. Критерий T17: вертикальное движение над крышкой соседнего ящика сохраняет текущий заказ и возможность сдачи, обычное касание по-прежнему переключает заказ. Godot пройден, ожидается [Android CI №375](https://github.com/kotlyakov/collectioneer/actions/runs/52352152292).
+
+28.12.2026 · B105 DONE. Godot подтверждает различение вертикального движения и касания. [Android CI №376](https://github.com/kotlyakov/collectioneer/actions/runs/52353690284) подтвердил сдачу в первый ящик сразу после вертикального движения по соседней крышке и восстановление двух сдач. [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52353690284/artifacts/18074659137).

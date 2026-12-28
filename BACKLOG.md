@@ -482,3 +482,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B104 · Исправлено. Карман и петля рюкзака №46 читаются на листе Preview 374. Геометрия сохранена. [Android CI №374](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473/artifacts/18070376674).
 
 - B105 · T17 · Высокий · Вертикальное движение над крышкой соседнего ящика выбирает соседний заказ и мешает сдаче. `46f9520` различает касание и протягивание по смещению. Воспроизведено в Godot, ожидается [Android CI №375](https://github.com/kotlyakov/collectioneer/actions/runs/52352152292).
+
+- B105 · Исправлено. Вертикальный свайп по соседней крышке оставляет открытым текущий ящик, обычное касание меняет заказ. Godot и [Android CI №376](https://github.com/kotlyakov/collectioneer/actions/runs/52353690284) прошли. [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52353690284/artifacts/18074659137).
