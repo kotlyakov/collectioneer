@@ -87,6 +87,35 @@ func _run() -> void:
 		push_error("A short swipe released over padding must center the active crate and allow delivery")
 		quit(1)
 		return
+	var neighbor := dock._buttons[2] as Button
+	var neighbor_rect := neighbor.get_global_rect()
+	var vertical_start := Vector2(neighbor_rect.get_center().x, neighbor_rect.position.y + 55.0)
+	var vertical_end := vertical_start + Vector2(0, 48)
+	if not neighbor_rect.has_point(vertical_start) or not neighbor_rect.has_point(vertical_end) or dock._manifest_panels[2].get_global_rect().has_point(vertical_start):
+		push_error("Vertical gesture fixture must start over a neighboring crate outside its label")
+		quit(1)
+		return
+	padding_touch.position = vertical_start
+	padding_drag.position = vertical_end
+	padding_release.position = vertical_end
+	root.push_input(padding_touch)
+	root.push_input(padding_drag)
+	root.push_input(padding_release)
+	await process_frame
+	if dock.selected_order != 1 or not dock.accepts_drop(first_card.get_global_rect().get_center()):
+		push_error("A vertical drag over a neighboring crate must keep the active order")
+		quit(1)
+		return
+	padding_release.position = vertical_start
+	root.push_input(padding_touch)
+	root.push_input(padding_release)
+	if dock.selected_order != 2:
+		push_error("An actual tap on a neighboring crate must still select it")
+		quit(1)
+		return
+	first_card.pressed.emit()
+	for frame in range(3):
+		await process_frame
 	queue.scroll_horizontal = int(queue.get_h_scroll_bar().max_value)
 	await process_frame
 	if queue.scroll_horizontal <= 0:

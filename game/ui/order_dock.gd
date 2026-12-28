@@ -113,12 +113,13 @@ func _input(event: InputEvent) -> void:
 				var current := orders.find(selected_order)
 				var target := clampi(current + direction * steps, 0, orders.size() - 1)
 				_show_order(orders[target] - 1)
-			else:
+				return
+			if event.position.distance_to(_carousel_start) < 8.0:
 				for order_id: int in _buttons:
 					if _buttons[order_id].get_global_rect().has_point(event.position):
 						_show_order(order_id - 1)
 						return
-				_center_card(selected_order)
+			_center_card(selected_order)
 	elif event is InputEventScreenDrag and event.index == _carousel_finger:
 		get_viewport().set_input_as_handled()
 		if not _closing:
