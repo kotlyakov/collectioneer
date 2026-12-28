@@ -476,3 +476,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B103 · T19 · Средний · Мерный стакан №68 выглядит как гладкий стакан без шкалы на листе 02 (4/2). `e4217ef` добавляет три контрастных деления без изменения каталожных размеров и ID. [каталог Preview 372](https://github.com/kotlyakov/collectioneer/actions/runs/52289410890/artifacts/18048991590) · [Android CI №373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112).
 
 - B103 · Исправлено. Три тёмных деления видны на светлом мерном стакане №68 в Preview 373. [Android CI №373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112) · [лист бытовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112/artifacts/18053770216).
+
+- B104 · T19 · Средний · На листе 01 (3/2) карман и петля рюкзака №46 сливаются с тканью. `b14428a` выделяет три детали вершинными цветами. [каталог Preview 373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112/artifacts/18053770216) · [Android CI №374](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473).

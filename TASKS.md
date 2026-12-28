@@ -1090,3 +1090,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B103 в проверке. Три контрастных деления мерного стакана №68 сохраняются в подробном и складском мешах и должны читаться на листе 02 (4/2). Ожидается [Android CI №373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112).
 
 28.12.2026 · B103 DONE. Три деления читаются на листе 02 (4/2) и сохраняются в складском меше. Godot и [Android CI №373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112) прошли. [лист бытовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112/artifacts/18053770216).
+
+28.12.2026 · B104 в проверке. Карман и петля должны различаться на листе 01 (3/2), три цвета должны сохраняться в складском меше. Godot пройден, ожидается [Android CI №374](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473).
