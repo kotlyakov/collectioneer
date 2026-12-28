@@ -512,6 +512,8 @@ func _show_order(index: int) -> void:
 		if old != null:
 			_card_thumbnails[selected_order].texture = _closed_box
 		_card_thumbnails[index + 1].texture = _open_box
+	if selected_order != index + 1:
+		clear_rejection()
 	selected_order = index + 1
 	_title = _card_captions[selected_order]
 	_manifest = _order_manifests[selected_order]

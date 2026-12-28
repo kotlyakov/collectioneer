@@ -95,8 +95,21 @@ func _run() -> void:
 		return
 	var expected: Dictionary = dock._orders[99].required
 	var last := dock._buttons[100] as Button
+	dock.show_rejection("Эта вещь не нужна\nв ящике №1")
+	animation = dock._rejection_tween
+	animation.pause()
+	animation.custom_step(0.2)
+	first_card.pressed.emit()
+	if not rejection.visible or not animation.is_valid():
+		push_error("Selecting the same crate must keep its rejection warning")
+		quit(1)
+		return
 	last.button_pressed = true
 	last.pressed.emit()
+	if rejection.visible or animation.is_valid():
+		push_error("Selecting a different crate must dismiss the previous crate's rejection")
+		quit(1)
+		return
 	await process_frame
 	await process_frame
 	if dock._title.text != "Ящик 100 из 100" or dock._manifest.get_child_count() != expected.size():
