@@ -462,3 +462,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B99 · Исправлено. После прерывания свайпа режимом «Осмотр» открытый ящик центрируется, следующая сдача доступна. Точный жест проверен в Godot, обычный выход из осмотра на установленном APK — в [Android CI №369](https://github.com/kotlyakov/collectioneer/actions/runs/52243227364).
 
 - B100 · T17 · Высокий · Короткий свайп по пустому полю ленты смещает первый ящик и блокирует сдачу. `d96c0cd` возвращает активный ящик в центр, если под пальцем при отпускании нет карточки. Воспроизведено в Godot. Ожидается [Android CI №370](https://github.com/kotlyakov/collectioneer/actions/runs/52251667562).
+
+- B100 · Исправлено. После короткого свайпа над пустой частью ленты первый ящик центрируется и принимает предмет. [Android CI №370](https://github.com/kotlyakov/collectioneer/actions/runs/52251667562) · [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52251667562/artifacts/18033486343).

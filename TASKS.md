@@ -1076,3 +1076,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B99 DONE. Прерывание свайпа проверено в Godot, штатное переключение режима и сохранение сдач — в [Android CI №369](https://github.com/kotlyakov/collectioneer/actions/runs/52243227364). [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52243227364/artifacts/18029338340).
 
 28.12.2026 · B100 в проверке. После короткого свайпа по пустому полю активный заказ сохраняется и принимает предмет. Godot пройден, ожидается [Android CI №370](https://github.com/kotlyakov/collectioneer/actions/runs/52251667562).
+
+28.12.2026 · B100 DONE. Godot подтвердил возврат ящика в центр. [Android CI №370](https://github.com/kotlyakov/collectioneer/actions/runs/52251667562) подтвердил реальную сдачу после короткого свайпа в пустой области ленты. [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52251667562/artifacts/18033486343).
