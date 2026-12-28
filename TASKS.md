@@ -1052,3 +1052,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B93 DONE. Зона сдачи остаётся привязана к центральному ящику. Godot и [Android CI №363](https://github.com/kotlyakov/collectioneer/actions/runs/52205224921) прошли.
 
 28.12.2026 · B94 в проверке. Критерий T18 — неверная сдача показывает отказ и не меняет заказ. Следующая успешная сдача сразу скрывает предыдущее сообщение. Ожидается [Android CI №364](https://github.com/kotlyakov/collectioneer/actions/runs/52207243557).
+
+28.12.2026 · B94 DONE. Успешная сдача скрывает старый отказ. Godot и [Android CI №364](https://github.com/kotlyakov/collectioneer/actions/runs/52207243557) прошли. Звук и вибрацию предстоит проверить на физическом устройстве.

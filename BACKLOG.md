@@ -438,3 +438,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B93 · Исправлено. Смещённый ящик не принимает сдачу до возвращения в центр. [Android CI №363](https://github.com/kotlyakov/collectioneer/actions/runs/52205224921).
 
 - B94 · T18 · Средний · При быстрой успешной сдаче после ошибки плашка продолжала показывать прежний отказ. `14408af` убирает плашку после принятой сдачи. Воспроизведено в Godot, ожидается [Android CI №364](https://github.com/kotlyakov/collectioneer/actions/runs/52207243557).
+
+- B94 · Исправлено. После успешной сдачи старый отказ сразу скрывается. [Android CI №364](https://github.com/kotlyakov/collectioneer/actions/runs/52207243557).
