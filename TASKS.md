@@ -1106,3 +1106,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 29.12.2026 · B107 в проверке. Критерий T15 — подсказка следует за режимом склада, сообщение о сдаче остаётся при переключении. [Android CI №378](https://github.com/kotlyakov/collectioneer/actions/runs/52393564969).
 
 29.12.2026 · B107 DONE. Подсказка ведёт к доступному действию в обоих режимах, Godot подтвердил сохранение фактического сообщения о сдаче. [Android CI №378](https://github.com/kotlyakov/collectioneer/actions/runs/52393564969) · [кадры и журналы](https://github.com/kotlyakov/collectioneer/actions/runs/52393564969/artifacts/18090828563).
+
+29.12.2026 · B108 в проверке. Критерий T15 — свежий запуск показывает обучение сдаче, «Осмотр» временно скрывает его и показывает подсказку возврата, «Ящики» возобновляют обучение. [Android CI №379](https://github.com/kotlyakov/collectioneer/actions/runs/52402972577).
