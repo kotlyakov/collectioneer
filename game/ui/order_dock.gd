@@ -37,6 +37,7 @@ var _closing := false
 var _carousel_finger := -1
 var _carousel_start := Vector2.ZERO
 var _carousel_scroll_start := 0
+var _carousel_dragged := false
 var _manifest_finger := -1
 var _manifest_start := Vector2.ZERO
 var _manifest_touch_order := 0
@@ -84,6 +85,7 @@ func _input(event: InputEvent) -> void:
 			_carousel_finger = event.index
 			_carousel_start = _manifest_start
 			_carousel_scroll_start = _queue.scroll_horizontal
+			_carousel_dragged = true
 			_queue.scroll_horizontal = _carousel_scroll_start - roundi(drag.x)
 		elif _manifest_panels.has(_manifest_touch_order) and (_manifest_vertical or (absf(drag.y) > 8.0 and absf(drag.y) >= absf(drag.x))):
 			var scroll := _manifest_panels[_manifest_touch_order].get_child(0) as ScrollContainer
@@ -98,6 +100,7 @@ func _input(event: InputEvent) -> void:
 			_carousel_finger = event.index
 			_carousel_start = event.position
 			_carousel_scroll_start = _queue.scroll_horizontal
+			_carousel_dragged = false
 			get_viewport().set_input_as_handled()
 		elif not event.pressed and event.index == _carousel_finger:
 			_carousel_finger = -1
@@ -114,7 +117,7 @@ func _input(event: InputEvent) -> void:
 				var target := clampi(current + direction * steps, 0, orders.size() - 1)
 				_show_order(orders[target] - 1)
 				return
-			if event.position.distance_to(_carousel_start) < 8.0:
+			if not _carousel_dragged and event.position.distance_to(_carousel_start) < 8.0:
 				for order_id: int in _buttons:
 					if _buttons[order_id].get_global_rect().has_point(event.position):
 						_show_order(order_id - 1)
@@ -122,6 +125,8 @@ func _input(event: InputEvent) -> void:
 			_center_card(selected_order)
 	elif event is InputEventScreenDrag and event.index == _carousel_finger:
 		get_viewport().set_input_as_handled()
+		if event.position.distance_to(_carousel_start) >= 8.0:
+			_carousel_dragged = true
 		if not _closing:
 			_queue.scroll_horizontal = _carousel_scroll_start - roundi(event.position.x - _carousel_start.x)
 
@@ -356,6 +361,9 @@ func _ready() -> void:
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.toggle_mode = true
 		button.button_group = _selection
+		if fulfillment != null:
+			# The carousel handles pointer gestures, including desktop mouse-to-touch.
+			button.button_mask = 0
 		button.pressed.connect(_show_order.bind(index))
 		_cards.add_child(button)
 		_buttons[order_id] = button

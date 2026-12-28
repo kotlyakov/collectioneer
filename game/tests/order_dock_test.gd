@@ -97,7 +97,8 @@ func _run() -> void:
 		return
 	padding_touch.position = vertical_start
 	padding_drag.position = vertical_end
-	padding_release.position = vertical_end
+	# A touch release can report a position close to the start after a drag.
+	padding_release.position = vertical_start
 	root.push_input(padding_touch)
 	root.push_input(padding_drag)
 	root.push_input(padding_release)
@@ -106,7 +107,31 @@ func _run() -> void:
 		push_error("A vertical drag over a neighboring crate must keep the active order")
 		quit(1)
 		return
-	padding_release.position = vertical_start
+	# Exercise the GUI mouse path as well. Godot 4.7 handles touch-emulated
+	# mouse clicks in BaseButton even when the screen gesture is handled.
+	var mouse_press := InputEventMouseButton.new()
+	mouse_press.button_index = MOUSE_BUTTON_LEFT
+	mouse_press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	mouse_press.pressed = true
+	mouse_press.position = vertical_start
+	mouse_press.global_position = vertical_start
+	root.push_input(mouse_press, true)
+	var mouse_drag := InputEventMouseMotion.new()
+	mouse_drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	mouse_drag.position = vertical_end
+	mouse_drag.global_position = vertical_end
+	mouse_drag.relative = vertical_end - vertical_start
+	root.push_input(mouse_drag, true)
+	var mouse_release := mouse_press.duplicate() as InputEventMouseButton
+	mouse_release.pressed = false
+	mouse_release.button_mask = 0
+	mouse_release.position = vertical_end
+	mouse_release.global_position = vertical_end
+	root.push_input(mouse_release, true)
+	if dock.selected_order != 1:
+		push_error("Button mouse input must not bypass the carousel gesture")
+		quit(1)
+		return
 	root.push_input(padding_touch)
 	root.push_input(padding_release)
 	if dock.selected_order != 2:
