@@ -1036,3 +1036,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B89 DONE. Новый центр щипка после замены пальца проверен в Godot, [Android CI №359](https://github.com/kotlyakov/collectioneer/actions/runs/52190832412) прошёл. T16 на физическом экране остаётся в сценарии Preview 310.
 
 28.12.2026 · B90 в проверке. Критерий T17 — при потере фокуса жест отменяется, выбранный заказ и центр ленты восстанавливаются, следующий свайп обрабатывается. Ожидается [Android CI №360](https://github.com/kotlyakov/collectioneer/actions/runs/52192752195).
+
+28.12.2026 · B90 DONE. Отмена свайпа при потере фокуса подтверждена в Godot, [Android CI №360](https://github.com/kotlyakov/collectioneer/actions/runs/52192752195) прошёл. Проверка жестов на физическом экране остаётся в сценарии Preview 310.
