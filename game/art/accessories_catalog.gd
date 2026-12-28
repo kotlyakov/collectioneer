@@ -86,7 +86,10 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._box(surface, size, Vector3(0, 0, -0.08), Vector3(0.19, 0.22, 0.10))
 		"watch":
 			shapes._box(surface, size, Vector3.ZERO, Vector3(1, 0.47, 0.63))
-			shapes._cylinder(surface, size, Vector3(0, 0.18, 0), Vector3(0.25, 0.61, 0.98), 10)
+			shapes._cylinder(surface, size, Vector3(0, 0.155, 0), Vector3(0.25, 0.52, 0.98), 10)
+			shapes._cylinder(surface, size, Vector3(0, 0.408, 0), Vector3(0.207, 0.074, 0.81), 10)
+			shapes._box(surface, size, Vector3(0.036, 0.460, 0), Vector3(0.074, 0.026, 0.078))
+			shapes._box(surface, size, Vector3(0, 0.466, -0.134), Vector3(0.022, 0.026, 0.273))
 		_:
 			return false
 	return true
