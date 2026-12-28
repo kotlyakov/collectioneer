@@ -1056,3 +1056,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B94 DONE. Успешная сдача скрывает старый отказ. Godot и [Android CI №364](https://github.com/kotlyakov/collectioneer/actions/runs/52207243557) прошли. Звук и вибрацию предстоит проверить на физическом устройстве.
 
 28.12.2026 · B95 в проверке. Критерий T15 — сообщение при отказе записи настроек видно отдельно от кнопок и оно не переносится на экран лицензий. Ожидается [Android CI №365](https://github.com/kotlyakov/collectioneer/actions/runs/52212578875).
+
+28.12.2026 · B95 DONE. Читаемость ошибки записи настроек подтверждена в Godot, [Android CI №365](https://github.com/kotlyakov/collectioneer/actions/runs/52212578875) прошёл.

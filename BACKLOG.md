@@ -442,3 +442,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B94 · Исправлено. После успешной сдачи старый отказ сразу скрывается. [Android CI №364](https://github.com/kotlyakov/collectioneer/actions/runs/52207243557).
 
 - B95 · T15 · Средний · При отказе записи настроек сообщение перекрывало верхний ряд кнопок. `6b5ce54` переносит текст в свободную часть панели. Воспроизведено в Godot, ожидается [Android CI №365](https://github.com/kotlyakov/collectioneer/actions/runs/52212578875).
+
+- B95 · Исправлено. Сообщение об ошибке записи видно отдельно от кнопок настроек. [Android CI №365](https://github.com/kotlyakov/collectioneer/actions/runs/52212578875).
