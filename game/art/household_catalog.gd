@@ -119,6 +119,8 @@ static func append(surface: SurfaceTool, type: String, size: Vector3, shapes: Sc
 			shapes._cylinder(surface, size, Vector3(-0.08, -0.09, 0), Vector3(0.79, 0.79, 0.92), 8)
 			shapes._ring(surface, size, Vector3(-0.08, 0.35, 0), Vector3(0.79, 0.37, 0.94))
 			shapes._box(surface, size, Vector3(0.36, 0.24, 0), Vector3(0.27, 0.14, 0.22))
+			for level in 3:
+				shapes._box(surface, size, Vector3(0.06, -0.29 + level * 0.19, 0.398), Vector3(0.13 + level * 0.035, 0.04, 0.032), 0.45)
 		"salt_shaker":
 			shapes._cylinder(surface, size, Vector3(0, -0.13, 0), Vector3(0.92, 0.68, 0.92), 6)
 			shapes._cylinder(surface, size, Vector3(0, 0.32, 0), Vector3(0.98, 0.29, 0.98), 8)
