@@ -262,6 +262,8 @@ adb shell input tap 60 40
 wait_for_log 'COLLECTIONEER_GAMEPLAY_MEASURE scale=100'
 sleep 2
 adb exec-out screencap -p > build/android-gameplay-measure.png
+# A short swipe over the empty leading space must not leave the open crate off-center.
+adb shell input swipe 150 460 130 460 350
 adb shell input swipe "$pick_x" "$pick_y" "$drop_x" "$drop_y" 1000
 wait_for_log "COLLECTIONEER_ITEM_GRABBED"
 wait_for_log "COLLECTIONEER_ITEM_PACKED 1 $item_type"

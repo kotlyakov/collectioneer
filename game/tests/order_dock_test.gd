@@ -66,6 +66,27 @@ func _run() -> void:
 		push_error("Exactly three enlarged crates must fit in the bottom carousel")
 		quit(1)
 		return
+	var first_card := dock._buttons[1] as Button
+	var padding_start := Vector2(120, first_card.get_global_rect().get_center().y)
+	var padding_touch := InputEventScreenTouch.new()
+	padding_touch.position = padding_start
+	padding_touch.pressed = true
+	root.push_input(padding_touch)
+	var padding_drag := InputEventScreenDrag.new()
+	padding_drag.position = padding_start - Vector2(15, 0)
+	root.push_input(padding_drag)
+	if not queue.get_global_rect().has_point(padding_start) or first_card.get_global_rect().has_point(padding_start) or queue.scroll_horizontal != 15:
+		push_error("Short swipe fixture must move the first crate from empty padding")
+		quit(1)
+		return
+	var padding_release := InputEventScreenTouch.new()
+	padding_release.position = padding_drag.position
+	root.push_input(padding_release)
+	await process_frame
+	if dock.selected_order != 1 or not dock.accepts_drop(first_card.get_global_rect().get_center()):
+		push_error("A short swipe released over padding must center the active crate and allow delivery")
+		quit(1)
+		return
 	queue.scroll_horizontal = int(queue.get_h_scroll_bar().max_value)
 	await process_frame
 	if queue.scroll_horizontal <= 0:

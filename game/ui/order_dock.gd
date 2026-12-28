@@ -117,7 +117,8 @@ func _input(event: InputEvent) -> void:
 				for order_id: int in _buttons:
 					if _buttons[order_id].get_global_rect().has_point(event.position):
 						_show_order(order_id - 1)
-						break
+						return
+				_center_card(selected_order)
 	elif event is InputEventScreenDrag and event.index == _carousel_finger:
 		get_viewport().set_input_as_handled()
 		if not _closing:
