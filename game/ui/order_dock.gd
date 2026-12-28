@@ -47,10 +47,13 @@ var _rejection_tween: Tween
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
-		if _carousel_finger != -1:
-			_center_card(selected_order)
-		_carousel_finger = -1
-		_manifest_finger = -1
+		_cancel_carousel_touch()
+
+func _cancel_carousel_touch() -> void:
+	if _carousel_finger != -1:
+		_center_card(selected_order)
+	_carousel_finger = -1
+	_manifest_finger = -1
 
 func _input(event: InputEvent) -> void:
 	if fulfillment == null or _queue == null or not _panel.visible:
@@ -811,9 +814,8 @@ func _make_zoom_controls() -> void:
 	inspect.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	add_child(inspect)
 	inspect.pressed.connect(func():
+		_cancel_carousel_touch()
 		_panel.visible = not _panel.visible
-		_carousel_finger = -1
-		_manifest_finger = -1
 		var toast_anchor := 0.0 if _panel.visible else 1.0
 		_status_panel.anchor_top = toast_anchor
 		_status_panel.anchor_bottom = toast_anchor

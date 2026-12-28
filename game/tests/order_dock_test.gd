@@ -193,6 +193,20 @@ func _run() -> void:
 		return
 	root.push_input(touch)
 	root.push_input(drag)
+	if queue.scroll_horizontal <= centered_scroll:
+		push_error("Inspection fixture must start with the selected crate displaced")
+		quit(1)
+		return
+	inspect.pressed.emit()
+	root.push_input(release)
+	inspect.pressed.emit()
+	await process_frame
+	if dock.selected_order != 50 or not dock.accepts_drop(moving_card.get_global_rect().get_center()):
+		push_error("Returning from inspection must center the interrupted crate and restore delivery")
+		quit(1)
+		return
+	root.push_input(touch)
+	root.push_input(drag)
 	root.push_input(release)
 	if dock.selected_order != 51:
 		push_error("The first swipe after returning must select the next order")
