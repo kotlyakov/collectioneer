@@ -27,6 +27,18 @@ func _run() -> void:
 	second.free()
 	if not require(same_resources and same_lod, "A second warehouse must reuse the catalog mesh, shape and room LOD"):
 		return
+	var spoon_mesh := ItemMeshes.make("spoon", Vector3.ONE, Color("#92999a"))
+	for spoon_variant: ArrayMesh in [spoon_mesh, ItemMeshes.make_room_mesh(spoon_mesh)]:
+		var vertices: PackedVector3Array = spoon_variant.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var floor_height := -INF
+		var rim_height := -INF
+		for point in vertices:
+			if absf(point.x - 0.28) < 0.045 and absf(point.z) < 0.045:
+				floor_height = maxf(floor_height, point.y)
+			if point.x > 0.15 and absf(point.z) > 0.36:
+				rim_height = maxf(rim_height, point.y)
+		if not require(is_finite(floor_height) and rim_height - floor_height > 0.20, "Spoon bowl floor must sit below the rim in the detailed mesh and LOD"):
+			return
 	var train_mesh := ItemMeshes.make("train", Vector3.ONE, Color("#6a8398"))
 	for train_variant in [train_mesh, ItemMeshes.make_room_mesh(train_mesh)]:
 		var train_arrays: Array = train_variant.surface_get_arrays(0)

@@ -172,8 +172,9 @@ static func make(type: String, size: Vector3, color: Color, primitives: Dictiona
 			_box(surface, size, Vector3(0.218, 0.198, 0), Vector3(0.19, 0.025, 0.41))
 			_box(surface, size, Vector3(0.492, -0.045, 0), Vector3(0.016, 0.14, 0.53))
 		"spoon":
-			_box(surface, size, Vector3(-0.15, 0, 0), Vector3(0.69, 0.27, 0.29))
-			_cylinder(surface, size, Vector3(0.28, 0.05, 0), Vector3(0.43, 0.46, 0.99), 10)
+			_box(surface, size, Vector3(-0.175, 0.035, 0), Vector3(0.65, 0.14, 0.29))
+			var shapes := load("res://art/item_meshes.gd") as Script
+			Session.Garden._bowl(surface, shapes, size, Vector3(0.28, 0.05, 0), Vector3(0.43, 0.46, 0.99), 0.55)
 		"bottle":
 			_cylinder(surface, size, Vector3(0, -0.15, 0), Vector3(0.95, 0.69, 0.95), 10)
 			_cone(surface, size, Vector3(0, 0.24, 0), Vector3(0.93, 0.18, 0.93))
