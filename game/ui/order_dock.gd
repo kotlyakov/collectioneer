@@ -524,7 +524,11 @@ func accepts_drop(screen_position: Vector2) -> bool:
 	if fulfillment == null:
 		return _title.get_parent().get_global_rect().has_point(screen_position)
 	var card := _buttons.get(selected_order) as Button
-	return _panel.visible and not _closing and card != null and card.get_global_rect().has_point(screen_position) and _queue.get_global_rect().has_point(screen_position)
+	if not _queue.is_visible_in_tree() or _closing or card == null:
+		return false
+	var card_rect := card.get_global_rect()
+	var viewport_center := get_viewport().get_visible_rect().get_center().x
+	return absf(card_rect.get_center().x - viewport_center) <= 1.0 and card_rect.has_point(screen_position) and _queue.get_global_rect().has_point(screen_position)
 
 func _carousel_center() -> float:
 	return get_viewport().get_visible_rect().get_center().x - _queue.global_position.x

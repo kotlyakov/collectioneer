@@ -168,11 +168,27 @@ func _run() -> void:
 		push_error("A horizontal gesture on a label must move the carousel before interruption")
 		quit(1)
 		return
+	await process_frame
+	var moving_card := dock._buttons[50] as Button
+	var off_center := moving_card.get_global_rect().get_center()
+	if not queue.get_global_rect().has_point(off_center) or absf(off_center.x - root.get_visible_rect().get_center().x) < 100.0:
+		push_error("Drop fixture must keep the moving crate visible and away from the screen center")
+		quit(1)
+		return
+	if dock.accepts_drop(off_center):
+		push_error("A moving crate away from the center must not accept a drop")
+		quit(1)
+		return
 	dock.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	release.position = drag.position
 	root.push_input(release)
 	if dock.selected_order != 50 or queue.scroll_horizontal != centered_scroll:
 		push_error("Focus loss must cancel the carousel swipe and restore the selected card")
+		quit(1)
+		return
+	await process_frame
+	if not dock.accepts_drop(moving_card.get_global_rect().get_center()):
+		push_error("The centered crate must accept a drop again after the interrupted swipe")
 		quit(1)
 		return
 	root.push_input(touch)
