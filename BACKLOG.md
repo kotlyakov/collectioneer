@@ -448,3 +448,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B96 · T15 · Средний · Стартовое меню не возвращалось с вложенных экранов по системной кнопке «Назад». `3cd967f` переиспользует существующие переходы меню. Воспроизведено в Godot, ожидается [Android CI №366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657).
 
 - B96 · Исправлено. Android «Назад» возвращает из лицензий в настройки и из настроек в главное меню. [Android CI №366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657) · [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657/artifacts/18018835745).
+
+- B97 · T19 · Средний · На листе 00 (5/3) у ложки №27 плоское черпало. `0d60a19` заменяет его вогнутым профилем. Godot подтвердил углубление, визуальная проверка ожидает [Android CI №367](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382). [лист Preview 366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657/artifacts/18018761186).
