@@ -85,8 +85,8 @@ func _run() -> void:
 			and FileAccess.get_file_as_string("res://licenses/libcxx-credits.txt").contains("LLVM/libc++"),
 			"License settings must show the engine license and component attributions offline"):
 		return
-	settings.pressed.emit()
-	if not _require(not notices.is_visible_in_tree() and resume.is_visible_in_tree(), "Back must restore the settings controls"):
+	menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if not _require(not notices.is_visible_in_tree() and resume.is_visible_in_tree(), "Android Back from licenses must restore the settings controls"):
 		return
 	resume.pressed.emit()
 	if not _require(Feedback.read_settings(_settings_path) == Vector2i(0, 1), "Sound toggle must preserve vibration"):
@@ -99,7 +99,9 @@ func _run() -> void:
 		return
 	zoom.pressed.emit()
 	new_game.pressed.emit()
-	settings.pressed.emit()
+	menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if not _require(menu._title.text == "Собери ящик" and not quit_on_go_back, "Android Back from settings must return to the start screen"):
+		return
 	menu = await _open_menu(scene)
 	settings = menu.find_child("Settings", true, false) as Button
 	settings.pressed.emit()
@@ -113,6 +115,8 @@ func _run() -> void:
 	new_game.pressed.emit()
 	await scene_changed
 	var room := current_scene
+	if not _require(quit_on_go_back, "Entering the warehouse must restore its original Android Back behavior"):
+		return
 	if not _require(is_equal_approx(room.pinch_zoom_sensitivity, 1.25), "Warehouse must load the saved sensitivity"):
 		return
 	DirAccess.remove_absolute(_settings_path)
@@ -155,8 +159,8 @@ func _run() -> void:
 	new_game.pressed.emit()
 	if not _require(menu._confirming and FileAccess.get_file_as_bytes(_path) == before, "New Game must ask before deleting progress"):
 		return
-	resume.pressed.emit()
-	if not _require(not menu._confirming and FileAccess.get_file_as_bytes(_path) == before, "Cancelling must preserve the checkpoint bytes"):
+	menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if not _require(not menu._confirming and FileAccess.get_file_as_bytes(_path) == before, "Android Back must cancel restart without touching the checkpoint"):
 		return
 	resume.pressed.emit()
 	await scene_changed

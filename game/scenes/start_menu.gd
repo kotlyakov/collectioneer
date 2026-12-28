@@ -30,7 +30,11 @@ var _settings_open := false
 var _settings: Vector2i
 var _panel_style: StyleBoxFlat
 
+var _original_quit_on_go_back := true
+
 func _ready() -> void:
+	_original_quit_on_go_back = get_tree().quit_on_go_back
+	get_tree().quit_on_go_back = false
 	var checkpoint := Checkpoint.read_for_session(save_path, Session.generate(Dock.SESSION_SEED))
 	if not checkpoint.is_empty():
 		_progress = checkpoint.deliveries.size()
@@ -76,6 +80,19 @@ func _ready() -> void:
 	_licenses_button.pressed.connect(_show_licenses)
 	_show_choices()
 	print("COLLECTIONEER_START_MENU_READY ", int(_progress >= 0))
+
+func _exit_tree() -> void:
+	get_tree().quit_on_go_back = _original_quit_on_go_back
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or _opening:
+		return
+	if _settings_open:
+		_settings_pressed()
+	elif _confirming:
+		_continue_pressed()
+	elif _original_quit_on_go_back:
+		get_tree().quit()
 
 func _label(panel: Control, y: float, caption: String, font_size: int) -> Label:
 	var label := Label.new()

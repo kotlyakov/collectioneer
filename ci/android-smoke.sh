@@ -197,7 +197,7 @@ CHECK_LICENSE_SCROLL
   echo "License scroll check failed on gesture $attempt" >&2
 done
 "$license_scrolled"
-adb shell input tap 480 386
+adb shell input keyevent KEYCODE_BACK
 wait_for_log 'COLLECTIONEER_LICENSES_CLOSED'
 wait_for_screen settings build/android-licenses-return.png
 adb shell input tap 480 270
@@ -217,7 +217,7 @@ wait_for_screen menu build/android-start-menu-restored.png
 adb shell input tap 480 386
 wait_for_log 'COLLECTIONEER_SETTINGS_READY sound=0 vibration=0 zoom=125'
 wait_for_screen settings build/android-start-settings-muted.png
-adb shell input tap 480 386
+adb shell input keyevent KEYCODE_BACK
 wait_for_log 'COLLECTIONEER_SETTINGS_CLOSED'
 wait_for_screen menu build/android-start-settings-closed.png
 warehouse_start_ms=$(monotonic_ms)
