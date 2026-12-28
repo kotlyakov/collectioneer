@@ -478,3 +478,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B103 · Исправлено. Три тёмных деления видны на светлом мерном стакане №68 в Preview 373. [Android CI №373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112) · [лист бытовых предметов](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112/artifacts/18053770216).
 
 - B104 · T19 · Средний · На листе 01 (3/2) карман и петля рюкзака №46 сливаются с тканью. `b14428a` выделяет три детали вершинными цветами. [каталог Preview 373](https://github.com/kotlyakov/collectioneer/actions/runs/52299676112/artifacts/18053770216) · [Android CI №374](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473).
+
+- B104 · Исправлено. Карман и петля рюкзака №46 читаются на листе Preview 374. Геометрия сохранена. [Android CI №374](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473/artifacts/18070376674).
