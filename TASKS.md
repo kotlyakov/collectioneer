@@ -1094,3 +1094,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B104 в проверке. Карман и петля должны различаться на листе 01 (3/2), три цвета должны сохраняться в складском меше. Godot пройден, ожидается [Android CI №374](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473).
 
 28.12.2026 · B104 DONE. Карман и петля рюкзака различимы на листе 01 (3/2), Godot подтверждает сохранение цветов в складском отображении. [Android CI №374](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52341513473/artifacts/18070376674).
+
+28.12.2026 · B105 в проверке. Критерий T17: вертикальное движение над крышкой соседнего ящика сохраняет текущий заказ и возможность сдачи, обычное касание по-прежнему переключает заказ. Godot пройден, ожидается [Android CI №375](https://github.com/kotlyakov/collectioneer/actions/runs/52352152292).
