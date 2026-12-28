@@ -458,3 +458,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B98 · Исправлено. Рубка кораблика №24 выделяется на синем корпусе на листе Preview 368. [Android CI №368](https://github.com/kotlyakov/collectioneer/actions/runs/52235300468) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52235300468/artifacts/18025014742).
 
 - B99 · T17 · Высокий · Если «Осмотр» прерывает свайп, при возврате видимый открытый ящик остаётся сбоку и сдача блокируется. `ab992b5` переиспользует отмену свайпа с центрированием. Воспроизведено в Godot. Ожидается [Android CI №369](https://github.com/kotlyakov/collectioneer/actions/runs/52243227364).
+
+- B99 · Исправлено. После прерывания свайпа режимом «Осмотр» открытый ящик центрируется, следующая сдача доступна. Точный жест проверен в Godot, обычный выход из осмотра на установленном APK — в [Android CI №369](https://github.com/kotlyakov/collectioneer/actions/runs/52243227364).

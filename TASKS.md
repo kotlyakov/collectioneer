@@ -1072,3 +1072,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B98 DONE. Godot и [Android CI №368](https://github.com/kotlyakov/collectioneer/actions/runs/52235300468) прошли. Синяя нижняя часть и светлая рубка различимы на листе 00 (4/6), цвета сохраняются в складском LOD. [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52235300468/artifacts/18025014742).
 
 28.12.2026 · B99 в проверке. Критерий T17: после «Осмотр» → «Ящики» прерванный жест не смещает открытый ящик, сдача доступна и следующий свайп работает. Ожидается [Android CI №369](https://github.com/kotlyakov/collectioneer/actions/runs/52243227364).
+
+28.12.2026 · B99 DONE. Прерывание свайпа проверено в Godot, штатное переключение режима и сохранение сдач — в [Android CI №369](https://github.com/kotlyakov/collectioneer/actions/runs/52243227364). [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52243227364/artifacts/18029338340).
