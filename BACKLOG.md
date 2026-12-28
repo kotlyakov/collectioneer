@@ -450,3 +450,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B96 · Исправлено. Android «Назад» возвращает из лицензий в настройки и из настроек в главное меню. [Android CI №366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657) · [кадры и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657/artifacts/18018835745).
 
 - B97 · T19 · Средний · На листе 00 (5/3) у ложки №27 плоское черпало. `0d60a19` заменяет его вогнутым профилем. Godot подтвердил углубление, визуальная проверка ожидает [Android CI №367](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382). [лист Preview 366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657/artifacts/18018761186).
+
+- B97 · Исправлено. Граница углубления ложки №27 различима на рендере Preview 367. [Android CI №367](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382/artifacts/18017869392).

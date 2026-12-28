@@ -1064,3 +1064,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B96 DONE. Системное «Назад» на вложенных экранах меню проверено в Godot и [Android CI №366](https://github.com/kotlyakov/collectioneer/actions/runs/52214112657). Формальная приёмка подписанного APK остаётся отдельной.
 
 28.12.2026 · B97 в проверке. Критерий T19 — углубление черпала ложки №27 сохраняется в LOD и различимо на листе. Ожидается [Android CI №367](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382).
+
+28.12.2026 · B97 DONE. Вогнутое черпало ложки №27 проверено геометрически в Godot, включая LOD, и визуально по листу 00 (5/3). [Android CI №367](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382) · [лист каталога](https://github.com/kotlyakov/collectioneer/actions/runs/52216593382/artifacts/18017869392).
