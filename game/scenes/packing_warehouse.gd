@@ -133,7 +133,7 @@ func _ready() -> void:
 	_dock.add_child(_stats)
 	set_process(false)
 	if not _fulfillment.is_complete():
-		_dock.show_status("Перетащи вещь в открытый ящик посередине")
+		_dock.show_status(_dock.PACKING_HINT)
 	if not tutorial_path.is_empty() and not _fulfillment.is_complete():
 		_tutorial = GestureTutorial.new(tutorial_path)
 		add_child(_tutorial)

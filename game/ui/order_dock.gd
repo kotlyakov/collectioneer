@@ -5,6 +5,8 @@ signal order_selected(order_id: int)
 signal carousel_positioned
 
 const SESSION_SEED := 4524
+const PACKING_HINT := "Перетащи вещь в открытый ящик посередине"
+const INSPECTION_HINT := "Нажми «Ящики», чтобы продолжить сборку"
 var _orders: Array[Dictionary] = Session.generate(SESSION_SEED).orders
 var selected_order := 1
 var fulfillment: RefCounted
@@ -834,6 +836,8 @@ func _make_zoom_controls() -> void:
 		_status_panel.offset_top = 78 if _panel.visible else -72
 		_status_panel.offset_bottom = 136 if _panel.visible else -14
 		inspect.text = "Осмотр" if _panel.visible else "Ящики"
+		if _status.text in [PACKING_HINT, INSPECTION_HINT]:
+			_status.text = PACKING_HINT if _panel.visible else INSPECTION_HINT
 	)
 	get_viewport().size_changed.connect(_update_inspect_layout.bind(controls, inspect))
 	_update_inspect_layout(controls, inspect)

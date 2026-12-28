@@ -18,6 +18,23 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	await process_frame
+	var inspection := game.get_node("OrderDock/InspectRoom") as Button
+	var status_message := game.get_node("OrderDock/StatusToast/StatusMessage") as Label
+	var packing_hint := status_message.text
+	inspection.pressed.emit()
+	if not require(status_message.text.contains("«Ящики»") and status_message.text != packing_hint, "Inspection must tell the player how to return to the hidden crates"):
+		return
+	inspection.pressed.emit()
+	if not require(status_message.text == packing_hint, "Returning to the crates must restore the packing hint"):
+		return
+	var delivery_feedback := "Фен в ящике 1 · осталось 13"
+	game.get_node("OrderDock").show_status(delivery_feedback)
+	inspection.pressed.emit()
+	if not require(status_message.text == delivery_feedback, "Entering inspection must preserve delivery feedback"):
+		return
+	inspection.pressed.emit()
+	if not require(status_message.text == delivery_feedback, "Leaving inspection must preserve delivery feedback"):
+		return
 	var second := (load("res://scenes/packing_warehouse.tscn") as PackedScene).instantiate()
 	second.save_path = ""
 	root.add_child(second)
