@@ -867,10 +867,15 @@ func _run() -> void:
 	var moving_mesh := game._item_render._moving_meshes.get(id) as MeshInstance3D
 	if not require(moving_mesh != null and moving_mesh.get_parent() == wanted and not game._item_render._body_cells.has(id), "Moving mesh must follow its body and leave the resting batch"):
 		return
+	game.item_released.emit(bad, drop)
+	if not require(rejection.visible and game._fulfillment.remaining(1) == initial, "A fresh mismatch must still warn without counting a delivery"):
+		return
 	var release := InputEventScreenTouch.new()
 	release.position = edge + Vector2(0, 0.5)
 	root.push_input(release)
 	if not require(wanted.is_queued_for_deletion() and game._fulfillment.remaining(1) == initial - 1 and game._packed[1].size() == 1 and game._packed[1][0].type == wanted_type, "Releasing just inside the active boundary must place exactly one item"):
+		return
+	if not require(not rejection.visible, "A successful delivery must dismiss the previous error"):
 		return
 	if not require(dock._packed_preview.get_child_count() == 1
 			and dock._packed_preview.get_child(0).mesh == game._geometry[wanted_type][0],

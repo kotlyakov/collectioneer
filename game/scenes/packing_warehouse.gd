@@ -655,6 +655,7 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 		_deliveries.append(delivery)
 		if restoring:
 			return true
+		_dock.clear_rejection()
 		_dock.refresh_manifest(order_id)
 		if order_id == _dock.selected_order and _fulfillment.remaining(order_id) > 0:
 			_refresh_packed_preview(order_id)

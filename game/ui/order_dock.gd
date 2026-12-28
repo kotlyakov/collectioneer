@@ -737,9 +737,14 @@ func _show_completion() -> void:
 	if OS.is_debug_build():
 		print("COLLECTIONEER_VICTORY_READY")
 
-func show_rejection(message: String) -> void:
-	if _rejection_tween != null and _rejection_tween.is_running():
+func clear_rejection() -> void:
+	if _rejection_tween != null and _rejection_tween.is_valid():
 		_rejection_tween.kill()
+	if _rejection_panel != null:
+		_rejection_panel.hide()
+
+func show_rejection(message: String) -> void:
+	clear_rejection()
 	if _rejection_panel == null:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color("#29221ef2")
