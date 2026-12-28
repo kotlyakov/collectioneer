@@ -1040,3 +1040,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 28.12.2026 · B90 DONE. Отмена свайпа при потере фокуса подтверждена в Godot, [Android CI №360](https://github.com/kotlyakov/collectioneer/actions/runs/52192752195) прошёл. Проверка жестов на физическом экране остаётся в сценарии Preview 310.
 
 28.12.2026 · B91 в проверке. Критерий T18 — сообщение об ошибочной сдаче сохраняет читаемость до растворения и скрывается по окончании. Ожидается [Android CI №361](https://github.com/kotlyakov/collectioneer/actions/runs/52198000245).
+
+28.12.2026 · B91 DONE. Выдержка и растворение проверены в Godot, [Android CI №361](https://github.com/kotlyakov/collectioneer/actions/runs/52198000245) и видео отказа. Звук и вибрацию предстоит проверить на физическом устройстве.

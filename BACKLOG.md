@@ -426,3 +426,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B90 · Исправлено. Позднее отпускание не меняет заказ после потери фокуса. Следующий свайп работает. [Android CI №360](https://github.com/kotlyakov/collectioneer/actions/runs/52192752195).
 
 - B91 · T18 · Высокий · Пауза сообщения об отказе выполнялась параллельно с растворением, поэтому текст исчезал менее чем за секунду. `c02d8f2` последовательно запускает растворение после паузы. Воспроизведено на Godot, ожидается [Android CI №361](https://github.com/kotlyakov/collectioneer/actions/runs/52198000245).
+
+- B91 · Исправлено. Сообщение остаётся читаемым до растворения. [Android CI №361](https://github.com/kotlyakov/collectioneer/actions/runs/52198000245) · [видео и журналы Android](https://github.com/kotlyakov/collectioneer/actions/runs/52198000245/artifacts/18012352084).
