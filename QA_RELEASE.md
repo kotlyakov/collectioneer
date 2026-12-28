@@ -156,6 +156,18 @@
 
 26.12.2026 · T13. Тестовый APK с демо-мостом запустился на эмуляторе API 35 x86_64 с 16-КБ страницами. Подтверждены отдельным кадром меню и вход на склад. Подписанный arm64-кандидат проходит формальную проверку отдельно. [кадры, выравнивание и журналы](https://github.com/kotlyakov/collectioneer/actions/runs/51989768561/artifacts/17927833655).
 
+## Декларация данных RuStore T13
+
+28.12.2026 · Поле «Категории и типы данных» нужно сверить для каждой версии. Консоль предзаполняет его по разрешениям APK. Вручную учесть данные, которые собирают и передают приложение и его библиотеки. Если Консоль обнаружит чувствительные разрешения, пояснить назначение каждого. [правила заполнения RuStore](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/app-publication/new-version-app/declare-app-permissions/how-to-declare-permissions) · [категории данных RuStore](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/app-publication/new-version-app/declare-app-permissions/data-categories).
+
+| Что проверяем | Подтверждено | Что сверить на подписанном кандидате |
+| --- | --- | --- |
+| Разрешения основной игры | В arm64-экспорте Preview 368 запрошено только `VIBRATE`, которое RuStore относит к безопасным. Приложение использует его для тактильной обратной связи. | Повторить `aapt2 dump permissions`, сверить предзаполненные поля Консоли. |
+| Сетевые возможности рекламного варианта | В Ads 15 добавились `INTERNET`, `ACCESS_NETWORK_STATE`, Install Referrer и внутреннее разрешение приёмника. `AD_ID` отсутствует. Журнал фиксирует активацию репортёров AppMetrica при онлайн-показе. | Если SDK войдёт в релиз, сверить разрешения и фактическую отправку идентификаторов и данных об установке. |
+| События аналитики | Документация AppMetrica описывает установки, сеансы и сбои. Это возможности библиотеки. Счётчики Ads 15 показывают объём трафика по UID. | Подтвердить по итоговой конфигурации, отправляются ли взаимодействия, отчёты об ошибках и диагностика. Заполнить только фактические категории, в том числе у сторонних компонентов. |
+
+[манифест arm64 Preview 368](https://github.com/kotlyakov/collectioneer/actions/runs/52235300468/artifacts/18025844712) · [Ads 15, объединённый манифест и журналы](https://github.com/kotlyakov/collectioneer/actions/runs/52000678499/artifacts/17933530202) · [типы разрешений RuStore](https://www.rustore.ru/help/developers/publishing-and-verifying-apps/app-publication/new-version-app/declare-app-permissions/permission-types) · [данные Mobile Ads SDK 8](https://ads.yandex.com/helpcenter/en/dev/android/app-privacy-android) · [базовые события AppMetrica](https://appmetrica.yandex.com/docs/en/data-collection/basic-events).
+
 ## Материалы для возрастной анкеты RuStore
 
 27.12.2026 · T13. Для обычной сборки Preview 327 просмотрены русские названия и идентификаторы всех 1000 моделей на 43 листах. Спорные позиции сверены с кадрами и геометрией. [каталог Preview 327](https://github.com/kotlyakov/collectioneer/actions/runs/52023761981/artifacts/17941843075).
