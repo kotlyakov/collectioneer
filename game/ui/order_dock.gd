@@ -194,7 +194,7 @@ func follow_carry(point: Vector2) -> void:
 	if _carry_icon == null:
 		return
 	_carry_icon.position = point - Vector2(38, 68)
-	_carry_icon.visible = _queue.get_global_rect().has_point(point)
+	_carry_icon.visible = _queue.is_visible_in_tree() and _queue.get_global_rect().has_point(point)
 
 func cancel_carry() -> void:
 	if _carry_icon != null and (_carry_tween == null or not _carry_tween.is_running()):

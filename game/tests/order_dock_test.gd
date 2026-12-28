@@ -121,13 +121,25 @@ func _run() -> void:
 		return
 	var inspect := dock.get_node("InspectRoom") as Button
 	var drop_point: Vector2 = last.get_global_rect().get_center()
+	dock.begin_carry(BoxMesh.new())
+	dock.follow_carry(drop_point)
+	if not dock._carry_icon.is_visible_in_tree():
+		push_error("Carrying over a visible crate must show its preview")
+		quit(1)
+		return
 	inspect.pressed.emit()
+	dock.follow_carry(drop_point)
+	if dock._carry_icon.is_visible_in_tree():
+		push_error("Carrying in inspection must not show a preview over the hidden carousel")
+		quit(1)
+		return
 	if queue.is_visible_in_tree() or dock.accepts_drop(drop_point) or toast.get_global_rect().position.y < 460:
 		push_error("Inspection must hide the carousel and prevent hidden drops")
 		quit(1)
 		return
 	inspect.pressed.emit()
-	if not queue.is_visible_in_tree() or dock.selected_order != 100 or toast.get_global_rect().position.y != 78:
+	dock.follow_carry(drop_point)
+	if not queue.is_visible_in_tree() or not dock._carry_icon.is_visible_in_tree() or dock.selected_order != 100 or toast.get_global_rect().position.y != 78:
 		push_error("Leaving inspection must restore the selected order")
 		quit(1)
 		return
