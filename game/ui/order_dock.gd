@@ -45,6 +45,13 @@ var _manifest_vertical := false
 var _rejection_panel: PanelContainer
 var _rejection_tween: Tween
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if _carousel_finger != -1:
+			_center_card(selected_order)
+		_carousel_finger = -1
+		_manifest_finger = -1
+
 func _input(event: InputEvent) -> void:
 	if fulfillment == null or _queue == null or not _panel.visible:
 		return

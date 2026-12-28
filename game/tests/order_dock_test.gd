@@ -127,6 +127,30 @@ func _run() -> void:
 			push_error("The three middle-order manifests must fit on a wide screen")
 			quit(1)
 			return
+	var centered_scroll := queue.scroll_horizontal
+	var interrupted_start: Vector2 = dock._manifest_panels[50].get_global_rect().get_center()
+	touch.position = interrupted_start
+	root.push_input(touch)
+	drag.position = interrupted_start - Vector2(180, 0)
+	root.push_input(drag)
+	if queue.scroll_horizontal <= centered_scroll:
+		push_error("A horizontal gesture on a label must move the carousel before interruption")
+		quit(1)
+		return
+	dock.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	release.position = drag.position
+	root.push_input(release)
+	if dock.selected_order != 50 or queue.scroll_horizontal != centered_scroll:
+		push_error("Focus loss must cancel the carousel swipe and restore the selected card")
+		quit(1)
+		return
+	root.push_input(touch)
+	root.push_input(drag)
+	root.push_input(release)
+	if dock.selected_order != 51:
+		push_error("The first swipe after returning must select the next order")
+		quit(1)
+		return
 	await dock.close_order(51)
 	middle.pressed.emit()
 	for frame in range(5):
