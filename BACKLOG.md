@@ -506,3 +506,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B110 · Исправлено. Клапан и печать конверта №138 различимы в Preview 381. [Android CI №381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419) · [лист канцелярии](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419/artifacts/18103720643).
 
 - B111 · T19 · Средний · Бак и носик маслёнки №380 из первого заказа сливаются. `4d8032a` выделяет существующие части цветом. [лист мастерской Preview 381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419/artifacts/18103720643) · [Android CI №382](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064).
+
+- B111 · Исправлено. Бак и носик маслёнки №380 различимы в Preview 382. [Android CI №382](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064) · [лист мастерской](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064/artifacts/18107350433).
