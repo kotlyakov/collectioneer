@@ -1116,3 +1116,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 29.12.2026 · B109 DONE. На листе видны красная подвеска и светлый обод, Godot проверил цвета в складском меше. [Android CI №380](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301/artifacts/18098882795).
 
 29.12.2026 · B110 в проверке. Критерий T19 — светлый клапан и красная печать различимы в ячейке 05 (1/4), цвета сохраняются в складском меше. [Android CI №381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419).
+
+29.12.2026 · B110 DONE. На листе видны светлый клапан и красная печать, Godot проверил цвета в складском меше. [Android CI №381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419) · [лист канцелярии](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419/artifacts/18103720643).

@@ -502,3 +502,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B109 · Исправлено. Подвеска браслета №37 отличается от обода. [Android CI №380](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301/artifacts/18098882795).
 
 - B110 · T19 · Средний · Клапан и печать конверта №138 из первого заказа сливаются с бумагой. `ec2ffab` выделяет эти детали цветом. [лист канцелярии Preview 380](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301/artifacts/18098882795) · [Android CI №381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419).
+
+- B110 · Исправлено. Клапан и печать конверта №138 различимы в Preview 381. [Android CI №381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419) · [лист канцелярии](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419/artifacts/18103720643).
