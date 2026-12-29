@@ -522,3 +522,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B114 · Исправлено. Два ремня коврика №558 различимы в Preview 385. [Android CI №385](https://github.com/kotlyakov/collectioneer/actions/runs/52459961157) · [лист пикника](https://github.com/kotlyakov/collectioneer/actions/runs/52459961157/artifacts/18118409985).
 
 - B115 · T19 · Средний · Основание и спицы миниатюры зонта для пряжи №525 сливаются. `99fad88` выделяет существующие детали цветом. [Android CI №386](https://github.com/kotlyakov/collectioneer/actions/runs/52467949500).
+
+- B115 · Исправлено. Основание и спицы зонта для пряжи №525 различимы в Preview 386. [Android CI №386](https://github.com/kotlyakov/collectioneer/actions/runs/52467949500) · [лист рукоделия](https://github.com/kotlyakov/collectioneer/actions/runs/52467949500/artifacts/18123446337).
