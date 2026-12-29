@@ -1132,3 +1132,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 29.12.2026 · B113 DONE. На листе различимы рукоятка и основание, Godot подтвердил цвета в складском меше. [Android CI №384](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094) · [лист настольных игр](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094/artifacts/18112707639).
 
 29.12.2026 · B114 в проверке. Критерий T19 — два ремня различимы в ячейке 20 (2/4), цвета сохраняются в складском меше. [Android CI №385](https://github.com/kotlyakov/collectioneer/actions/runs/52459961157).
+
+29.12.2026 · B114 DONE. Два ремня различимы, Godot проверил цвета в складском меше. [Android CI №385](https://github.com/kotlyakov/collectioneer/actions/runs/52459961157) · [лист пикника](https://github.com/kotlyakov/collectioneer/actions/runs/52459961157/artifacts/18118409985).

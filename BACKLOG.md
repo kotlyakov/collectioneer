@@ -518,3 +518,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B113 · Исправлено. Рукоятка и основание биты №697 различимы в Preview 384. [Android CI №384](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094) · [лист настольных игр](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094/artifacts/18112707639).
 
 - B114 · T19 · Средний · Два ремня свёрнутого коврика №558 сливаются с тканью. `705387e` выделяет ремни цветом. [Android CI №385](https://github.com/kotlyakov/collectioneer/actions/runs/52459961157).
+
+- B114 · Исправлено. Два ремня коврика №558 различимы в Preview 385. [Android CI №385](https://github.com/kotlyakov/collectioneer/actions/runs/52459961157) · [лист пикника](https://github.com/kotlyakov/collectioneer/actions/runs/52459961157/artifacts/18118409985).
