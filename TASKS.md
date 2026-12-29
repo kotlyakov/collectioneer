@@ -1138,3 +1138,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 29.12.2026 · B115 в проверке. Критерий T19 — основание и спицы различимы в ячейке 18 (3/3), цвета сохраняются в складском меше. [Android CI №386](https://github.com/kotlyakov/collectioneer/actions/runs/52467949500).
 
 29.12.2026 · B115 DONE. Основание и спицы различимы, Godot проверил цвета в складском меше. [Android CI №386](https://github.com/kotlyakov/collectioneer/actions/runs/52467949500) · [лист рукоделия](https://github.com/kotlyakov/collectioneer/actions/runs/52467949500/artifacts/18123446337).
+
+B116 · T19 · DOING. Godot проверил цвет ручки мисочки №918. Далее — [Android CI №387](https://github.com/kotlyakov/collectioneer/actions/runs/52476519580) и сверка листа каталога.
