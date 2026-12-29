@@ -528,3 +528,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B116 · T19 · Средний · Ручка мисочки для краски для волос №918 из первого заказа сливается с чашей. `47862c6` выделяет ручку цветом. Проверка — ячейка 38 (3/4) в [Android CI №387](https://github.com/kotlyakov/collectioneer/actions/runs/52476519580).
 
 - B116 · Исправлено. Ручка мисочки №918 различима в Preview 387. [Android CI №387](https://github.com/kotlyakov/collectioneer/actions/runs/52476519580) · [лист ухода за собой](https://github.com/kotlyakov/collectioneer/actions/runs/52476519580/artifacts/18127590449).
+
+- B117 · T15 · Средний · При сбое записи первая подсказка скрывает сообщение об ошибке сдачи. `5cb2d21` выводит ошибку поверх сцены, оставляя вещь доступной для повторной попытки. Godot воспроизвёл сценарий. Далее — [Android CI №388](https://github.com/kotlyakov/collectioneer/actions/runs/52514623588).
