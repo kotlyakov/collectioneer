@@ -1,6 +1,7 @@
 extends SceneTree
 
 var _path := "user://checkpoint-test-%d.dat" % OS.get_process_id()
+var _tutorial_path := "user://checkpoint-tutorial-%d.cfg" % OS.get_process_id()
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -14,6 +15,7 @@ func require(condition: bool, message: String) -> bool:
 func _open_room() -> Node:
 	var room := (load("res://scenes/packing_warehouse.tscn") as PackedScene).instantiate()
 	room.save_path = _path
+	room.tutorial_path = _tutorial_path
 	root.add_child(room)
 	return room
 
@@ -21,7 +23,12 @@ func _run() -> void:
 	root.size = Vector2i(960, 540)
 	var room := _open_room()
 	var dock := room.get_node("OrderDock")
-	dock._show_order(3)
+	await dock.carousel_positioned
+	var drop_point: Vector2 = dock._buttons[1].get_global_rect().get_center()
+	if not require(dock.selected_order == 1 and dock.accepts_drop(drop_point)
+			and room._tutorial._active == "drag" and not dock._status_panel.visible,
+			"The first crate must accept a drop while the drag tutorial hides the status toast"):
+		return
 	var first_body: RigidBody3D
 	for body: RigidBody3D in room._heap_bodies:
 		if room._fulfillment.required_count(1, body.get_meta("item_type")) > 0:
@@ -31,12 +38,30 @@ func _run() -> void:
 		return
 	var before: int = room._fulfillment.remaining(1)
 	room.save_path = _path + "-missing/room.dat"
-	if not require(not room._pack(first_body, 1), "A failed checkpoint must reject the delivery"):
+	var velocity := first_body.linear_velocity
+	var first_id: int = first_body.get_meta("item_id")
+	room.item_released.emit(first_body, drop_point)
+	var feedback: PanelContainer = dock._rejection_panel
+	if not require(is_instance_valid(feedback) and feedback.is_visible_in_tree()
+			and feedback.get_node("Message").text == "Не удалось сохранить сдачу. Попробуйте ещё раз.",
+			"A failed drop must show its save error while the tutorial hides the status toast"):
+		return
+	if not require(first_body.linear_velocity == velocity and not first_body.contact_monitor,
+			"A save failure must not bounce a matching item as an incorrect delivery"):
 		return
 	if not require(room._heap_bodies.has(first_body) and not first_body.is_queued_for_deletion() and room._deliveries.is_empty() and room._packings[1].used.is_empty() and room._fulfillment.remaining(1) == before, "A failed checkpoint must leave the item and order intact"):
 		return
+	await create_timer(0.20).timeout
+	if not require(feedback.visible and feedback.modulate.a > 0.9,
+			"The save feedback must finish fading in while the tutorial is visible"):
+		return
 	room.save_path = _path
-	var accepted: Array[int] = []
+	room.item_released.emit(first_body, drop_point)
+	if not require(not feedback.visible and room._deliveries.size() == 1
+			and room._deliveries[0].x == first_id and room._fulfillment.remaining(1) == before - 1,
+			"A successful retry must clear the save error and accept the same item once"):
+		return
+	var accepted: Array[int] = [first_id]
 	for body: RigidBody3D in room._heap_bodies.duplicate():
 		if room._fulfillment.required_count(1, body.get_meta("item_type")) > 0:
 			accepted.append(body.get_meta("item_id"))
@@ -105,5 +130,6 @@ func _run() -> void:
 	fresh.free()
 	DirAccess.remove_absolute(_path)
 	DirAccess.remove_absolute(_path + ".tmp")
+	DirAccess.remove_absolute(_tutorial_path)
 	print("PASS: atomic checkpoint, interrupted replacement, corrupt data, order and item restore")
 	quit(0)

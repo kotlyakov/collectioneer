@@ -661,8 +661,10 @@ func close_order(order_id: int) -> void:
 func set_tutorial_visible(visible: bool) -> void:
 	_status_panel.visible = not visible and not fulfillment.is_complete()
 
-func show_status(message: String) -> void:
+func show_status(message: String, show_when_hidden := false) -> void:
 	_status.text = message
+	if show_when_hidden and not _status_panel.is_visible_in_tree():
+		show_rejection(message)
 
 func _show_completion() -> void:
 	if _title != null and is_instance_valid(_title) and _title.name == "Completion":

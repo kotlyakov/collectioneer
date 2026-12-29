@@ -636,7 +636,7 @@ func _pack(body: RigidBody3D, order_id: int, restoring := false) -> bool:
 		var delivery := Vector2i(item_id, order_id)
 		if not restoring and not save_path.is_empty():
 			if _write_checkpoint(delivery) != OK:
-				_dock.show_status("Не удалось сохранить сдачу. Попробуйте ещё раз.")
+				_dock.show_status("Не удалось сохранить сдачу. Попробуйте ещё раз.", true)
 				return false
 			_save_dirty = false
 			_save_delay = 0.0
