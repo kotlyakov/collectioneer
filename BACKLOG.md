@@ -526,3 +526,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B115 · Исправлено. Основание и спицы зонта для пряжи №525 различимы в Preview 386. [Android CI №386](https://github.com/kotlyakov/collectioneer/actions/runs/52467949500) · [лист рукоделия](https://github.com/kotlyakov/collectioneer/actions/runs/52467949500/artifacts/18123446337).
 
 - B116 · T19 · Средний · Ручка мисочки для краски для волос №918 из первого заказа сливается с чашей. `47862c6` выделяет ручку цветом. Проверка — ячейка 38 (3/4) в [Android CI №387](https://github.com/kotlyakov/collectioneer/actions/runs/52476519580).
+
+- B116 · Исправлено. Ручка мисочки №918 различима в Preview 387. [Android CI №387](https://github.com/kotlyakov/collectioneer/actions/runs/52476519580) · [лист ухода за собой](https://github.com/kotlyakov/collectioneer/actions/runs/52476519580/artifacts/18127590449).
