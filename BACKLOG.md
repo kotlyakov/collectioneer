@@ -514,3 +514,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B112 · Исправлено. Обивка, шины и рама миниатюры коляски №837 различимы в Preview 383. [Android CI №383](https://github.com/kotlyakov/collectioneer/actions/runs/52436484272) · [лист средств мобильности](https://github.com/kotlyakov/collectioneer/actions/runs/52436484272/artifacts/18110630428).
 
 - B113 · T19 · Средний · Рукоятка и основание биты для аэрохоккея №697 из первого заказа сливаются. `d6e41de` выделяет существующие части цветом. [лист настольных игр Preview 383](https://github.com/kotlyakov/collectioneer/actions/runs/52436484272/artifacts/18110630428) · [Android CI №384](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094).
+
+- B113 · Исправлено. Рукоятка и основание биты №697 различимы в Preview 384. [Android CI №384](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094) · [лист настольных игр](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094/artifacts/18112707639).

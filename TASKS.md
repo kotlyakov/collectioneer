@@ -1128,3 +1128,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 29.12.2026 · B112 DONE. На листе различимы обивка, шины и рама, Godot проверил цвета в складском меше. [Android CI №383](https://github.com/kotlyakov/collectioneer/actions/runs/52436484272) · [лист средств мобильности](https://github.com/kotlyakov/collectioneer/actions/runs/52436484272/artifacts/18110630428).
 
 29.12.2026 · B113 в проверке. Критерий T19 — красная рукоятка и тёмно-зелёное основание различимы в ячейке 28 (3/3), цвета сохраняются в складском меше. [Android CI №384](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094).
+
+29.12.2026 · B113 DONE. На листе различимы рукоятка и основание, Godot подтвердил цвета в складском меше. [Android CI №384](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094) · [лист настольных игр](https://github.com/kotlyakov/collectioneer/actions/runs/52444324094/artifacts/18112707639).
