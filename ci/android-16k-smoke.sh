@@ -60,8 +60,12 @@ for launch in 1 2; do
   # The API 36 emulator can recreate the Godot activity before the first frame.
   refresh_log
   log=build/android-16k-logcat.txt
-  grep -Fq 'Condition "!_start_success" is true.' "$log" || exit 1
-  grep -Fq 'Force quitting Godot instance' "$log" || exit 1
+  grep -Fq 'GodotActivity: Force quitting Godot instance' "$log" || exit 1
+  # The same recreation can destroy the surface after the renderer starts.
+  if ! grep -Fq 'Condition "!_start_success" is true.' "$log"; then
+    grep -Fq 'GodotActivity: Destroying GodotActivity' "$log" || exit 1
+    grep -Eq 'EGL_emulation: .*swapBuffers.*EGL_BAD_SURFACE' "$log" || exit 1
+  fi
   if grep -Fq 'COLLECTIONEER_START_MENU_READY' "$log"; then exit 1; fi
   cp "$log" build/android-16k-first-launch-logcat.txt
   cp build/android-16k-menu.png build/android-16k-first-launch-menu.png
