@@ -1118,3 +1118,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 29.12.2026 · B110 в проверке. Критерий T19 — светлый клапан и красная печать различимы в ячейке 05 (1/4), цвета сохраняются в складском меше. [Android CI №381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419).
 
 29.12.2026 · B110 DONE. На листе видны светлый клапан и красная печать, Godot проверил цвета в складском меше. [Android CI №381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419) · [лист канцелярии](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419/artifacts/18103720643).
+
+29.12.2026 · B111 в проверке. Критерий T19 — красный бак и металлический носик различимы в ячейке 12 (3/4), цвета сохраняются в складском меше. [Android CI №382](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064).
