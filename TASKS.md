@@ -1141,6 +1141,6 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 
 B116 · T19 · DONE. Ручка мисочки №918 различима в Preview 387. Godot и [Android CI №387](https://github.com/kotlyakov/collectioneer/actions/runs/52476519580) прошли. Общая T19 остаётся в работе.
 
-B117 · T15 · DOING. Godot проверил сообщение при сбое записи и успешную повторную сдачу при открытом обучении. Далее — [Android CI №388](https://github.com/kotlyakov/collectioneer/actions/runs/52514623588).
+B117 · T15 · DONE. Godot подтвердил видимое сообщение об ошибке записи и повторную сдачу. [Android CI №389](https://github.com/kotlyakov/collectioneer/actions/runs/52517083081) прошёл.
 
-B118 · T13 · DOING. Повтор холодного запуска проверен на журнале Android CI №388. Критерий готовности — успешный 16-КиБ smoke и две фактические сдачи с восстановлением в [Android CI №389](https://github.com/kotlyakov/collectioneer/actions/runs/52517083081).
+B118 · T13 · DONE. Повтор холодного запуска проверен на журнале №388. Холодный запуск с 16 КиБ, две сдачи и восстановление прошли в [Android CI №389](https://github.com/kotlyakov/collectioneer/actions/runs/52517083081).
