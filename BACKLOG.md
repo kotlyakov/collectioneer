@@ -500,3 +500,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B109 · T19 · Средний · Подвеска браслета №37 из первого заказа сливается с ободом. `c9a5389` разделяет цвета существующих деталей. [лист аксессуаров Preview 379](https://github.com/kotlyakov/collectioneer/actions/runs/52402972577/artifacts/18096586342) · [Android CI №380](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301).
 
 - B109 · Исправлено. Подвеска браслета №37 отличается от обода. [Android CI №380](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301/artifacts/18098882795).
+
+- B110 · T19 · Средний · Клапан и печать конверта №138 из первого заказа сливаются с бумагой. `ec2ffab` выделяет эти детали цветом. [лист канцелярии Preview 380](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301/artifacts/18098882795) · [Android CI №381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419).
