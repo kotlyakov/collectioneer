@@ -508,3 +508,5 @@ B37 · Высокий · Исправлено в Android CI №78. Android CI �
 - B111 · T19 · Средний · Бак и носик маслёнки №380 из первого заказа сливаются. `4d8032a` выделяет существующие части цветом. [лист мастерской Preview 381](https://github.com/kotlyakov/collectioneer/actions/runs/52420493419/artifacts/18103720643) · [Android CI №382](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064).
 
 - B111 · Исправлено. Бак и носик маслёнки №380 различимы в Preview 382. [Android CI №382](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064) · [лист мастерской](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064/artifacts/18107350433).
+
+- B112 · T19 · Средний · Обивка, рама и колёса миниатюры ручной коляски №837 из первого заказа сливаются. `d79204d` выделяет существующие части цветом. [лист средств мобильности Preview 382](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064/artifacts/18107350433) · [Android CI №383](https://github.com/kotlyakov/collectioneer/actions/runs/52436484272).

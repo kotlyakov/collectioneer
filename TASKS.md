@@ -1122,3 +1122,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 29.12.2026 · B111 в проверке. Критерий T19 — красный бак и металлический носик различимы в ячейке 12 (3/4), цвета сохраняются в складском меше. [Android CI №382](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064).
 
 29.12.2026 · B111 DONE. На листе видны красный бак и металлический носик, Godot проверил цвета в складском меше. [Android CI №382](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064) · [лист мастерской](https://github.com/kotlyakov/collectioneer/actions/runs/52428551064/artifacts/18107350433).
+
+29.12.2026 · B112 в проверке. Критерий T19 — синяя обивка, тёмные шины и светлая рама различимы в ячейке 35 (1/1), цвета сохраняются в складском меше. [Android CI №383](https://github.com/kotlyakov/collectioneer/actions/runs/52436484272).
