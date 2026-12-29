@@ -1112,3 +1112,5 @@ T15 · Стартовое меню проверено в [Android CI №181](htt
 29.12.2026 · B108 DONE. Android подтвердил временную паузу обучения в «Осмотре» и возврат того же шага. Godot проверил его штатное закрытие. [Android CI №379](https://github.com/kotlyakov/collectioneer/actions/runs/52402972577) · [кадры и журналы](https://github.com/kotlyakov/collectioneer/actions/runs/52402972577/artifacts/18096536429).
 
 29.12.2026 · B109 в проверке. Критерий T19 — красная подвеска различима на светлом ободе в ячейке 01 (1/5), оба цвета сохраняются в складском меше. [Android CI №380](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301).
+
+29.12.2026 · B109 DONE. На листе видны красная подвеска и светлый обод, Godot проверил цвета в складском меше. [Android CI №380](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301) · [лист аксессуаров](https://github.com/kotlyakov/collectioneer/actions/runs/52411969301/artifacts/18098882795).
